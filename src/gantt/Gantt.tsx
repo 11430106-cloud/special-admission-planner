@@ -91,7 +91,8 @@ const Row = memo(function Row({
           <Icon name={fav ? 'star-fill' : 'star'} />
         </button>
         <span class="c-school" title={p.school}>
-          {p.school}
+          <span class="school-name">{p.school}</span>
+          <span class={`badge tone-${status.tone}`}>{status.label}</span>
         </span>
         <button type="button" class="c-dept" onClick={() => (detailId.value = p.id)} title={`${p.school} ${p.deptDisplay}`}>
           <span class="dept-name">
@@ -196,7 +197,7 @@ export function Gantt() {
           <span class="h-fav" aria-hidden="true">
             <Icon name="star" />
           </span>
-          <span class="c-school">學校</span>
+          <span class="c-school">學校・接下來</span>
           <span class="c-dept">系所</span>
           <span class="c-cluster">學群</span>
           <span class="c-quota">名額</span>

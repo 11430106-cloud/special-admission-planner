@@ -525,9 +525,9 @@ h3 {
 
 /* ══ 甘特圖 ════════════════════════════════════════ */
 .gantt {
-  --info-w: 600px;
+  --info-w: 640px;
   --row-h: 48px;
-  --info-cols: 36px 150px minmax(0, 1fr) 128px 40px 72px;
+  --info-cols: 36px 176px minmax(0, 1fr) 128px 40px 72px;
   position: relative;
   flex: 1;
   min-height: 0;
@@ -709,10 +709,21 @@ h3 {
   background: var(--surface);
 }
 .c-school {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   overflow: hidden;
   font-size: 14px;
+  line-height: 1.35;
   white-space: nowrap;
+}
+.school-name {
+  overflow: hidden;
   text-overflow: ellipsis;
+}
+/* 桌機：狀態顯示在學校下方，系所欄只放系名 */
+.dept-sub {
+  display: none;
 }
 .c-dept {
   display: flex;
@@ -739,16 +750,7 @@ h3 {
 .c-dept:hover .dept-name {
   text-decoration: underline;
 }
-.dept-sub {
-  display: flex;
-  align-items: center;
-  max-width: 100%;
-  overflow: hidden;
-  font-size: 12px;
-  white-space: nowrap;
-}
 .school-short {
-  display: none;
   overflow: hidden;
   color: var(--muted);
   text-overflow: ellipsis;
@@ -1271,8 +1273,13 @@ h3 {
   .g-head-info .c-quota {
     display: none;
   }
-  .school-short {
-    display: inline;
+  .dept-sub {
+    display: flex;
+    align-items: center;
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 12px;
+    white-space: nowrap;
   }
   .link-btn {
     justify-content: center;
