@@ -18,9 +18,7 @@ import {
   setSidebar,
   sidebarOpen,
   toast,
-  view,
   visible,
-  watchlist,
 } from './state/store';
 
 /** 觸控滑動開關側欄：從左緣往右滑開啟，在側欄上往左滑關閉 */
@@ -68,14 +66,6 @@ function TopBar() {
         <Icon name="sidebar" />
       </button>
       <h1 class="title">特殊選才時程</h1>
-      <div class="seg view-seg" role="group" aria-label="檢視">
-        <button type="button" aria-pressed={view.value === 'all'} onClick={() => (view.value = 'all')}>
-          全部
-        </button>
-        <button type="button" aria-pressed={view.value === 'watch'} onClick={() => (view.value = 'watch')}>
-          觀察清單 <span class="count">{watchlist.value.length}</span>
-        </button>
-      </div>
       <label class="search">
         <Icon name="search" size={16} />
         <input

@@ -9,13 +9,13 @@ import {
   data,
   detailId,
   toggleWatch,
-  watchSet,
   linksId,
   scale,
   statuses,
+  rows,
   today,
-  view,
   visible,
+  watchlist,
 } from '../state/store';
 import type { PhaseKey, Program } from '../types';
 import { PHASE_LABEL, PHASES } from '../types';
@@ -82,6 +82,7 @@ const Row = memo(function Row({
   todayX,
   compactMode,
   watched,
+  preview,
 }: {
   p: Program;
   status: Status;
@@ -90,6 +91,7 @@ const Row = memo(function Row({
   todayX: number;
   compactMode: boolean;
   watched: boolean;
+  preview: boolean;
 }) {
   const hasDates = PHASES.some((k) => p.phases[k].kind === 'date');
   const notOffered = status.tone === 'none' && status.label === '本年度未招生';
@@ -117,7 +119,7 @@ const Row = memo(function Row({
       <span class="muted">—</span>
     );
   return (
-    <div class={`g-row${notOffered ? ' not-offered' : ''}`} role="row">
+    <div class={`g-row${notOffered ? ' not-offered' : ''}${preview ? ' preview' : ''}`} role="row">
       {compactMode ? (
         <div class="g-info" role="rowheader">
           <div class="c-name">
@@ -215,9 +217,9 @@ export function Gantt() {
   }, []);
 
   const list = visible.value;
+  const groups = rows.value;
   const st = statuses.value;
   const isCompact = compact.value;
-  const ws = watchSet.value;
 
   return (
     <div
@@ -273,14 +275,18 @@ export function Gantt() {
         </div>
       </div>
       <div class="g-body" role="rowgroup">
-        {list.map((p) => (
-          <Row key={p.id} p={p} status={st.get(p.id)!} r={r} px={px} todayX={todayX} compactMode={isCompact} watched={ws.has(p.id)} />
+        {groups.watched.map((p) => (
+          <Row key={p.id} p={p} status={st.get(p.id)!} r={r} px={px} todayX={todayX} compactMode={isCompact} watched preview={false} />
         ))}
-        {list.length === 0 && (
-          <div class="g-none">
-            {view.value === 'watch' ? '觀察清單是空的' : '沒有符合的系所'}
+        {groups.preview.length > 0 && (
+          <div class="g-sep" role="row">
+            <span>未加入 {groups.preview.length}</span>
           </div>
         )}
+        {groups.preview.map((p) => (
+          <Row key={p.id} p={p} status={st.get(p.id)!} r={r} px={px} todayX={todayX} compactMode={isCompact} watched={false} preview />
+        ))}
+        {list.length === 0 && <div class="g-none">{watchlist.value.length ? '沒有符合的系所' : '尚未加入任何系所'}</div>}
       </div>
       {tipState.value && (
         <div class="tooltip" role="tooltip" style={{ left: `${tipState.value.x}px`, top: `${tipState.value.y}px` }}>

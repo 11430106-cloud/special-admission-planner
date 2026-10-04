@@ -3,7 +3,7 @@ import { buildAbbrs } from '../lib/abbr';
 import { todayTaipei } from '../lib/dates';
 import { computeStatus } from '../gantt/status';
 import type { Meta, Program, ProgramsFile } from '../types';
-import { applyFilters, emptySelection, type Filters } from './filter';
+import { applyFilters, emptySelection, hasAnyFilter, type Filters } from './filter';
 import {
   cookiesEnabled,
   defaultSettings,
@@ -15,7 +15,6 @@ import {
   type Scale,
   type Settings,
   type Theme,
-  type View,
 } from './persist';
 
 const narrow = () => window.matchMedia('(max-width: 1023px)').matches;
@@ -28,7 +27,6 @@ export const filters = signal<Filters>({ sel: emptySelection(), showNotOffered: 
 export const query = signal('');
 /** 觀察清單（明確列出的系所） */
 export const watchlist = signal<string[]>([]);
-export const view = signal<View>('all');
 export const WATCH_MAX = 400;
 export const scale = signal<Scale>(window.matchMedia('(max-width: 639px)').matches ? 'month' : 'week');
 export const theme = signal<Theme>('system');
@@ -80,17 +78,27 @@ export const watched = computed(() =>
 const cmpName = (a: Program, b: Program) =>
   a.school.localeCompare(b.school, 'zh-Hant') || a.deptDisplay.localeCompare(b.deptDisplay, 'zh-Hant');
 
-/** 畫面上的列：依檢視取篩選結果或觀察清單，再套搜尋，依最近要發生的事排序 */
-export const visible = computed(() => {
-  const q = query.value.trim();
-  let list = view.value === 'watch' ? watched.value : filtered.value;
-  if (q) {
-    const hit = new Set(applyFilters(list, { sel: emptySelection(), showNotOffered: true }, q).map((p) => p.id));
-    list = list.filter((p) => hit.has(p.id));
-  }
+const searchHit = (list: Program[], q: string) => {
+  if (!q) return list;
+  const hit = new Set(applyFilters(list, { sel: emptySelection(), showNotOffered: true }, q).map((p) => p.id));
+  return list.filter((p) => hit.has(p.id));
+};
+const byUrgency = (list: Program[]) => {
   const st = statuses.value;
   return [...list].sort((a, b) => st.get(a.id)!.key - st.get(b.id)!.key || cmpName(a, b));
+};
+
+/** 甘特圖的列：觀察清單（正常）在上，篩選或搜尋到但未加入的（半透明預覽）在下 */
+export const rows = computed(() => {
+  const q = query.value.trim();
+  const ws = watchSet.value;
+  const watchedRows = byUrgency(searchHit(watched.value, q));
+  const filtering = hasAnyFilter(filters.value) || !!q;
+  const preview = filtering ? byUrgency(searchHit(filtered.value, q).filter((p) => !ws.has(p.id))) : [];
+  return { watched: watchedRows, preview };
 });
+
+export const visible = computed(() => [...rows.value.watched, ...rows.value.preview]);
 
 export function toggleWatch(id: string) {
   if (watchSet.value.has(id)) {
@@ -148,7 +156,6 @@ export function applySettings(s: Settings, m: Meta | null) {
   const aliases = m?.idAliases ?? meta.value?.idAliases ?? {};
   filters.value = { sel: s.sel, showNotOffered: s.showNotOffered };
   watchlist.value = migrateIds(s.watchlist, aliases, valid).favorites;
-  view.value = s.view === 'watch' && watchlist.value.length ? 'watch' : 'all';
   theme.value = s.theme;
   if (s.scale) scale.value = s.scale;
   calendarId.value = s.calendarId;
@@ -163,6 +170,7 @@ export function hydrate(m: Meta | null) {
   const raw = readCookie();
   applySettings(raw ? deserialize(raw) : defaultSettings(), m);
   cookieWarning.value = !cookiesEnabled();
+  if (!watchlist.value.length) sidebarOpen.value = true;
   hydrated = true;
 }
 
@@ -170,7 +178,6 @@ export const currentSettings = (): Settings => ({
   sel: filters.value.sel,
   showNotOffered: filters.value.showNotOffered,
   watchlist: watchlist.value,
-  view: view.value,
   theme: theme.value,
   scale: scale.value,
   calendarId: calendarId.value,

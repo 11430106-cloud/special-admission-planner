@@ -68,7 +68,6 @@ describe('cookie 設定', () => {
     const s = defaultSettings();
     s.sel.region = [tok('北區')];
     s.watchlist = ['abc1234', 'abc1234-2'];
-    s.view = 'watch';
     s.sidebar = false;
     s.compact = true;
     s.theme = 'lemon-tea';

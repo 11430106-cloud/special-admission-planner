@@ -418,12 +418,6 @@ h3 {
   text-decoration: none;
   cursor: default;
 }
-.view-seg .count {
-  margin-left: 4px;
-  font-size: 12px;
-  opacity: 0.75;
-  font-variant-numeric: tabular-nums;
-}
 .icon-btn.sm {
   width: 26px;
   height: 26px;
@@ -695,6 +689,38 @@ h3 {
 }
 .g-row.not-offered {
   opacity: 0.5;
+}
+/* 篩選到但未加入：半透明，只供對照時間 */
+.g-row.preview .g-time > *,
+.g-row.preview .c-school,
+.g-row.preview .c-cluster,
+.g-row.preview .c-dept,
+.g-row.preview .c-quota,
+.g-row.preview .c-link,
+.g-row.preview .abbr,
+.g-row.preview .c-name .badge,
+.g-row.preview .link-icon {
+  opacity: 0.4;
+}
+.g-row.preview:hover .g-time > *,
+.g-row.preview:hover .g-info > * {
+  opacity: 0.75;
+}
+.g-sep {
+  display: flex;
+  align-items: center;
+  width: calc(var(--info-w) + var(--total-w));
+  height: 28px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--grid);
+  background: var(--surface);
+}
+.g-sep span {
+  position: sticky;
+  left: 0;
+  padding: 0 12px;
+  font-size: 12px;
+  color: var(--muted);
 }
 .g-info {
   z-index: 3;
@@ -1419,9 +1445,6 @@ h3 {
     flex-wrap: wrap;
     gap: 6px;
     padding: 8px;
-  }
-  .view-seg {
-    order: 1;
   }
   .search {
     order: 2;

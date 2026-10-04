@@ -380,7 +380,6 @@ r:ab12cd,ef34gh.o:xx11yy.s:.d:k9a8b7.c:.p:.f:0a1b2c3,0z9y8x7-2.v:f.t:s.z:m.n:0
 |---|---|
 | r o s d c p | 六個篩選維度的 token 清單 |
 | f | 觀察清單 program ID |
-| v | 檢視：`a` 全部 / `w` 觀察清單 |
 | b | 桌機側欄開合：`1` / `0` |
 | k | 濃縮模式：`1` |
 | v | view：`a` all / `f` favorites |
@@ -597,7 +596,7 @@ function toEvents(p: Program): GEvent[]  // 只對 kind === 'date' 的階段產�
 ## 11. 頁面組成
 
 ```
-Topbar: [側欄] 特殊選才時程 [全部|觀察清單 N] [搜尋] ...... [濃縮] [今天] [週|月] [行事曆] [主題] [設定]
+Topbar: [側欄] 特殊選才時程 [搜尋] ...... [濃縮] [今天] [週|月] [行事曆] [主題] [設定]
 Main:   Sidebar「篩選」（可收合，底部「加入觀察清單」） | Gantt
 ```
 
@@ -608,18 +607,21 @@ Main:   Sidebar「篩選」（可收合，底部「加入觀察清單」） | Ga
 - 設定視窗：圖例、近 7 天資料異動、換裝置（匯出／匯入）、清除設定、資料來源與更新時間。
 - 不放頁尾、圖例列、排序選單；排序固定為「最近要發生的事」。
 
-### 11.1 觀察清單
+### 11.1 觀察清單與預覽
 
 ```ts
 filtered = applyFilters(programs, filters)
-watched  = watchlist.map(byId)              // 明確名單，不受篩選影響
-visible  = sortByUrgency(search(view === 'watch' ? watched : filtered, query))
+watched  = sortByUrgency(search(watchlist.map(byId), query))      // 正常顯示
+preview  = (hasAnyFilter || query)
+         ? sortByUrgency(search(filtered, query).filter(p => !watchSet.has(p.id)))   // 半透明
+         : []
+rows     = [...watched, 分隔列「未加入 N」, ...preview]
 ```
 
-- `addToWatch(filtered ids)`：側欄底部按鈕，加入篩選結果中尚未在清單的系所；超過 400 時只加到上限並提示。
-- `removeFromWatch(filtered ids)`：側欄底部另一個按鈕，移除篩選結果中已在清單的系所。
+- 都沒有時顯示「尚未加入任何系所」。
+- 預覽列 `.g-row.preview`：資訊欄文字與時間軸標記 `opacity: .4`，書籤按鈕維持不透明以便加入；hover 時 `.75`。
+- `addToWatch(filtered ids)` / `removeFromWatch(filtered ids)`：側欄底部兩個按鈕；加入超過 400 時只加到上限並提示。
 - `toggleWatch(id)`：每列書籤按鈕與詳情按鈕。
-- 檢視 `view`（cookie `v:a|w`）：頂列「全部／觀察清單 (N)」切換；觀察清單為空時強制回到全部。
 - 篩選順序：區域別、立別、學校、學群、系所、計畫類別。系所維度以 `deptGroup` 比對，所有資安外加合為一個選項。
 
 ### 11.2 側欄開合

@@ -1,6 +1,6 @@
 import { useComputed, useSignal } from '@preact/signals';
 import { emptySelection, facetCounts, fuzzy, hasAnyFilter, normalizeQuery } from '../state/filter';
-import { addToWatch, data, filtered, filters, removeFromWatch, setSidebar, showToast, sidebarOpen, view, watchSet } from '../state/store';
+import { addToWatch, data, filtered, filters, removeFromWatch, setSidebar, showToast, sidebarOpen, watchSet } from '../state/store';
 import type { Dimension } from '../types';
 import { DIMENSION_LABEL } from '../types';
 import { Icon } from './Icon';
@@ -131,11 +131,6 @@ export function FilterPanel() {
             從觀察清單移除（{inCount}）
           </button>
         </div>
-        {view.value === 'watch' && (
-          <button type="button" class="btn block" onClick={() => (view.value = 'all')}>
-            查看篩選結果
-          </button>
-        )}
       </div>
     </aside>
   );
