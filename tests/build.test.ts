@@ -56,6 +56,12 @@ describe('buildPrograms', () => {
     expect(p.links.length).toBeGreaterThan(0);
   });
 
+  it('交大百川額外歸入不分系學群，保留試算表原學群', () => {
+    const p = programs.find((x) => x.school === '國立陽明交通大學' && x.dept === '百川學士學位學程')!;
+    expect(p.clusters).toContain('不分系學群');
+    expect(p.clusters).toContain('工程學群');
+  });
+
   it('警告數量在容忍範圍內', () => {
     expect(warnings.length).toBeLessThan(rows.length * 0.05);
   });

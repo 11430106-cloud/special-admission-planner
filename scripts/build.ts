@@ -37,6 +37,14 @@ const PHASE_COLUMN: Record<PhaseKey, string> = {
 };
 
 const REGIONS = ['北區', '中區', '南區', '東區'];
+/**
+ * 在試算表學群之外額外補上的學群（不取代原值）。key：`學校|系所`
+ * 試算表仍是主要依據，這裡只放使用者明確指定的補充。
+ */
+export const CLUSTER_EXTRA: Record<string, string[]> = {
+  '國立陽明交通大學|百川學士學位學程': ['不分系學群'],
+};
+
 /** 18 學群的慣用順序，其後為不分系、待查、未填 */
 export const CLUSTER_ORDER = [
   '資訊學群', '工程學群', '數理化學群', '醫藥衛生學群', '生命科學學群', '生物資源學群',
@@ -71,6 +79,12 @@ export function dropDuplicateRows(rows: Record<string, string>[]): { rows: Recor
     }
   });
   return { rows: out, dropped };
+}
+
+function withExtraClusters(base: string[], extra?: string[]): string[] {
+  if (!extra) return base;
+  const real = base.filter((c) => c !== '待查' && c !== '未填學群');
+  return [...new Set([...real, ...extra])];
 }
 
 export function buildPrograms(allRows: Record<string, string>[], moe: MoeRecord[] | null) {
@@ -160,7 +174,7 @@ export function buildPrograms(allRows: Record<string, string>[], moe: MoeRecord[
       dept,
       deptDisplay: deptDisplayName(dept, plan),
       deptGroup: deptGroupName(dept, plan),
-      clusters: splitClusters(r['學群']),
+      clusters: withExtraClusters(splitClusters(r['學群']), CLUSTER_EXTRA[`${school}|${dept}`]),
       plan,
       security: plan === '資安外加' || isSecurityDept(dept),
       target: t('系所招生對象'),
