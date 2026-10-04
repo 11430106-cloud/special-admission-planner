@@ -7,7 +7,8 @@ import { buildIcs, fold } from '../src/calendar/ics';
 import { computeStatus } from '../src/gantt/status';
 import { computeRange } from '../src/gantt/scale';
 import { dayNum } from '../src/lib/dates';
-import { applyFilters, emptySelection, facetCounts, fuzzy, tok, type Filters } from '../src/state/filter';
+import { applyFilters, emptySelection, facetCounts, fuzzy, sanitizeSelection, tok, type Filters } from '../src/state/filter';
+import { toFile } from '../scripts/build';
 import { defaultSettings, deserialize, migrateIds, serialize } from '../src/state/persist';
 import type { Program } from '../src/types';
 
@@ -55,6 +56,14 @@ describe('篩選', () => {
   it('facet 計數不受自身維度影響', () => {
     const c = facetCounts(programs, f({ region: [tok('北區')] }), 'region');
     expect(c.get(tok('南區'))).toBeGreaterThan(0);
+  });
+
+  it('丟掉不存在的選項與重複', () => {
+    const { options } = toFile(programs);
+    const sel = { ...emptySelection(), dept: ['zzzzzz', tok('資安外加'), tok('資安外加')], cluster: [tok('資訊學群')] };
+    const clean = sanitizeSelection(sel, options);
+    expect(clean.dept).toEqual([tok('資安外加')]);
+    expect(clean.cluster).toEqual([tok('資訊學群')]);
   });
 
   it('模糊搜尋', () => {

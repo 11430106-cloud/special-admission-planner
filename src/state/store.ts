@@ -3,7 +3,7 @@ import { buildAbbrs } from '../lib/abbr';
 import { todayTaipei } from '../lib/dates';
 import { computeStatus } from '../gantt/status';
 import type { Meta, Program, ProgramsFile } from '../types';
-import { applyFilters, emptySelection, hasAnyFilter, type Filters } from './filter';
+import { applyFilters, emptySelection, hasAnyFilter, sanitizeSelection, type Filters } from './filter';
 import {
   cookiesEnabled,
   defaultSettings,
@@ -154,7 +154,8 @@ let hydrated = false;
 export function applySettings(s: Settings, m: Meta | null) {
   const valid = new Set((data.value?.programs ?? []).map((p) => p.id));
   const aliases = m?.idAliases ?? meta.value?.idAliases ?? {};
-  filters.value = { sel: s.sel, showNotOffered: s.showNotOffered };
+  const sel = data.value ? sanitizeSelection(s.sel, data.value.options) : s.sel;
+  filters.value = { sel, showNotOffered: s.showNotOffered };
   watchlist.value = migrateIds(s.watchlist, aliases, valid).favorites;
   theme.value = s.theme;
   if (s.scale) scale.value = s.scale;

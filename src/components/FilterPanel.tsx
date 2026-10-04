@@ -25,11 +25,16 @@ function Section({ d }: { d: Dimension }) {
   const counts = useComputed(() => facetCounts(data.value!.programs, filters.value, d));
   const sel = filters.value.sel[d];
   const nq = normalizeQuery(q.value);
-  const opts = data.value!.options[d].filter(
+  // 已勾選的永遠列在最前面，不受搜尋與筆數影響，確保看得到也取消得了
+  const all = data.value!.options[d];
+  const picked = all.filter((o) => sel.includes(o.token));
+  const rest = all.filter(
     (o) =>
+      !sel.includes(o.token) &&
       (!nq || fuzzy(o.label, nq)) &&
-      (SHOW_ALL.includes(d) || sel.includes(o.token) || (counts.value.get(o.token) ?? 0) > 0),
+      (SHOW_ALL.includes(d) || (counts.value.get(o.token) ?? 0) > 0),
   );
+  const opts = SHOW_ALL.includes(d) ? all.filter((o) => sel.includes(o.token) || rest.includes(o)) : [...picked, ...rest];
 
   return (
     <section class="f-section">

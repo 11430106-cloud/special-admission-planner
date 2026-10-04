@@ -386,7 +386,8 @@ r:ab12cd,ef34gh.o:xx11yy.s:.d:k9a8b7.c:.p:.f:0a1b2c3,0z9y8x7-2.v:f.t:s.z:m.n:0
 - token = `base36(fnv1a32(label)).slice(0,6)`，由 sync 腳本產出並放入 `options`。
 - 大小估算：200 個關注 × 8 字元 ≈ 1.6KB；全部 63 校 × 7 ≈ 0.45KB，總計遠低於 4KB。寫入前檢查長度 > 3800 則拒絕新增關注並提示。
 - 屬性：`Max-Age=31536000; Path=<vite base>; SameSite=Lax; Secure`。
-- 讀取時：未知 token 丟棄；ID 先經 `idAliases` 轉換；找不到的關注 ID 收集起來顯示提示（PRD F4）。
+- 讀取或匯入時以 `sanitizeSelection` 對照目前 `options` 丟掉不存在的 token 並去重（資料或分組規則改變後，舊 cookie 不會留下取消不掉的條件）；觀察清單 ID 先經 `idAliases` 轉換，找不到的丟棄。
+- 篩選面板中已勾選的選項永遠列在該區最前面，不受區內搜尋與筆數影響。
 - 寫入：狀態變更後 debounce 300ms。
 
 ### 6.4 匯出 / 匯入

@@ -76,4 +76,14 @@ export function facetCounts(programs: Program[], f: Filters, dim: Dimension): Ma
   return out;
 }
 
+/** 丟掉資料中已不存在的選項（例如舊 cookie）並去重，避免出現取消不掉的條件 */
+export function sanitizeSelection(sel: Selection, options: Record<Dimension, { token: string }[]>): Selection {
+  const out = emptySelection();
+  for (const d of DIMENSIONS) {
+    const valid = new Set((options[d] ?? []).map((o) => o.token));
+    out[d] = [...new Set(sel[d] ?? [])].filter((t) => valid.has(t));
+  }
+  return out;
+}
+
 export const hasAnyFilter = (f: Filters) => DIMENSIONS.some((d) => f.sel[d].length > 0);
