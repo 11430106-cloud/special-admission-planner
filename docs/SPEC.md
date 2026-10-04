@@ -59,7 +59,7 @@ special-admission-gantt/
 │  ├─ main.tsx
 │  ├─ types.ts           # Program、Phase 等共用型別
 │  ├─ state/
-│  │  ├─ store.ts        # signals：data、filters、favorites、ui
+│  │  ├─ store.ts        # signals：data、filters、watchlist、ui
 │  │  ├─ filter.ts       # 篩選邏輯（純函式）
 │  │  └─ persist.ts      # cookie 讀寫、匯出匯入
 │  ├─ gantt/
