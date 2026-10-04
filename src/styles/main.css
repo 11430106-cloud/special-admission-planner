@@ -395,6 +395,25 @@ h3 {
 .adj-row.static {
   cursor: default;
 }
+.foot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.btn.block {
+  width: 100%;
+}
+.link-like:disabled {
+  color: var(--muted);
+  text-decoration: none;
+  cursor: default;
+}
+.view-seg .count {
+  margin-left: 4px;
+  font-size: 12px;
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}
 .icon-btn.sm {
   width: 26px;
   height: 26px;
@@ -490,8 +509,7 @@ h3 {
   position: sticky;
   bottom: 0;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
   gap: 8px;
   margin-top: auto;
   padding: 10px 0;
@@ -782,31 +800,27 @@ h3 {
 }
 
 /* 資訊欄 */
-.hide-btn {
+.watch-btn {
+  flex: none;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
   border: 0;
   border-radius: var(--radius);
   background: none;
-  color: var(--muted);
-  opacity: 0;
+  color: color-mix(in srgb, var(--muted) 70%, transparent);
   cursor: pointer;
 }
-.g-row:hover .hide-btn,
-.hide-btn:focus-visible {
-  opacity: 1;
-}
-.hide-btn:hover {
+.watch-btn:hover {
   background: var(--surface);
   color: var(--fg);
 }
-@media (hover: none) {
-  .hide-btn {
-    opacity: 0.6;
-  }
+.watch-btn.on {
+  color: var(--accent);
 }
+
 .c-school {
   display: flex;
   flex-direction: column;
@@ -1396,13 +1410,28 @@ h3 {
     gap: 6px;
     padding: 8px;
   }
-  .search {
+  .view-seg {
     order: 1;
-    flex-basis: 100%;
+  }
+  .search {
+    order: 2;
+    flex: 1 1 0;
+    min-width: 0;
     max-width: none;
+  }
+  .topbar::after {
+    content: '';
+    order: 0;
+    flex-basis: 100%;
+  }
+  .actions {
+    order: 0;
   }
   .actions {
     gap: 4px;
+  }
+  .topbar > .icon-btn:first-child {
+    order: 0;
   }
   .gantt {
     --info-w: min(58vw, 236px);
@@ -1417,7 +1446,7 @@ h3 {
     gap: 4px;
     padding-right: 4px;
   }
-  .hide-btn {
+  .watch-btn {
     width: 28px;
   }
   .dept-name {

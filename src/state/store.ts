@@ -15,6 +15,7 @@ import {
   type Scale,
   type Settings,
   type Theme,
+  type View,
 } from './persist';
 
 const narrow = () => window.matchMedia('(max-width: 1023px)').matches;
@@ -25,10 +26,10 @@ export const loadError = signal<string | null>(null);
 
 export const filters = signal<Filters>({ sel: emptySelection(), showNotOffered: false });
 export const query = signal('');
-/** 篩選條件以外，個別加入的系所 */
-export const includes = signal<string[]>([]);
-/** 個別隱藏的系所 */
-export const excludes = signal<string[]>([]);
+/** 觀察清單（明確列出的系所） */
+export const watchlist = signal<string[]>([]);
+export const view = signal<View>('all');
+export const WATCH_MAX = 400;
 export const scale = signal<Scale>(window.matchMedia('(max-width: 639px)').matches ? 'month' : 'week');
 export const theme = signal<Theme>('system');
 export const calendarId = signal<string | null>(null);
@@ -62,37 +63,27 @@ export function setSidebar(open: boolean) {
 export const abbrs = computed(() => buildAbbrs(data.value?.programs ?? []));
 
 export const byId = computed(() => new Map((data.value?.programs ?? []).map((p) => [p.id, p])));
-export const excludeSet = computed(() => new Set(excludes.value));
-export const includeSet = computed(() => new Set(includes.value));
+export const watchSet = computed(() => new Set(watchlist.value));
 
-/** 只依篩選條件（不含個別調整） */
+/** 篩選結果 */
 export const filtered = computed(() => (data.value ? applyFilters(data.value.programs, filters.value) : []));
-const filteredSet = computed(() => new Set(filtered.value.map((p) => p.id)));
-
 export const statuses = computed(() => {
   const t = today.value;
   return new Map((data.value?.programs ?? []).map((p) => [p.id, computeStatus(p, t)]));
 });
 
-/** 我的清單 =（篩選結果 ∪ 個別加入）− 個別隱藏 */
-export const myList = computed(() => {
-  const ex = excludeSet.value;
-  const out = filtered.value.filter((p) => !ex.has(p.id));
-  const fs = filteredSet.value;
-  for (const id of includes.value) {
-    const p = byId.value.get(id);
-    if (p && !fs.has(id) && !ex.has(id)) out.push(p);
-  }
-  return out;
-});
+/** 觀察清單內的系所（不受篩選條件影響） */
+export const watched = computed(() =>
+  watchlist.value.map((id) => byId.value.get(id)).filter((p): p is Program => !!p),
+);
 
 const cmpName = (a: Program, b: Program) =>
   a.school.localeCompare(b.school, 'zh-Hant') || a.deptDisplay.localeCompare(b.deptDisplay, 'zh-Hant');
 
-/** 畫面上的列：我的清單再套搜尋，依最近要發生的事排序 */
+/** 畫面上的列：依檢視取篩選結果或觀察清單，再套搜尋，依最近要發生的事排序 */
 export const visible = computed(() => {
   const q = query.value.trim();
-  let list = myList.value;
+  let list = view.value === 'watch' ? watched.value : filtered.value;
   if (q) {
     const hit = new Set(applyFilters(list, { sel: emptySelection(), showNotOffered: true }, q).map((p) => p.id));
     list = list.filter((p) => hit.has(p.id));
@@ -101,18 +92,28 @@ export const visible = computed(() => {
   return [...list].sort((a, b) => st.get(a.id)!.key - st.get(b.id)!.key || cmpName(a, b));
 });
 
-export function hideProgram(id: string) {
-  includes.value = includes.value.filter((x) => x !== id);
-  if (filteredSet.value.has(id) && !excludeSet.value.has(id)) excludes.value = [...excludes.value, id];
+export function toggleWatch(id: string) {
+  if (watchSet.value.has(id)) {
+    watchlist.value = watchlist.value.filter((x) => x !== id);
+    return;
+  }
+  if (watchlist.value.length >= WATCH_MAX) {
+    showToast(`觀察清單最多 ${WATCH_MAX} 個`, 'error');
+    return;
+  }
+  watchlist.value = [...watchlist.value, id];
 }
 
-export function addProgram(id: string) {
-  excludes.value = excludes.value.filter((x) => x !== id);
-  if (!filteredSet.value.has(id) && !includeSet.value.has(id)) includes.value = [...includes.value, id];
+/** 把多個系所一次加入觀察清單，回傳實際新增數 */
+export function addToWatch(ids: string[]): number {
+  const set = new Set(watchlist.value);
+  const add = ids.filter((id) => !set.has(id));
+  const room = WATCH_MAX - set.size;
+  const taken = add.slice(0, Math.max(0, room));
+  watchlist.value = [...watchlist.value, ...taken];
+  if (taken.length < add.length) showToast(`觀察清單最多 ${WATCH_MAX} 個，已加入 ${taken.length} 個`, 'error');
+  return taken.length;
 }
-
-export const inMyList = (id: string) =>
-  !excludeSet.value.has(id) && (filteredSet.value.has(id) || includeSet.value.has(id));
 
 // ── 主題 ───────────────────────────────────────────
 const THEME_COLOR: Record<Exclude<Theme, 'system'>, string> = {
@@ -138,8 +139,8 @@ export function applySettings(s: Settings, m: Meta | null) {
   const valid = new Set((data.value?.programs ?? []).map((p) => p.id));
   const aliases = m?.idAliases ?? meta.value?.idAliases ?? {};
   filters.value = { sel: s.sel, showNotOffered: s.showNotOffered };
-  includes.value = migrateIds(s.includes, aliases, valid).favorites;
-  excludes.value = migrateIds(s.excludes, aliases, valid).favorites;
+  watchlist.value = migrateIds(s.watchlist, aliases, valid).favorites;
+  view.value = s.view === 'watch' && watchlist.value.length ? 'watch' : 'all';
   theme.value = s.theme;
   if (s.scale) scale.value = s.scale;
   calendarId.value = s.calendarId;
@@ -160,8 +161,8 @@ export function hydrate(m: Meta | null) {
 export const currentSettings = (): Settings => ({
   sel: filters.value.sel,
   showNotOffered: filters.value.showNotOffered,
-  includes: includes.value,
-  excludes: excludes.value,
+  watchlist: watchlist.value,
+  view: view.value,
   theme: theme.value,
   scale: scale.value,
   calendarId: calendarId.value,
@@ -175,7 +176,7 @@ effect(() => {
   if (!hydrated) return;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    if (!writeCookie(value)) showToast('設定過大，無法存入 cookie，請減少個別加入或隱藏的系所', 'error');
+    if (!writeCookie(value)) showToast('設定過大，無法存入 cookie，請減少觀察清單', 'error');
   }, 300);
 });
 

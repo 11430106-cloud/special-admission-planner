@@ -67,8 +67,8 @@ describe('cookie 設定', () => {
   it('序列化往返', () => {
     const s = defaultSettings();
     s.sel.region = [tok('北區')];
-    s.includes = ['abc1234', 'abc1234-2'];
-    s.excludes = ['zzz9999'];
+    s.watchlist = ['abc1234', 'abc1234-2'];
+    s.view = 'watch';
     s.sidebar = false;
     s.compact = true;
     s.theme = 'lemon-tea';
@@ -80,8 +80,7 @@ describe('cookie 設定', () => {
   it('只含 cookie 安全字元', () => {
     const s = defaultSettings();
     s.theme = 'tea';
-    s.includes = programs.slice(0, 120).map((p) => p.id);
-    s.excludes = programs.slice(120, 200).map((p) => p.id);
+    s.watchlist = programs.slice(0, 400).map((p) => p.id);
     const v = serialize(s);
     expect(v).toMatch(/^[0-9a-z.,:%@-]+$/i);
     expect(v.length).toBeLessThan(3800);
@@ -89,7 +88,7 @@ describe('cookie 設定', () => {
 
   it('損毀內容不會壞掉', () => {
     expect(deserialize('garbage;;;').theme).toBe('system');
-    expect(deserialize('f:ok1,<script>').includes).toEqual(['ok1']);
+    expect(deserialize('f:ok1,<script>').watchlist).toEqual(['ok1']);
   });
 
   it('alias 遷移與遺失偵測', () => {

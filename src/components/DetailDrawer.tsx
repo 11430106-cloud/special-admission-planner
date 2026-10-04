@@ -1,6 +1,6 @@
 import { templateUrl, toEvents } from '../calendar/events';
 import { formatDateValue } from '../lib/parse';
-import { addProgram, byId, detailId, hideProgram, inMyList, statuses } from '../state/store';
+import { byId, detailId, statuses, toggleWatch, watchSet } from '../state/store';
 import { PHASE_LABEL, PHASES } from '../types';
 import { Icon } from './Icon';
 import { LinkList } from './LinksModal';
@@ -17,7 +17,7 @@ const EVENT_LABEL: Record<string, string> = {
 export function DetailDrawer() {
   const p = detailId.value ? byId.value.get(detailId.value) : null;
   if (!p) return null;
-  const listed = inMyList(p.id);
+  const listed = watchSet.value.has(p.id);
   const st = statuses.value.get(p.id);
   const events = toEvents(p);
   return (
@@ -33,15 +33,9 @@ export function DetailDrawer() {
     >
       <div class="detail">
         <div class="detail-actions">
-          {listed ? (
-            <button type="button" class="btn" onClick={() => hideProgram(p.id)}>
-              <Icon name="eye-off" size={16} /> 不看這個系
-            </button>
-          ) : (
-            <button type="button" class="btn primary" onClick={() => addProgram(p.id)}>
-              <Icon name="plus" size={16} /> 加入我的清單
-            </button>
-          )}
+          <button type="button" class={`btn${listed ? '' : ' primary'}`} onClick={() => toggleWatch(p.id)}>
+            <Icon name={listed ? 'bookmark-fill' : 'bookmark'} size={16} /> {listed ? '移出觀察清單' : '加入觀察清單'}
+          </button>
           {st && <span class={`badge tone-${st.tone}`}>{st.label}</span>}
         </div>
 

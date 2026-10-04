@@ -379,8 +379,8 @@ r:ab12cd,ef34gh.o:xx11yy.s:.d:k9a8b7.c:.p:.f:0a1b2c3,0z9y8x7-2.v:f.t:s.z:m.n:0
 | key | 內容 |
 |---|---|
 | r o s d c p | 六個篩選維度的 token 清單 |
-| f | 個別加入的 program ID |
-| x | 個別隱藏的 program ID |
+| f | 觀察清單 program ID |
+| v | 檢視：`a` 全部 / `w` 觀察清單 |
 | b | 桌機側欄開合：`1` / `0` |
 | k | 濃縮模式：`1` |
 | v | view：`a` all / `f` favorites |
@@ -473,7 +473,7 @@ r:ab12cd,ef34gh.o:xx11yy.s:.d:k9a8b7.c:.p:.f:0a1b2c3,0z9y8x7-2.v:f.t:s.z:m.n:0
 
 ### 7.6 詳情面板
 
-點擊列（或 Enter 鍵）：桌機為右側抽屜，手機為底部抽屜。內容：計畫類別、招生對象、名額、考試項目、四個階段日期（含暫定標記）、所有連結、備註、「加到 Google 日曆」單筆連結（§8.4）、「不看這個系」／「加入我的清單」按鈕。
+點擊列（或 Enter 鍵）：桌機為右側抽屜，手機為底部抽屜。內容：計畫類別、招生對象、名額、考試項目、四個階段日期（含暫定標記）、所有連結、備註、「加到 Google 日曆」單筆連結（§8.4）、「加入／移出觀察清單」按鈕。
 
 ## 8. Google 日曆同步
 
@@ -528,7 +528,7 @@ function toEvents(p: Program): GEvent[]  // 只對 kind === 'date' 的階段產�
 
 因此每個系所最多 5 個事件：公告、報名期間、報名截止、考試、放榜。
 
-同步範圍：「我的清單」=（篩選結果 ∪ includes）− excludes；> 150 個系所時要求使用者先縮小範圍。
+同步範圍：觀察清單；為空時用目前篩選結果；> 150 個系所時要求先縮小範圍。
 
 ### 8.4 備援
 
@@ -597,28 +597,29 @@ function toEvents(p: Program): GEvent[]  // 只對 kind === 'date' 的階段產�
 ## 11. 頁面組成
 
 ```
-Topbar: [側欄] 特殊選才時程 [搜尋學校或系所] ............ [今天] [週|月] [行事曆] [主題] [設定]
-Main:   Sidebar「我的清單」（可收合） | Gantt
+Topbar: [側欄] 特殊選才時程 [全部|觀察清單 N] [搜尋] ...... [濃縮] [今天] [週|月] [行事曆] [主題] [設定]
+Main:   Sidebar「篩選」（可收合，底部「加入觀察清單」） | Gantt
 ```
 
-- 資訊欄（桌機）：隱藏按鈕（滑過才顯示）｜學校＋接下來的事｜學群（完整名稱）｜系所｜名額｜連結。
+- 資訊欄（桌機）：書籤（觀察清單）｜學校＋接下來的事｜學群（完整名稱）｜系所｜名額｜連結。
 - 簡稱由 `buildAbbrs(programs)` 對全體資料一次計算（`store.abbrs`），規則見 PRD F1-2；括號部分不拆行，簡稱最多兩行。
 - 同步時 `dropDuplicateRows` 會合併 15 欄全相同的列並記入警告。
 - 濃縮模式（cookie `k:1`）：資訊欄寬 172px（手機 150px），每列為「簡稱（`src/lib/abbr.ts`）＋連結圖示」與下一行即時狀態，狀態可換行。
 - 設定視窗：圖例、近 7 天資料異動、換裝置（匯出／匯入）、清除設定、資料來源與更新時間。
 - 不放頁尾、圖例列、排序選單；排序固定為「最近要發生的事」。
 
-### 11.1 我的清單
+### 11.1 觀察清單
 
 ```ts
-myList = (applyFilters(programs, filters) ∪ includes) − excludes
-visible = sortByUrgency(search(myList, query))
+filtered = applyFilters(programs, filters)
+watched  = watchlist.map(byId)              // 明確名單，不受篩選影響
+visible  = sortByUrgency(search(view === 'watch' ? watched : filtered, query))
 ```
 
-- `hideProgram(id)`：從 includes 移除；若在篩選結果中則加入 excludes。
-- `addProgram(id)`：從 excludes 移除；若不在篩選結果中則加入 includes。
-- 側欄「個別調整」：搜尋加入（列出不在清單中的前 8 筆）、已加入清單（可移除）、已隱藏清單（可恢復）。
-- 篩選順序：區域別、立別、學校、學群、系所、計畫類別。系所維度以 `deptGroup` 比對，所有資安外加合為一個選項。系所選項套用其他維度後計數，因此勾選學群即縮減為該學群的系所。
+- `addToWatch(filtered ids)`：側欄底部按鈕，加入篩選結果中尚未在清單的系所；超過 400 時只加到上限並提示。
+- `toggleWatch(id)`：每列書籤按鈕與詳情按鈕。
+- 檢視 `view`（cookie `v:a|w`）：頂列「全部／觀察清單 (N)」切換；觀察清單為空時強制回到全部。
+- 篩選順序：區域別、立別、學校、學群、系所、計畫類別。系所維度以 `deptGroup` 比對，所有資安外加合為一個選項。
 
 ### 11.2 側欄開合
 

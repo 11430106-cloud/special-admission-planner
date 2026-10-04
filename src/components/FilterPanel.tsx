@@ -1,18 +1,7 @@
 import { useComputed, useSignal } from '@preact/signals';
-import { applyFilters, emptySelection, facetCounts, fuzzy, hasAnyFilter, normalizeQuery } from '../state/filter';
-import {
-  addProgram,
-  byId,
-  data,
-  excludes,
-  filters,
-  includes,
-  inMyList,
-  myList,
-  setSidebar,
-  sidebarOpen,
-} from '../state/store';
-import type { Dimension, Program } from '../types';
+import { emptySelection, facetCounts, fuzzy, hasAnyFilter, normalizeQuery } from '../state/filter';
+import { addToWatch, data, filtered, filters, setSidebar, showToast, sidebarOpen, view, watchSet } from '../state/store';
+import type { Dimension } from '../types';
 import { DIMENSION_LABEL } from '../types';
 import { Icon } from './Icon';
 
@@ -79,87 +68,15 @@ function Section({ d }: { d: Dimension }) {
   );
 }
 
-const label = (p: Program) => `${p.school} ${p.deptDisplay}`;
-
-function Adjust() {
-  const q = useSignal('');
-  const nq = q.value.trim();
-  const candidates = nq
-    ? applyFilters(data.value!.programs, { sel: emptySelection(), showNotOffered: true }, nq)
-        .filter((p) => !inMyList(p.id))
-        .slice(0, 8)
-    : [];
-  const inc = includes.value.map((id) => byId.value.get(id)).filter((p): p is Program => !!p);
-  const exc = excludes.value.map((id) => byId.value.get(id)).filter((p): p is Program => !!p);
-
-  return (
-    <section class="f-section">
-      <h3 class="f-title">個別調整</h3>
-      <input
-        type="search"
-        class="f-search"
-        placeholder="加入其他系所"
-        value={q.value}
-        onInput={(e) => (q.value = (e.target as HTMLInputElement).value)}
-      />
-      {candidates.map((p) => (
-        <button
-          key={p.id}
-          type="button"
-          class="adj-row"
-          onClick={() => {
-            addProgram(p.id);
-            q.value = '';
-          }}
-        >
-          <Icon name="plus" size={16} />
-          <span>{label(p)}</span>
-        </button>
-      ))}
-      {nq && candidates.length === 0 && <p class="f-note">沒有可加入的系所</p>}
-
-      {inc.length > 0 && (
-        <>
-          <p class="f-sub">已加入 {inc.length}</p>
-          {inc.map((p) => (
-            <div key={p.id} class="adj-row static">
-              <span>{label(p)}</span>
-              <button
-                type="button"
-                class="icon-btn sm"
-                aria-label={`移除 ${label(p)}`}
-                onClick={() => (includes.value = includes.value.filter((x) => x !== p.id))}
-              >
-                <Icon name="close" size={14} />
-              </button>
-            </div>
-          ))}
-        </>
-      )}
-      {exc.length > 0 && (
-        <>
-          <p class="f-sub">已隱藏 {exc.length}</p>
-          {exc.map((p) => (
-            <div key={p.id} class="adj-row static muted">
-              <span>{label(p)}</span>
-              <button type="button" class="link-like small" onClick={() => addProgram(p.id)}>
-                恢復
-              </button>
-            </div>
-          ))}
-        </>
-      )}
-    </section>
-  );
-}
-
 export function FilterPanel() {
   if (!data.value) return null;
   const f = filters.value;
+  const ws = watchSet.value;
+  const newCount = filtered.value.filter((p) => !ws.has(p.id)).length;
   return (
-    <aside class={`filters${sidebarOpen.value ? ' open' : ''}`} aria-label="篩選與我的清單" aria-hidden={!sidebarOpen.value}>
+    <aside class={`filters${sidebarOpen.value ? ' open' : ''}`} aria-label="篩選" aria-hidden={!sidebarOpen.value}>
       <div class="filters-head">
-        <h2>我的清單</h2>
+        <h2>篩選</h2>
         <button type="button" class="icon-btn" onClick={() => setSidebar(false)} aria-label="收合側欄">
           <Icon name="close" />
         </button>
@@ -175,19 +92,36 @@ export function FilterPanel() {
         />
         <span>包含本年度未招生</span>
       </label>
-      <Adjust />
       <div class="filters-foot">
-        <span>
-          共 <strong>{myList.value.length}</strong> 個系所
-        </span>
+        <div class="foot-row">
+          <span>
+            <strong>{filtered.value.length}</strong> 筆
+          </span>
+          <button
+            type="button"
+            class="link-like small"
+            disabled={!hasAnyFilter(f)}
+            onClick={() => (filters.value = { sel: emptySelection(), showNotOffered: f.showNotOffered })}
+          >
+            清除條件
+          </button>
+        </div>
         <button
           type="button"
-          class="btn"
-          disabled={!hasAnyFilter(f)}
-          onClick={() => (filters.value = { sel: emptySelection(), showNotOffered: f.showNotOffered })}
+          class="btn primary block"
+          disabled={newCount === 0}
+          onClick={() => {
+            const n = addToWatch(filtered.value.map((p) => p.id));
+            if (n) showToast(`已加入 ${n} 個到觀察清單`, 'ok');
+          }}
         >
-          清除條件
+          {newCount === 0 && filtered.value.length > 0 ? '都已在觀察清單' : `加入觀察清單（${newCount}）`}
         </button>
+        {view.value === 'watch' && (
+          <button type="button" class="btn block" onClick={() => (view.value = 'all')}>
+            查看篩選結果
+          </button>
+        )}
       </div>
     </aside>
   );

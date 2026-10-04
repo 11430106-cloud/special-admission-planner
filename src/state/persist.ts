@@ -7,11 +7,13 @@ export const MAX_COOKIE = 3800;
 export type Theme = 'system' | 'light' | 'dark' | 'tea' | 'lemon-tea';
 export type Scale = 'week' | 'month';
 
-/** 我的清單 =（符合篩選條件 ∪ includes）− excludes */
+export type View = 'all' | 'watch';
+
 export interface Settings {
   sel: Selection;
-  includes: string[];
-  excludes: string[];
+  /** 觀察清單：明確列出的 program ID */
+  watchlist: string[];
+  view: View;
   theme: Theme;
   scale: Scale | null;
   showNotOffered: boolean;
@@ -30,8 +32,8 @@ const SAFE = /^[0-9a-z-]+$/;
 
 export const defaultSettings = (): Settings => ({
   sel: emptySelection(),
-  includes: [],
-  excludes: [],
+  watchlist: [],
+  view: 'all',
   theme: 'system',
   scale: null,
   showNotOffered: false,
@@ -45,8 +47,8 @@ export function serialize(s: Settings): string {
   for (const [d, k] of Object.entries(DIM_KEY) as [Dimension, string][]) {
     if (s.sel[d].length) seg.push(`${k}:${s.sel[d].join(',')}`);
   }
-  if (s.includes.length) seg.push(`f:${s.includes.join(',')}`);
-  if (s.excludes.length) seg.push(`x:${s.excludes.join(',')}`);
+  if (s.watchlist.length) seg.push(`f:${s.watchlist.join(',')}`);
+  seg.push(`v:${s.view === 'watch' ? 'w' : 'a'}`);
   seg.push(`t:${THEME_CODE[s.theme]}`);
   if (s.sidebar !== null) seg.push(`b:${s.sidebar ? 1 : 0}`);
   if (s.compact) seg.push('k:1');
@@ -67,8 +69,8 @@ export function deserialize(raw: string): Settings {
     const v = part.slice(i + 1);
     const dim = (Object.keys(DIM_KEY) as Dimension[]).find((d) => DIM_KEY[d] === k);
     if (dim) s.sel[dim] = list(v);
-    else if (k === 'f') s.includes = list(v);
-    else if (k === 'x') s.excludes = list(v);
+    else if (k === 'f') s.watchlist = list(v);
+    else if (k === 'v') s.view = v === 'w' ? 'watch' : 'all';
     else if (k === 'b') s.sidebar = v === '1';
     else if (k === 'k') s.compact = v === '1';
     else if (k === 't') s.theme = CODE_THEME[v] ?? 'system';

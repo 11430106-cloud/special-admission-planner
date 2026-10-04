@@ -16,6 +16,8 @@ const PATHS: Record<string, string> = {
   chevron: 'M6 9l6 6 6-6',
   check: 'M5 12l5 5 9-10',
   plus: 'M12 5v14M5 12h14',
+  bookmark: 'M7 4h10a1 1 0 011 1v15l-6-4-6 4V5a1 1 0 011-1z',
+  'bookmark-fill': 'M7 4h10a1 1 0 011 1v15l-6-4-6 4V5a1 1 0 011-1z',
   compact: 'M4 6h5M4 12h5M4 18h5M12 6h8M12 12h8M12 18h8',
   expand: 'M4 6h16M4 12h16M4 18h16',
   sidebar: 'M4 5h16v14H4zM9 5v14',
@@ -23,7 +25,7 @@ const PATHS: Record<string, string> = {
 };
 
 export function Icon({ name, size = 18 }: { name: string; size?: number }) {
-  const fill = name === 'star-fill';
+  const fill = name.endsWith('-fill');
   return (
     <svg
       class="icon"

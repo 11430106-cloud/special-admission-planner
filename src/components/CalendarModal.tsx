@@ -2,7 +2,7 @@ import { useSignal } from '@preact/signals';
 import { toEvents } from '../calendar/events';
 import { clientId, syncToGoogle, type SyncResult } from '../calendar/gcal';
 import { downloadIcs } from '../calendar/ics';
-import { calendarId, modal, myList, showToast } from '../state/store';
+import { calendarId, filtered, modal, showToast, watched } from '../state/store';
 import { Icon } from './Icon';
 import { Modal } from './Modal';
 
@@ -14,7 +14,7 @@ export function CalendarModal() {
   const result = useSignal<SyncResult | null>(null);
   const error = useSignal<string | null>(null);
 
-  const list = myList.value;
+  const list = watched.value.length ? watched.value : filtered.value;
   const events = list.flatMap(toEvents);
   const tooMany = list.length > LIMIT;
   const hasClient = !!clientId();

@@ -8,11 +8,13 @@ import {
   compact,
   data,
   detailId,
-  hideProgram,
+  toggleWatch,
+  watchSet,
   linksId,
   scale,
   statuses,
   today,
+  view,
   visible,
 } from '../state/store';
 import type { PhaseKey, Program } from '../types';
@@ -79,6 +81,7 @@ const Row = memo(function Row({
   px,
   todayX,
   compactMode,
+  watched,
 }: {
   p: Program;
   status: Status;
@@ -86,11 +89,24 @@ const Row = memo(function Row({
   px: number;
   todayX: number;
   compactMode: boolean;
+  watched: boolean;
 }) {
   const hasDates = PHASES.some((k) => p.phases[k].kind === 'date');
   const notOffered = status.tone === 'none' && status.label === '本年度未招生';
   const full = `${p.school} ${p.deptDisplay}`;
   const badge = <span class={`badge tone-${status.tone}`}>{status.label}</span>;
+  const watchBtn = (
+    <button
+      type="button"
+      class={`watch-btn${watched ? ' on' : ''}`}
+      aria-pressed={watched}
+      aria-label={watched ? `從觀察清單移除 ${full}` : `加入觀察清單 ${full}`}
+      title={watched ? '移出觀察清單' : '加入觀察清單'}
+      onClick={() => toggleWatch(p.id)}
+    >
+      <Icon name={watched ? 'bookmark-fill' : 'bookmark'} size={16} />
+    </button>
+  );
   const link =
     p.links.length > 0 ? (
       <button type="button" class="link-btn" onClick={() => (linksId.value = p.id)} aria-label={`${full} 連結`}>
@@ -109,6 +125,7 @@ const Row = memo(function Row({
               <button type="button" class="abbr" onClick={() => (detailId.value = p.id)} title={full}>
                 <AbbrText text={abbrs.value.get(p.id) ?? ''} />
               </button>
+              {watchBtn}
               {p.links.length > 0 && (
                 <button type="button" class="link-icon" onClick={() => (linksId.value = p.id)} aria-label={`${full} 連結`}>
                   <Icon name="link" size={15} />
@@ -120,9 +137,7 @@ const Row = memo(function Row({
         </div>
       ) : (
         <div class="g-info" role="rowheader">
-          <button type="button" class="hide-btn" aria-label={`不看 ${full}`} title="不看這個系" onClick={() => hideProgram(p.id)}>
-            <Icon name="eye-off" size={16} />
-          </button>
+          {watchBtn}
           <span class="c-school" title={p.school}>
             <span class="school-name">{p.school}</span>
             {badge}
@@ -202,6 +217,7 @@ export function Gantt() {
   const list = visible.value;
   const st = statuses.value;
   const isCompact = compact.value;
+  const ws = watchSet.value;
 
   return (
     <div
@@ -258,11 +274,11 @@ export function Gantt() {
       </div>
       <div class="g-body" role="rowgroup">
         {list.map((p) => (
-          <Row key={p.id} p={p} status={st.get(p.id)!} r={r} px={px} todayX={todayX} compactMode={isCompact} />
+          <Row key={p.id} p={p} status={st.get(p.id)!} r={r} px={px} todayX={todayX} compactMode={isCompact} watched={ws.has(p.id)} />
         ))}
         {list.length === 0 && (
           <div class="g-none">
-            沒有符合的系所。打開左側「我的清單」放寬條件。
+            {view.value === 'watch' ? '觀察清單是空的' : '沒有符合的系所'}
           </div>
         )}
       </div>
