@@ -335,17 +335,14 @@ jobs:
 ```ts
 data: ProgramsFile | null
 meta: Meta | null
-filters: {
-  region: Set<token>; ownership: Set<token>; school: Set<token>;
-  dept: Set<token>; cluster: Set<token>; plan: Set<token>;
-  q: string;                 // 文字搜尋，不存 cookie
-  showNotOffered: boolean;
-}
-favorites: Set<ProgramId>
-view: 'all' | 'favorites'
-sort: 'urgency' | 'school' | 'register'
+filters: { sel: Record<Dimension, token[]>; showNotOffered: boolean }
+query: string                // 搜尋框，不存 cookie
+watchlist: ProgramId[]       // 觀察清單
+compact: boolean             // 濃縮模式
+sidebarOpen / sidebarPref: boolean
 scale: 'week' | 'month'
 theme: 'system' | 'light' | 'dark' | 'tea' | 'lemon-tea'
+today: string                // UTC+8 的今天
 ```
 
 ### 6.2 篩選演算法
@@ -382,7 +379,6 @@ r:ab12cd,ef34gh.o:xx11yy.s:.d:k9a8b7.c:.p:.f:0a1b2c3,0z9y8x7-2.v:f.t:s.z:m.n:0
 | f | 觀察清單 program ID |
 | b | 桌機側欄開合：`1` / `0` |
 | k | 濃縮模式：`1` |
-| v | view：`a` all / `f` favorites |
 | t | theme：`s` 系統 / `l` 淺 / `d` 深 / `b` 特上紅茶 / `y` 特上檸檬紅茶 |
 | z | scale：`w` / `m` |
 | n | showNotOffered：`0` / `1` |
