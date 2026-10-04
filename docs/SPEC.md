@@ -560,15 +560,15 @@ function toEvents(p: Program): GEvent[]  // 只對 kind === 'date' 的階段產�
 
 | 變數 | 淺色 | 深色 | 特上紅茶 | 特上檸檬紅茶 |
 |---|---|---|---|---|
-| `--bg` | #fbfaf8 | #111318 | #fff8f3 | #fffceb |
-| `--surface` | #f2f1ee | #1a1d24 | #fdeae0 | #fff4c2 |
-| `--border` | #e6e3de | #2a2f39 | #f4d4c5 | #f1e19a |
-| `--fg` | #33363b | #e5e7eb | #3a1a10 | #1f2b4a |
-| `--muted` | #7a7f87 | #9099a6 | #84574a | #66654f |
-| `--accent` | #5b7aa8 | #7aa7ff | #d9431f | #1d4fa3 |
-| `--accent-fg` | #ffffff | #0d1526 | #ffffff | #ffffff |
-| `--accent-soft` | #e4eaf3 | #23345a | #fbd2c0 | #fcd940 |
-| `--alert` | #c4483f | #ff7a75 | #a8200f | #d6361f |
+| `--bg` | #fbfaf8 | #1e1f23 | #fff8f3 | #fffceb |
+| `--surface` | #f2f1ee | #26282d | #fdeae0 | #fff4c2 |
+| `--border` | #e6e3de | #34373d | #f4d4c5 | #f1e19a |
+| `--fg` | #33363b | #d7d9dd | #3a1a10 | #1f2b4a |
+| `--muted` | #7a7f87 | #8c9199 | #84574a | #66654f |
+| `--accent` | #5b7aa8 | #8ea6c6 | #d9431f | #1d4fa3 |
+| `--accent-fg` | #ffffff | #1e1f23 | #ffffff | #ffffff |
+| `--accent-soft` | #e4eaf3 | #323c4a | #fbd2c0 | #fcd940 |
+| `--alert` | #c4483f | #d97c72 | #a8200f | #d6361f |
 | `--head-bg` | = bg | = bg | #d9431f | #f9cd1c |
 | `--head-fg` | = fg | = fg | #ffffff | #1d4fa3 |
 | `--today` | = alert | = alert | #2f8f3a | #2f8f3a |
