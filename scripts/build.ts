@@ -2,6 +2,7 @@ import Papa from 'papaparse';
 import { createHash } from 'node:crypto';
 import {
   deptDisplayName,
+  deptGroupName,
   formatDateValue,
   isSecurityDept,
   mergeLinks,
@@ -133,6 +134,7 @@ export function buildPrograms(rows: Record<string, string>[], moe: MoeRecord[] |
       school,
       dept,
       deptDisplay: deptDisplayName(dept, plan),
+      deptGroup: deptGroupName(dept, plan),
       clusters: splitClusters(r['學群']),
       plan,
       security: plan === '資安外加' || isSecurityDept(dept),
@@ -162,7 +164,7 @@ export function buildOptions(programs: Program[]): Record<Dimension, Option[]> {
     region: (p) => [p.region],
     ownership: (p) => [p.ownership],
     school: (p) => [p.school],
-    dept: (p) => [p.deptDisplay],
+    dept: (p) => [p.deptGroup],
     cluster: (p) => p.clusters,
     plan: (p) => [p.plan],
   };

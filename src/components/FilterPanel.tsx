@@ -16,7 +16,7 @@ import type { Dimension, Program } from '../types';
 import { DIMENSION_LABEL } from '../types';
 import { Icon } from './Icon';
 
-const ORDER: Dimension[] = ['region', 'ownership', 'cluster', 'school', 'dept', 'plan'];
+const ORDER: Dimension[] = ['region', 'ownership', 'school', 'cluster', 'dept', 'plan'];
 const SEARCHABLE: Dimension[] = ['school', 'dept'];
 const SCROLL: Dimension[] = ['cluster', 'school', 'dept'];
 

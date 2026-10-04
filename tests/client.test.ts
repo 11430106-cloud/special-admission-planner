@@ -46,10 +46,10 @@ describe('篩選', () => {
     expect(r.every((p) => p.clusters.includes('資訊學群'))).toBe(true);
   });
 
-  it('系所以顯示名稱跨校', () => {
-    const r = applyFilters(programs, f({ dept: [tok('資訊工程學系資安外加')] }));
-    expect(r.length).toBeGreaterThan(5);
-    expect(new Set(r.map((p) => p.school)).size).toBe(r.length);
+  it('所有資安外加歸為同一個系', () => {
+    const r = applyFilters(programs, f({ dept: [tok('資安外加')] }));
+    expect(r.length).toBe(programs.filter((p) => p.plan === '資安外加').length);
+    expect(new Set(r.map((p) => p.dept)).size).toBeGreaterThan(5);
   });
 
   it('facet 計數不受自身維度影響', () => {
@@ -70,6 +70,7 @@ describe('cookie 設定', () => {
     s.includes = ['abc1234', 'abc1234-2'];
     s.excludes = ['zzz9999'];
     s.sidebar = false;
+    s.compact = true;
     s.theme = 'lemon-tea';
     s.scale = 'month';
     s.calendarId = 'xyz@group.calendar.google.com';
@@ -167,5 +168,15 @@ describe('行事曆', () => {
     const line = 'SUMMARY:' + '特殊選才'.repeat(20);
     const out = fold(line);
     expect(out.replace(/\r\n /g, '')).toBe(line);
+  });
+});
+
+describe('UTC+8', () => {
+  it('今天以 UTC+8 換日', async () => {
+    const { todayTaipei, formatUtc8, isoUtc8 } = await import('../src/lib/dates');
+    expect(todayTaipei(new Date('2026-10-04T15:59:00Z'))).toBe('2026-10-04');
+    expect(todayTaipei(new Date('2026-10-04T16:00:00Z'))).toBe('2026-10-05');
+    expect(formatUtc8('2026-10-04T08:18:51Z')).toBe('2026/10/04 16:18');
+    expect(isoUtc8(new Date('2026-10-04T08:18:51Z'))).toBe('2026-10-04T16:18:51+08:00');
   });
 });

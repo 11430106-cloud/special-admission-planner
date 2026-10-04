@@ -10,8 +10,24 @@ export function isoFromDay(n: number): string {
   return new Date(n * DAY).toISOString().slice(0, 10);
 }
 
+/** 全站時間一律以 UTC+8 計算 */
+export const UTC8_MS = 8 * 3600e3;
+
+const shifted = (d: Date) => new Date(d.getTime() + UTC8_MS);
+
 export function todayTaipei(now = new Date()): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(now);
+  return shifted(now).toISOString().slice(0, 10);
+}
+
+/** 2026/10/04 16:18（UTC+8） */
+export function formatUtc8(iso: string | Date): string {
+  const s = shifted(new Date(iso)).toISOString();
+  return `${s.slice(0, 10).replace(/-/g, '/')} ${s.slice(11, 16)}`;
+}
+
+/** ISO 8601，帶 +08:00 位移，例：2026-10-04T16:18:00+08:00 */
+export function isoUtc8(d = new Date()): string {
+  return shifted(d).toISOString().slice(0, 19) + '+08:00';
 }
 
 /** 0 = 週日 */

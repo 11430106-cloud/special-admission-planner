@@ -60,7 +60,8 @@ describe('buildPrograms', () => {
   it('options 含所有維度', () => {
     const file = toFile(programs);
     expect(file.options.region.map((o) => o.label)).toEqual(['北區', '中區', '南區', '東區']);
-    expect(file.options.dept.some((o) => o.label === '資訊工程學系資安外加')).toBe(true);
+    expect(file.options.dept.some((o) => o.label === '資安外加')).toBe(true);
+    expect(file.options.dept.some((o) => o.label.endsWith('資安外加') && o.label !== '資安外加')).toBe(false);
   });
 });
 

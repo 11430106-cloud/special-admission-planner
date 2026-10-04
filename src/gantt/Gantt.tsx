@@ -3,7 +3,9 @@ import { memo } from 'preact/compat';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { dayNum, shortDate } from '../lib/dates';
 import { formatDateValue } from '../lib/parse';
+import { programAbbr } from '../lib/abbr';
 import {
+  compact,
   data,
   detailId,
   hideProgram,
@@ -64,62 +66,78 @@ const Row = memo(function Row({
   r,
   px,
   todayX,
+  compactMode,
 }: {
   p: Program;
   status: Status;
   r: Range;
   px: number;
   todayX: number;
+  compactMode: boolean;
 }) {
   const hasDates = PHASES.some((k) => p.phases[k].kind === 'date');
   const notOffered = status.tone === 'none' && status.label === '本年度未招生';
+  const full = `${p.school} ${p.deptDisplay}`;
+  const badge = <span class={`badge tone-${status.tone}`}>{status.label}</span>;
+  const link =
+    p.links.length > 0 ? (
+      <button type="button" class="link-btn" onClick={() => (linksId.value = p.id)} aria-label={`${full} 連結`}>
+        <Icon name="link" size={16} />
+        <span class="link-btn-text">連結</span>
+      </button>
+    ) : (
+      <span class="muted">—</span>
+    );
   return (
     <div class={`g-row${notOffered ? ' not-offered' : ''}`} role="row">
-      <div class="g-info" role="rowheader">
-        <button
-          type="button"
-          class="hide-btn"
-          aria-label={`不看 ${p.school} ${p.deptDisplay}`}
-          title="不看這個系"
-          onClick={() => hideProgram(p.id)}
-        >
-          <Icon name="eye-off" size={16} />
-        </button>
-        <span class="c-school" title={p.school}>
-          <span class="school-name">{p.school}</span>
-          <span class={`badge tone-${status.tone}`}>{status.label}</span>
-        </span>
-        <button type="button" class="c-dept" onClick={() => (detailId.value = p.id)} title={`${p.school} ${p.deptDisplay}`}>
-          <span class="dept-name">
-            {p.deptDisplay}
-            {p.plan === '願景計畫' && <span class="plan-tag">願景</span>}
-          </span>
-          <span class="dept-sub">
-            <span class="school-short">{shortSchool(p.school)}</span>
-            <span class={`badge tone-${status.tone}`}>{status.label}</span>
-          </span>
-        </button>
-        <span class="c-cluster">
-          {p.clusters.map((c) => (
-            <span key={c} class="chip">
-              {c}
+      {compactMode ? (
+        <div class="g-info" role="rowheader">
+          <div class="c-name">
+            <span class="name-line">
+              <button type="button" class="abbr" onClick={() => (detailId.value = p.id)} title={full}>
+                {programAbbr(p)}
+              </button>
+              {p.links.length > 0 && (
+                <button type="button" class="link-icon" onClick={() => (linksId.value = p.id)} aria-label={`${full} 連結`}>
+                  <Icon name="link" size={15} />
+                </button>
+              )}
             </span>
-          ))}
-        </span>
-        <span class="c-quota" title={`招生名額 ${p.quotaText}`}>
-          {p.quota ?? <span class="muted">{p.quotaText}</span>}
-        </span>
-        <span class="c-link">
-          {p.links.length > 0 ? (
-            <button type="button" class="link-btn" onClick={() => (linksId.value = p.id)} aria-label="開啟連結選單">
-              <Icon name="link" />
-              <span class="link-btn-text">連結</span>
-            </button>
-          ) : (
-            <span class="muted">—</span>
-          )}
-        </span>
-      </div>
+            {badge}
+          </div>
+        </div>
+      ) : (
+        <div class="g-info" role="rowheader">
+          <button type="button" class="hide-btn" aria-label={`不看 ${full}`} title="不看這個系" onClick={() => hideProgram(p.id)}>
+            <Icon name="eye-off" size={16} />
+          </button>
+          <span class="c-school" title={p.school}>
+            <span class="school-name">{p.school}</span>
+            {badge}
+          </span>
+          <span class="c-cluster">
+            {p.clusters.map((c) => (
+              <span key={c} class="chip">
+                {c}
+              </span>
+            ))}
+          </span>
+          <button type="button" class="c-dept" onClick={() => (detailId.value = p.id)} title={full}>
+            <span class="dept-name">
+              {p.deptDisplay}
+              {p.plan === '願景計畫' && <span class="plan-tag">願景</span>}
+            </span>
+            <span class="dept-sub">
+              <span class="school-short">{shortSchool(p.school)}</span>
+              {badge}
+            </span>
+          </button>
+          <span class="c-quota" title={`招生名額 ${p.quotaText}`}>
+            {p.quota ?? <span class="muted">{p.quotaText}</span>}
+          </span>
+          <span class="c-link">{link}</span>
+        </div>
+      )}
       <div class="g-time">
         {hasDates ? (
           PHASES.map((k) => <Bar key={k} p={p} k={k} r={r} px={px} />)
@@ -156,7 +174,7 @@ export function Gantt() {
     el.scrollTo({ left: Math.max(0, left), behavior: smooth ? 'smooth' : 'auto' });
   };
 
-  useLayoutEffect(() => scrollToToday(false), [px, r.start]);
+  useLayoutEffect(() => scrollToToday(false), [px, r.start, compact.value]);
   useEffect(() => {
     const h = () => scrollToToday(true);
     window.addEventListener('sag:today', h);
@@ -171,10 +189,11 @@ export function Gantt() {
 
   const list = visible.value;
   const st = statuses.value;
+  const isCompact = compact.value;
 
   return (
     <div
-      class="gantt"
+      class={`gantt${isCompact ? ' compact' : ''}`}
       ref={scroller}
       role="table"
       aria-label="招生時程甘特圖"
@@ -188,12 +207,18 @@ export function Gantt() {
     >
       <div class="g-head" role="row">
         <div class="g-head-info" role="columnheader">
-          <span aria-hidden="true" />
-          <span class="c-school">學校</span>
-          <span class="c-dept">系所</span>
-          <span class="c-cluster">學群</span>
-          <span class="c-quota">名額</span>
-          <span class="c-link">連結</span>
+          {isCompact ? (
+            <span class="c-name">系所</span>
+          ) : (
+            <>
+              <span aria-hidden="true" />
+              <span class="c-school">學校</span>
+              <span class="c-cluster">學群</span>
+              <span class="c-dept">系所</span>
+              <span class="c-quota">名額</span>
+              <span class="c-link">連結</span>
+            </>
+          )}
         </div>
         <div class="g-head-time" role="columnheader" aria-label="時間軸">
           <div class="months">
@@ -221,7 +246,7 @@ export function Gantt() {
       </div>
       <div class="g-body" role="rowgroup">
         {list.map((p) => (
-          <Row key={p.id} p={p} status={st.get(p.id)!} r={r} px={px} todayX={todayX} />
+          <Row key={p.id} p={p} status={st.get(p.id)!} r={r} px={px} todayX={todayX} compactMode={isCompact} />
         ))}
         {list.length === 0 && (
           <div class="g-none">

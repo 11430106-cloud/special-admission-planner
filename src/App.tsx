@@ -8,6 +8,7 @@ import { SettingsModal } from './components/OtherModals';
 import { ThemeMenu } from './components/ThemeMenu';
 import { Gantt } from './gantt/Gantt';
 import {
+  compact,
   cookieWarning,
   data,
   loadError,
@@ -76,6 +77,16 @@ function TopBar() {
         />
       </label>
       <div class="actions">
+        <button
+          type="button"
+          class={`icon-btn${compact.value ? ' on' : ''}`}
+          aria-pressed={compact.value}
+          aria-label="濃縮模式"
+          title="濃縮模式"
+          onClick={() => (compact.value = !compact.value)}
+        >
+          <Icon name="compact" />
+        </button>
         <button type="button" class="btn" onClick={() => window.dispatchEvent(new Event('sag:today'))}>
           今天
         </button>

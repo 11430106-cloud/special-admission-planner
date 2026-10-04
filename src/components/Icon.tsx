@@ -16,6 +16,8 @@ const PATHS: Record<string, string> = {
   chevron: 'M6 9l6 6 6-6',
   check: 'M5 12l5 5 9-10',
   plus: 'M12 5v14M5 12h14',
+  compact: 'M4 6h5M4 12h5M4 18h5M12 6h8M12 12h8M12 18h8',
+  expand: 'M4 6h16M4 12h16M4 18h16',
   sidebar: 'M4 5h16v14H4zM9 5v14',
   'eye-off': 'M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8M9.9 5.2A9.5 9.5 0 0112 5c5 0 9 4.5 10 7-.4 1-1.2 2.3-2.4 3.5M6.2 6.3C4.3 7.6 2.8 9.6 2 12c1 2.5 5 7 10 7 1.8 0 3.4-.5 4.8-1.3',
 };

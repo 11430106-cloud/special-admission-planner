@@ -9,6 +9,7 @@ import {
   toFile,
 } from './build';
 import { fetchMoe, fetchWithRetry, type MoeRecord } from './moe';
+import { isoUtc8 } from '../src/lib/dates';
 import type { Meta, ProgramsFile } from '../src/types';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -29,7 +30,7 @@ const writeJson = (p: string, v: unknown, indent = 1) => {
 };
 
 async function main() {
-  const now = new Date().toISOString();
+  const now = isoUtc8();
   const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${SHEET_GID}`;
   console.log('下載試算表', url);
   const csv = await (await fetchWithRetry(url)).text();
@@ -65,7 +66,7 @@ async function main() {
 
   const file = toFile(programs);
   const changed = !prev || prev.contentHash !== file.contentHash;
-  const cutoff = new Date(Date.now() - CHANGELOG_DAYS * 864e5).toISOString();
+  const cutoff = Date.now() - CHANGELOG_DAYS * 864e5;
   const changes = prev && changed ? diffPrograms(prev.programs, programs, now) : [];
 
   const meta: Meta = {
@@ -81,7 +82,7 @@ async function main() {
       ),
       ...(prev ? computeAliases(prev.programs, programs) : {}),
     },
-    changelog: [...changes, ...(prevMeta?.changelog ?? [])].filter((c) => c.at >= cutoff).slice(0, 500),
+    changelog: [...changes, ...(prevMeta?.changelog ?? [])].filter((c) => Date.parse(c.at) >= cutoff).slice(0, 500),
   };
 
   if (changed) {

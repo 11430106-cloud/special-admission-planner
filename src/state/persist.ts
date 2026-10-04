@@ -17,6 +17,7 @@ export interface Settings {
   showNotOffered: boolean;
   calendarId: string | null;
   sidebar: boolean | null;
+  compact: boolean;
 }
 
 const DIM_KEY: Record<Dimension, string> = {
@@ -36,6 +37,7 @@ export const defaultSettings = (): Settings => ({
   showNotOffered: false,
   calendarId: null,
   sidebar: null,
+  compact: false,
 });
 
 export function serialize(s: Settings): string {
@@ -47,6 +49,7 @@ export function serialize(s: Settings): string {
   if (s.excludes.length) seg.push(`x:${s.excludes.join(',')}`);
   seg.push(`t:${THEME_CODE[s.theme]}`);
   if (s.sidebar !== null) seg.push(`b:${s.sidebar ? 1 : 0}`);
+  if (s.compact) seg.push('k:1');
   if (s.scale) seg.push(`z:${s.scale === 'week' ? 'w' : 'm'}`);
   seg.push(`n:${s.showNotOffered ? 1 : 0}`);
   // 日曆 ID 含「.」，需跳脫以免與區段分隔符衝突
@@ -67,6 +70,7 @@ export function deserialize(raw: string): Settings {
     else if (k === 'f') s.includes = list(v);
     else if (k === 'x') s.excludes = list(v);
     else if (k === 'b') s.sidebar = v === '1';
+    else if (k === 'k') s.compact = v === '1';
     else if (k === 't') s.theme = CODE_THEME[v] ?? 'system';
     else if (k === 'z') s.scale = v === 'w' ? 'week' : v === 'm' ? 'month' : null;
     else if (k === 'n') s.showNotOffered = v === '1';

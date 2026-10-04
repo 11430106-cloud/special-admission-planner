@@ -43,6 +43,8 @@ export interface Program {
   school: string;
   dept: string;
   deptDisplay: string;
+  /** 篩選用的系所分組：所有資安外加歸為同一個「資安外加」 */
+  deptGroup: string;
   clusters: string[];
   plan: string;
   security: boolean;

@@ -16,7 +16,7 @@ export const dimValues: Record<Dimension, (p: Program) => string[]> = {
   region: (p) => [p.region],
   ownership: (p) => [p.ownership],
   school: (p) => [p.school],
-  dept: (p) => [p.deptDisplay],
+  dept: (p) => [p.deptGroup],
   cluster: (p) => p.clusters,
   plan: (p) => [p.plan],
 };

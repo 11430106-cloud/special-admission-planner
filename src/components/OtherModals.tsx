@@ -1,22 +1,14 @@
 import { useSignal } from '@preact/signals';
 import { clearCookie, defaultSettings, deserialize, serialize } from '../state/persist';
 import { applySettings, byId, currentSettings, detailId, meta, modal, showToast } from '../state/store';
+import { formatUtc8 } from '../lib/dates';
 import { PHASE_LABEL, PHASES } from '../types';
 import { Modal } from './Modal';
 
 const SHEET_URL =
   'https://docs.google.com/spreadsheets/d/1PXb2RoX7flnx85wMASmkSIuaDM67hLGgQRcNvSv98W4/edit?gid=118750433#gid=118750433';
 
-export const fmtTime = (iso: string) =>
-  new Intl.DateTimeFormat('zh-TW', {
-    timeZone: 'Asia/Taipei',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  }).format(new Date(iso));
+export const fmtTime = (iso: string) => `${formatUtc8(iso)}（UTC+8）`;
 
 export function applySettingsString(raw: string) {
   applySettings(deserialize(raw), null);

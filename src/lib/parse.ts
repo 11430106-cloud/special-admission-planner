@@ -90,6 +90,8 @@ export function deptDisplayName(dept: string, plan: string): string {
   return plan === '資安外加' ? `${dept}資安外加` : dept;
 }
 
+export const deptGroupName = (dept: string, plan: string) => (plan === '資安外加' ? '資安外加' : dept);
+
 export const isSecurityDept = (dept: string) => /資安|資訊安全|網路安全/.test(dept);
 
 export function splitClusters(raw: string): string[] {

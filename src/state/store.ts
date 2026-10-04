@@ -31,6 +31,8 @@ export const excludes = signal<string[]>([]);
 export const scale = signal<Scale>(window.matchMedia('(max-width: 639px)').matches ? 'month' : 'week');
 export const theme = signal<Theme>('system');
 export const calendarId = signal<string | null>(null);
+/** 濃縮模式：資訊欄只留「師大資工＋連結」與即時狀態 */
+export const compact = signal(false);
 export const today = signal(todayTaipei());
 
 /** 桌機的側欄偏好（存 cookie）；窄螢幕一律預設收合 */
@@ -137,6 +139,7 @@ export function applySettings(s: Settings, m: Meta | null) {
   theme.value = s.theme;
   if (s.scale) scale.value = s.scale;
   calendarId.value = s.calendarId;
+  compact.value = s.compact;
   if (s.sidebar !== null) {
     sidebarPref.value = s.sidebar;
     if (!narrow()) sidebarOpen.value = s.sidebar;
@@ -159,6 +162,7 @@ export const currentSettings = (): Settings => ({
   scale: scale.value,
   calendarId: calendarId.value,
   sidebar: sidebarPref.value,
+  compact: compact.value,
 });
 
 let saveTimer: ReturnType<typeof setTimeout> | undefined;

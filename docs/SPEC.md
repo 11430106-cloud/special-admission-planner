@@ -194,7 +194,8 @@ interface Program {
   ownership: '國立'|'私立';
   school: string;
   dept: string;                 // 原始系所
-  deptDisplay: string;          // 4.5 規則
+  deptDisplay: string;          // 4.5 規則，列表顯示用
+  deptGroup: string;            // 篩選用：資安外加一律為「資安外加」，其他同 dept
   clusters: string[];
   plan: string;
   security: boolean;
@@ -381,6 +382,7 @@ r:ab12cd,ef34gh.o:xx11yy.s:.d:k9a8b7.c:.p:.f:0a1b2c3,0z9y8x7-2.v:f.t:s.z:m.n:0
 | f | 個別加入的 program ID |
 | x | 個別隱藏的 program ID |
 | b | 桌機側欄開合：`1` / `0` |
+| k | 濃縮模式：`1` |
 | v | view：`a` all / `f` favorites |
 | t | theme：`s` 系統 / `l` 淺 / `d` 深 / `b` 特上紅茶 / `y` 特上檸檬紅茶 |
 | z | scale：`w` / `m` |
@@ -403,7 +405,7 @@ r:ab12cd,ef34gh.o:xx11yy.s:.d:k9a8b7.c:.p:.f:0a1b2c3,0z9y8x7-2.v:f.t:s.z:m.n:0
 - 範圍：`min(所有日期) - 7 天` 到 `max(所有日期) + 14 天`，並保證包含今天。實測資料約 2026-08-31 ～ 2027-01。
 - 比例：`week` 刻度 `pxPerDay = 28`；`month` 刻度 `pxPerDay = 8`。手機（< 640px）預設 `month`。
 - `x(date) = (daysBetween(rangeStart, date)) * pxPerDay`；區間寬 = `(end - start + 1) * pxPerDay`，最小 `pxPerDay`。
-- 所有日期以 `Asia/Taipei` 判定「今天」：`new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date())`。
+- 時區固定 UTC+8：`todayTaipei = new Date(Date.now() + 8h).toISOString().slice(0,10)`；顯示時間用 `formatUtc8`；sync 寫入的時間戳為 `YYYY-MM-DDTHH:mm:ss+08:00`。不依賴瀏覽器時區或時區資料庫。
 
 ### 7.2 版面
 
@@ -599,7 +601,8 @@ Topbar: [側欄] 特殊選才時程 [搜尋學校或系所] ............ [今天
 Main:   Sidebar「我的清單」（可收合） | Gantt
 ```
 
-- 資訊欄（桌機）：隱藏按鈕（滑過才顯示）｜學校＋接下來的事｜系所｜學群（完整名稱）｜名額｜連結。
+- 資訊欄（桌機）：隱藏按鈕（滑過才顯示）｜學校＋接下來的事｜學群（完整名稱）｜系所｜名額｜連結。
+- 濃縮模式（cookie `k:1`）：資訊欄寬 172px（手機 150px），每列為「簡稱（`src/lib/abbr.ts`）＋連結圖示」與下一行即時狀態，狀態可換行。
 - 設定視窗：圖例、近 7 天資料異動、換裝置（匯出／匯入）、清除設定、資料來源與更新時間。
 - 不放頁尾、圖例列、排序選單；排序固定為「最近要發生的事」。
 
@@ -613,7 +616,7 @@ visible = sortByUrgency(search(myList, query))
 - `hideProgram(id)`：從 includes 移除；若在篩選結果中則加入 excludes。
 - `addProgram(id)`：從 excludes 移除；若不在篩選結果中則加入 includes。
 - 側欄「個別調整」：搜尋加入（列出不在清單中的前 8 筆）、已加入清單（可移除）、已隱藏清單（可恢復）。
-- 篩選順序：區域別、立別、學群、學校、系所、計畫類別。系所選項套用其他維度後計數，因此勾選學群即縮減為該學群的系所。
+- 篩選順序：區域別、立別、學校、學群、系所、計畫類別。系所維度以 `deptGroup` 比對，所有資安外加合為一個選項。系所選項套用其他維度後計數，因此勾選學群即縮減為該學群的系所。
 
 ### 11.2 側欄開合
 
