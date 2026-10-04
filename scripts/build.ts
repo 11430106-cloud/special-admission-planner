@@ -179,8 +179,12 @@ export function buildOptions(programs: Program[]): Record<Dimension, Option[]> {
       return { token: tk, label, count: c };
     });
     const ord = order[d];
+    // 「待查」「未填學群」這類非正式分類排到最後
+    const last = (l: string) => (/^(待查|未填學群)$/.test(l) ? 1 : 0);
     opts.sort((a, b) =>
-      ord ? ord.indexOf(a.label) - ord.indexOf(b.label) : b.count - a.count || a.label.localeCompare(b.label, 'zh-Hant'),
+      ord
+        ? ord.indexOf(a.label) - ord.indexOf(b.label)
+        : last(a.label) - last(b.label) || b.count - a.count || a.label.localeCompare(b.label, 'zh-Hant'),
     );
     out[d] = opts;
   }

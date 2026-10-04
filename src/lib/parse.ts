@@ -97,7 +97,7 @@ export function splitClusters(raw: string): string[] {
     .split(/[、,，]/)
     .map((s) => s.trim())
     .filter(Boolean);
-  return list.length ? list : ['待查'];
+  return list.length ? list : ['未填學群'];
 }
 
 export function fnv1a32(s: string): number {

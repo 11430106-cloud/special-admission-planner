@@ -378,7 +378,9 @@ r:ab12cd,ef34gh.o:xx11yy.s:.d:k9a8b7.c:.p:.f:0a1b2c3,0z9y8x7-2.v:f.t:s.z:m.n:0
 | key | 內容 |
 |---|---|
 | r o s d c p | 六個篩選維度的 token 清單 |
-| f | 關注清單 program ID |
+| f | 個別加入的 program ID |
+| x | 個別隱藏的 program ID |
+| b | 桌機側欄開合：`1` / `0` |
 | v | view：`a` all / `f` favorites |
 | t | theme：`s` 系統 / `l` 淺 / `d` 深 / `b` 特上紅茶 / `y` 特上檸檬紅茶 |
 | z | scale：`w` / `m` |
@@ -469,7 +471,7 @@ r:ab12cd,ef34gh.o:xx11yy.s:.d:k9a8b7.c:.p:.f:0a1b2c3,0z9y8x7-2.v:f.t:s.z:m.n:0
 
 ### 7.6 詳情面板
 
-點擊列（或 Enter 鍵）：桌機為右側抽屜，手機為底部抽屜。內容：計畫類別、招生對象、名額、考試項目、四個階段日期（含暫定標記）、所有連結、備註、「加到 Google 日曆」單筆連結（§8.4）、星號關注按鈕。
+點擊列（或 Enter 鍵）：桌機為右側抽屜，手機為底部抽屜。內容：計畫類別、招生對象、名額、考試項目、四個階段日期（含暫定標記）、所有連結、備註、「加到 Google 日曆」單筆連結（§8.4）、「不看這個系」／「加入我的清單」按鈕。
 
 ## 8. Google 日曆同步
 
@@ -524,7 +526,7 @@ function toEvents(p: Program): GEvent[]  // 只對 kind === 'date' 的階段產�
 
 因此每個系所最多 5 個事件：公告、報名期間、報名截止、考試、放榜。
 
-同步範圍：`favorites` 非空 → 關注清單；否則目前篩選結果，> 100 筆時要求使用者先縮小範圍。
+同步範圍：「我的清單」=（篩選結果 ∪ includes）− excludes；> 150 個系所時要求使用者先縮小範圍。
 
 ### 8.4 備援
 
@@ -552,23 +554,25 @@ function toEvents(p: Program): GEvent[]  // 只對 kind === 'date' 的階段產�
 
 ### 9.3 色票（CSS 變數）
 
-每個主題只定義 9 個變數，其餘（hover、格線、週末底、陰影）以 `color-mix()` 推導：
+基本 9 色，另有 `--head-bg`、`--head-fg`（頂列）與 `--today`（今天線），預設分別等於 `--bg`、`--fg`、`--alert`：
 
 | 變數 | 淺色 | 深色 | 特上紅茶 | 特上檸檬紅茶 |
 |---|---|---|---|---|
-| `--bg` | #ffffff | #111318 | #fbf6ef | #fffcef |
-| `--surface` | #f5f6f8 | #1a1d24 | #f3e9dc | #fbf3cf |
-| `--border` | #e2e5ea | #2a2f39 | #e6d6c2 | #ece0a6 |
-| `--fg` | #1d2129 | #e5e7eb | #3a2416 | #382a14 |
-| `--muted` | #646d7a | #9099a6 | #7d6150 | #776432 |
-| `--accent` | #2557d6 | #7aa7ff | #8e3f14 | #8a4e0e |
-| `--accent-fg` | #ffffff | #0d1526 | #fff8ef | #fffcef |
-| `--accent-soft` | #dce6fb | #23345a | #edd5bd | #f7dc5c |
-| `--alert` | #d0302f | #ff7a75 | #c0262d | #c4321f |
+| `--bg` | #ffffff | #111318 | #fff8f3 | #fffceb |
+| `--surface` | #f5f6f8 | #1a1d24 | #fdeae0 | #fff4c2 |
+| `--border` | #e2e5ea | #2a2f39 | #f4d4c5 | #f1e19a |
+| `--fg` | #1d2129 | #e5e7eb | #3a1a10 | #1f2b4a |
+| `--muted` | #646d7a | #9099a6 | #84574a | #66654f |
+| `--accent` | #2557d6 | #7aa7ff | #d9431f | #1d4fa3 |
+| `--accent-fg` | #ffffff | #0d1526 | #ffffff | #ffffff |
+| `--accent-soft` | #dce6fb | #23345a | #fbd2c0 | #fcd940 |
+| `--alert` | #d0302f | #ff7a75 | #a8200f | #d6361f |
+| `--head-bg` | = bg | = bg | #d9431f | #f9cd1c |
+| `--head-fg` | = fg | = fg | #ffffff | #1d4fa3 |
+| `--today` | = alert | = alert | #2f8f3a | #2f8f3a |
 
-- 紅茶主題：奶茶米底、紅茶褐主色。檸檬紅茶主題：淡檸檬底、紅茶褐主色，`--accent-soft` 用檸檬黃作為考試條底色，是主題辨識度來源。
-- 表頭、工具列不另外上色，與內容同底色，以細框線分隔。
-- 不使用任何飲料品牌的 Logo、字樣或包裝圖案；全站不使用 emoji。
+- 紅茶系顏色取自瓶身照片：紅茶瓶身紅橘、檸檬茶瓶身黃與藍色字樣、兩者共有的茶葉綠。今天線用茶葉綠，避免與紅橘主題色或警示紅混淆。
+- 不使用任何品牌的 Logo、字樣或包裝圖案；全站不使用 emoji。
 
 ### 9.4 切換 UI
 
@@ -591,14 +595,30 @@ function toEvents(p: Program): GEvent[]  // 只對 kind === 'date' 的階段產�
 ## 11. 頁面組成
 
 ```
-Header: 標題 · 資料更新時間 · [最近異動 N] · 主題選單（5 種）
-Toolbar: [全部 | 我的關注 (N)]  搜尋框  排序  刻度  [回到今天]  [同步 Google 日曆 ▾]
-                                                                   ├ 同步到 Google 日曆
-                                                                   ├ 下載 .ics
-                                                                   └ 匯出 / 匯入設定
-Main: FilterPanel | Gantt
-Footer: 圖例（四階段 + 暫定 + 今天）· 資料來源連結 · 「日期以各校簡章為準」聲明
+Topbar: [側欄] 特殊選才時程 [搜尋學校或系所] ............ [今天] [週|月] [行事曆] [主題] [設定]
+Main:   Sidebar「我的清單」（可收合） | Gantt
 ```
+
+- 資訊欄（桌機）：隱藏按鈕（滑過才顯示）｜學校＋接下來的事｜系所｜學群（完整名稱）｜名額｜連結。
+- 設定視窗：圖例、近 7 天資料異動、換裝置（匯出／匯入）、清除設定、資料來源與更新時間。
+- 不放頁尾、圖例列、排序選單；排序固定為「最近要發生的事」。
+
+### 11.1 我的清單
+
+```ts
+myList = (applyFilters(programs, filters) ∪ includes) − excludes
+visible = sortByUrgency(search(myList, query))
+```
+
+- `hideProgram(id)`：從 includes 移除；若在篩選結果中則加入 excludes。
+- `addProgram(id)`：從 excludes 移除；若不在篩選結果中則加入 includes。
+- 側欄「個別調整」：搜尋加入（列出不在清單中的前 8 筆）、已加入清單（可移除）、已隱藏清單（可恢復）。
+- 篩選順序：區域別、立別、學群、學校、系所、計畫類別。系所選項套用其他維度後計數，因此勾選學群即縮減為該學群的系所。
+
+### 11.2 側欄開合
+
+- 桌機（≥ 1024px）：側欄在版面內，點頂列按鈕開合，狀態存 cookie `b`。
+- 窄螢幕：側欄為覆蓋式抽屜並有遮罩，預設收合；`touchstart` 位於左緣 28px 內且往右滑 ≥ 60px 開啟，在側欄上往左滑 ≥ 60px 關閉；垂直位移大於水平 0.6 倍時視為捲動不處理。
 
 ## 12. 錯誤處理
 

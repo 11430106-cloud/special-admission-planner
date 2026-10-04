@@ -5,17 +5,18 @@ export const COOKIE = 'sag_v1';
 export const MAX_COOKIE = 3800;
 
 export type Theme = 'system' | 'light' | 'dark' | 'tea' | 'lemon-tea';
-export type View = 'all' | 'favorites';
 export type Scale = 'week' | 'month';
 
+/** 我的清單 =（符合篩選條件 ∪ includes）− excludes */
 export interface Settings {
   sel: Selection;
-  favorites: string[];
-  view: View;
+  includes: string[];
+  excludes: string[];
   theme: Theme;
   scale: Scale | null;
   showNotOffered: boolean;
   calendarId: string | null;
+  sidebar: boolean | null;
 }
 
 const DIM_KEY: Record<Dimension, string> = {
@@ -28,12 +29,13 @@ const SAFE = /^[0-9a-z-]+$/;
 
 export const defaultSettings = (): Settings => ({
   sel: emptySelection(),
-  favorites: [],
-  view: 'all',
+  includes: [],
+  excludes: [],
   theme: 'system',
   scale: null,
   showNotOffered: false,
   calendarId: null,
+  sidebar: null,
 });
 
 export function serialize(s: Settings): string {
@@ -41,9 +43,10 @@ export function serialize(s: Settings): string {
   for (const [d, k] of Object.entries(DIM_KEY) as [Dimension, string][]) {
     if (s.sel[d].length) seg.push(`${k}:${s.sel[d].join(',')}`);
   }
-  if (s.favorites.length) seg.push(`f:${s.favorites.join(',')}`);
-  seg.push(`v:${s.view === 'favorites' ? 'f' : 'a'}`);
+  if (s.includes.length) seg.push(`f:${s.includes.join(',')}`);
+  if (s.excludes.length) seg.push(`x:${s.excludes.join(',')}`);
   seg.push(`t:${THEME_CODE[s.theme]}`);
+  if (s.sidebar !== null) seg.push(`b:${s.sidebar ? 1 : 0}`);
   if (s.scale) seg.push(`z:${s.scale === 'week' ? 'w' : 'm'}`);
   seg.push(`n:${s.showNotOffered ? 1 : 0}`);
   // 日曆 ID 含「.」，需跳脫以免與區段分隔符衝突
@@ -61,8 +64,9 @@ export function deserialize(raw: string): Settings {
     const v = part.slice(i + 1);
     const dim = (Object.keys(DIM_KEY) as Dimension[]).find((d) => DIM_KEY[d] === k);
     if (dim) s.sel[dim] = list(v);
-    else if (k === 'f') s.favorites = list(v);
-    else if (k === 'v') s.view = v === 'f' ? 'favorites' : 'all';
+    else if (k === 'f') s.includes = list(v);
+    else if (k === 'x') s.excludes = list(v);
+    else if (k === 'b') s.sidebar = v === '1';
     else if (k === 't') s.theme = CODE_THEME[v] ?? 'system';
     else if (k === 'z') s.scale = v === 'w' ? 'week' : v === 'm' ? 'month' : null;
     else if (k === 'n') s.showNotOffered = v === '1';
@@ -107,7 +111,7 @@ export function cookiesEnabled(): boolean {
 }
 
 /** 套用資料更新造成的 ID 變更；回傳找不到的 ID */
-export function migrateFavorites(
+export function migrateIds(
   favorites: string[],
   aliases: Record<string, string>,
   validIds: Set<string>,

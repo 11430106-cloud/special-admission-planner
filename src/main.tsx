@@ -15,9 +15,9 @@ async function load() {
     if (!p.ok) throw new Error(`programs.json HTTP ${p.status}`);
     const file = (await p.json()) as ProgramsFile;
     const metaJson = m.ok ? ((await m.json()) as Meta) : null;
-    hydrate(file, metaJson);
     meta.value = metaJson;
     data.value = file;
+    hydrate(metaJson);
 
     const hash = location.hash;
     if (hash.startsWith('#s=')) {

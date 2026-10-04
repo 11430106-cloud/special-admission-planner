@@ -1,22 +1,13 @@
 import { useSignal } from '@preact/signals';
-import { clearCookie, deserialize, serialize } from '../state/persist';
-import { emptySelection } from '../state/filter';
-import {
-  byId,
-  calendarId,
-  detailId,
-  favorites,
-  filters,
-  meta,
-  modal,
-  scale,
-  showToast,
-  theme,
-  view,
-} from '../state/store';
+import { clearCookie, defaultSettings, deserialize, serialize } from '../state/persist';
+import { applySettings, byId, currentSettings, detailId, meta, modal, showToast } from '../state/store';
+import { PHASE_LABEL, PHASES } from '../types';
 import { Modal } from './Modal';
 
-const fmtTime = (iso: string) =>
+const SHEET_URL =
+  'https://docs.google.com/spreadsheets/d/1PXb2RoX7flnx85wMASmkSIuaDM67hLGgQRcNvSv98W4/edit?gid=118750433#gid=118750433';
+
+export const fmtTime = (iso: string) =>
   new Intl.DateTimeFormat('zh-TW', {
     timeZone: 'Asia/Taipei',
     year: 'numeric',
@@ -27,81 +18,55 @@ const fmtTime = (iso: string) =>
     hour12: false,
   }).format(new Date(iso));
 
-export { fmtTime };
-
-export function ChangelogModal() {
-  const log = meta.value?.changelog ?? [];
-  const recent = log.filter((c) => Date.now() - Date.parse(c.at) < 7 * 864e5);
-  const list = recent.length ? recent : log.slice(0, 50);
-  return (
-    <Modal title="最近異動" onClose={() => (modal.value = null)} wide>
-      {list.length === 0 ? (
-        <p class="muted">近 30 天沒有資料異動。</p>
-      ) : (
-        <ul class="changes">
-          {list.map((c, i) => (
-            <li key={i} class={`chg chg-${c.kind}`}>
-              <div class="chg-head">
-                <span class="chg-kind">{c.kind === 'added' ? '新增' : c.kind === 'removed' ? '移除' : '變更'}</span>
-                {byId.value.has(c.id) ? (
-                  <button
-                    type="button"
-                    class="link-like"
-                    onClick={() => {
-                      modal.value = null;
-                      detailId.value = c.id;
-                    }}
-                  >
-                    {c.school} {c.deptDisplay}
-                  </button>
-                ) : (
-                  <span>
-                    {c.school} {c.deptDisplay}
-                  </span>
-                )}
-                <time class="muted small">{fmtTime(c.at)}</time>
-              </div>
-              {c.fields && (
-                <ul class="chg-fields">
-                  {c.fields.map((f) => (
-                    <li key={f.field}>
-                      {f.field}：<del>{f.from}</del> → <ins>{f.to}</ins>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-    </Modal>
-  );
+export function applySettingsString(raw: string) {
+  applySettings(deserialize(raw), null);
 }
 
-const currentSettings = () =>
-  serialize({
-    sel: filters.value.sel,
-    showNotOffered: filters.value.showNotOffered,
-    favorites: favorites.value,
-    view: view.value,
-    theme: theme.value,
-    scale: scale.value,
-    calendarId: calendarId.value,
-  });
-
-export function applySettingsString(raw: string) {
-  const s = deserialize(raw);
-  const valid = s.favorites.filter((id) => byId.value.has(id));
-  filters.value = { sel: s.sel, showNotOffered: s.showNotOffered };
-  favorites.value = valid;
-  view.value = valid.length ? s.view : 'all';
-  theme.value = s.theme;
-  if (s.scale) scale.value = s.scale;
+function Changes() {
+  const log = (meta.value?.changelog ?? []).filter((c) => Date.now() - Date.parse(c.at) < 7 * 864e5);
+  if (!log.length) return <p class="muted small">近 7 天沒有資料異動。</p>;
+  return (
+    <ul class="changes">
+      {log.slice(0, 50).map((c, i) => (
+        <li key={i} class={`chg chg-${c.kind}`}>
+          <div class="chg-head">
+            <span class="chg-kind">{c.kind === 'added' ? '新增' : c.kind === 'removed' ? '移除' : '變更'}</span>
+            {byId.value.has(c.id) ? (
+              <button
+                type="button"
+                class="link-like"
+                onClick={() => {
+                  modal.value = null;
+                  detailId.value = c.id;
+                }}
+              >
+                {c.school} {c.deptDisplay}
+              </button>
+            ) : (
+              <span>
+                {c.school} {c.deptDisplay}
+              </span>
+            )}
+          </div>
+          {c.fields && (
+            <ul class="chg-fields">
+              {c.fields.map((f) => (
+                <li key={f.field}>
+                  {f.field}：<del>{f.from}</del> → <ins>{f.to}</ins>
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 export function SettingsModal() {
   const code = useSignal('');
-  const url = `${location.origin}${import.meta.env.BASE_URL}#s=${currentSettings()}`;
+  const m = meta.value;
+  const url = `${location.origin}${import.meta.env.BASE_URL}#s=${serialize(currentSettings())}`;
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(url);
@@ -111,21 +76,40 @@ export function SettingsModal() {
     }
   };
   return (
-    <Modal title="設定" onClose={() => (modal.value = null)}>
+    <Modal title="設定與資訊" onClose={() => (modal.value = null)}>
       <div class="settings">
-        <p class="small muted">設定（篩選、關注、主題）存在這個瀏覽器的 cookie 中。要換裝置時，用下方連結帶過去。</p>
-        <h3>匯出設定</h3>
+        <h3>圖例</h3>
+        <div class="legend">
+          {PHASES.map((k) => (
+            <span key={k} class="legend-item">
+              <i class={`mk mk-${k}`} />
+              {PHASE_LABEL[k]}
+            </span>
+          ))}
+          <span class="legend-item">
+            <i class="mk mk-register tentative" />
+            暫定
+          </span>
+          <span class="legend-item">
+            <i class="mk mk-today" />
+            今天
+          </span>
+        </div>
+
+        <h3>近 7 天資料異動</h3>
+        <Changes />
+
+        <h3>換裝置</h3>
         <div class="copy-row">
           <input type="text" readOnly value={url} onFocus={(e) => (e.target as HTMLInputElement).select()} />
           <button type="button" class="btn" onClick={copy}>
             複製
           </button>
         </div>
-        <h3>匯入設定</h3>
         <div class="copy-row">
           <input
             type="text"
-            placeholder="貼上設定連結"
+            placeholder="貼上設定連結以匯入"
             value={code.value}
             onInput={(e) => (code.value = (e.target as HTMLInputElement).value)}
           />
@@ -135,7 +119,7 @@ export function SettingsModal() {
             disabled={!code.value.trim()}
             onClick={() => {
               const raw = code.value.includes('#s=') ? code.value.split('#s=')[1] : code.value;
-              applySettingsString(raw.trim());
+              applySettingsString(decodeURIComponent(raw.trim()));
               showToast('已匯入設定', 'ok');
               modal.value = null;
             }}
@@ -143,24 +127,37 @@ export function SettingsModal() {
             匯入
           </button>
         </div>
-        <h3>清除</h3>
         <button
           type="button"
           class="btn danger"
           onClick={() => {
-            if (!confirm('確定清除所有篩選、關注與主題設定？')) return;
+            if (!confirm('確定清除所有條件、個別調整與主題設定？')) return;
             clearCookie();
-            filters.value = { sel: emptySelection(), showNotOffered: false };
-            favorites.value = [];
-            view.value = 'all';
-            theme.value = 'system';
-            calendarId.value = null;
+            applySettings(defaultSettings(), null);
             showToast('已清除設定', 'ok');
             modal.value = null;
           }}
         >
           清除所有設定
         </button>
+
+        <h3>資料來源</h3>
+        <p class="small">
+          <a href={SHEET_URL} target="_blank" rel="noopener noreferrer">
+            整理試算表
+          </a>
+          、
+          <a href="https://srecruit.moe.edu.tw/" target="_blank" rel="noopener noreferrer">
+            教育部大學辦理特殊選才招生網站
+          </a>
+          。日期以各校簡章為準。
+          {m && (
+            <>
+              <br />
+              <span class="muted">最後更新 {fmtTime(m.changedAt)}</span>
+            </>
+          )}
+        </p>
       </div>
     </Modal>
   );

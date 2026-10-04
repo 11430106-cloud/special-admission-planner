@@ -6,13 +6,11 @@ import { formatDateValue } from '../lib/parse';
 import {
   data,
   detailId,
-  favoriteSet,
+  hideProgram,
   linksId,
   scale,
   statuses,
-  toggleFavorite,
   today,
-  view,
   visible,
 } from '../state/store';
 import type { PhaseKey, Program } from '../types';
@@ -63,14 +61,12 @@ function Bar({ p, k, r, px }: { p: Program; k: PhaseKey; r: Range; px: number })
 const Row = memo(function Row({
   p,
   status,
-  fav,
   r,
   px,
   todayX,
 }: {
   p: Program;
   status: Status;
-  fav: boolean;
   r: Range;
   px: number;
   todayX: number;
@@ -82,13 +78,12 @@ const Row = memo(function Row({
       <div class="g-info" role="rowheader">
         <button
           type="button"
-          class={`fav${fav ? ' on' : ''}`}
-          aria-pressed={fav}
-          aria-label={fav ? '取消關注' : '加入關注'}
-          title={fav ? '取消關注' : '加入關注'}
-          onClick={() => toggleFavorite(p.id)}
+          class="hide-btn"
+          aria-label={`不看 ${p.school} ${p.deptDisplay}`}
+          title="不看這個系"
+          onClick={() => hideProgram(p.id)}
         >
-          <Icon name={fav ? 'star-fill' : 'star'} />
+          <Icon name="eye-off" size={16} />
         </button>
         <span class="c-school" title={p.school}>
           <span class="school-name">{p.school}</span>
@@ -106,8 +101,8 @@ const Row = memo(function Row({
         </button>
         <span class="c-cluster">
           {p.clusters.map((c) => (
-            <span key={c} class={`chip${c === '待查' ? ' muted' : ''}`}>
-              {c.replace(/學群$/, '')}
+            <span key={c} class="chip">
+              {c}
             </span>
           ))}
         </span>
@@ -176,7 +171,6 @@ export function Gantt() {
 
   const list = visible.value;
   const st = statuses.value;
-  const favs = favoriteSet.value;
 
   return (
     <div
@@ -194,10 +188,8 @@ export function Gantt() {
     >
       <div class="g-head" role="row">
         <div class="g-head-info" role="columnheader">
-          <span class="h-fav" aria-hidden="true">
-            <Icon name="star" />
-          </span>
-          <span class="c-school">學校・接下來</span>
+          <span aria-hidden="true" />
+          <span class="c-school">學校</span>
           <span class="c-dept">系所</span>
           <span class="c-cluster">學群</span>
           <span class="c-quota">名額</span>
@@ -229,11 +221,11 @@ export function Gantt() {
       </div>
       <div class="g-body" role="rowgroup">
         {list.map((p) => (
-          <Row key={p.id} p={p} status={st.get(p.id)!} fav={favs.has(p.id)} r={r} px={px} todayX={todayX} />
+          <Row key={p.id} p={p} status={st.get(p.id)!} r={r} px={px} todayX={todayX} />
         ))}
         {list.length === 0 && (
           <div class="g-none">
-            {view.value === 'favorites' ? '還沒有關注的系所。切換到「全部」，點星號加入關注。' : '沒有符合條件的系所，試著放寬篩選條件。'}
+            沒有符合的系所。打開左側「我的清單」放寬條件。
           </div>
         )}
       </div>

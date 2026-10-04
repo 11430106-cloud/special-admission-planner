@@ -1,21 +1,31 @@
 import { useComputed, useSignal } from '@preact/signals';
-import { emptySelection, facetCounts, fuzzy, hasAnyFilter, normalizeQuery } from '../state/filter';
-import { data, filterOpen, filtered, filters } from '../state/store';
-import type { Dimension } from '../types';
+import { applyFilters, emptySelection, facetCounts, fuzzy, hasAnyFilter, normalizeQuery } from '../state/filter';
+import {
+  addProgram,
+  byId,
+  data,
+  excludes,
+  filters,
+  includes,
+  inMyList,
+  myList,
+  setSidebar,
+  sidebarOpen,
+} from '../state/store';
+import type { Dimension, Program } from '../types';
 import { DIMENSION_LABEL } from '../types';
 import { Icon } from './Icon';
 
+const ORDER: Dimension[] = ['region', 'ownership', 'cluster', 'school', 'dept', 'plan'];
 const SEARCHABLE: Dimension[] = ['school', 'dept'];
-const ORDER: Dimension[] = ['region', 'ownership', 'school', 'dept', 'cluster', 'plan'];
-
-function toggle(d: Dimension, t: string) {
-  const cur = filters.value.sel[d];
-  const next = cur.includes(t) ? cur.filter((x) => x !== t) : [...cur, t];
-  filters.value = { ...filters.value, sel: { ...filters.value.sel, [d]: next } };
-}
+const SCROLL: Dimension[] = ['cluster', 'school', 'dept'];
 
 function setDim(d: Dimension, tokens: string[]) {
   filters.value = { ...filters.value, sel: { ...filters.value.sel, [d]: tokens } };
+}
+function toggle(d: Dimension, t: string) {
+  const cur = filters.value.sel[d];
+  setDim(d, cur.includes(t) ? cur.filter((x) => x !== t) : [...cur, t]);
 }
 
 function Section({ d }: { d: Dimension }) {
@@ -24,16 +34,9 @@ function Section({ d }: { d: Dimension }) {
   const counts = useComputed(() => facetCounts(data.value!.programs, filters.value, d));
   const sel = filters.value.sel[d];
   const nq = normalizeQuery(q.value);
-  const opts = data.value!.options[d].filter((o) => {
-    if (nq && !fuzzy(o.label, nq)) return false;
-    return sel.includes(o.token) || (counts.value.get(o.token) ?? 0) > 0;
-  });
-  const securityTokens =
-    d === 'dept'
-      ? data.value!.options.dept.filter((o) => /資安|資訊安全|網路安全/.test(o.label)).map((o) => o.token)
-      : [];
-  const allSecurity = securityTokens.length > 0 && securityTokens.every((t) => sel.includes(t));
-  const compact = d === 'region' || d === 'ownership';
+  const opts = data.value!.options[d].filter(
+    (o) => (!nq || fuzzy(o.label, nq)) && (sel.includes(o.token) || (counts.value.get(o.token) ?? 0) > 0),
+  );
 
   return (
     <section class="f-section">
@@ -55,43 +58,96 @@ function Section({ d }: { d: Dimension }) {
               onInput={(e) => (q.value = (e.target as HTMLInputElement).value)}
             />
           )}
-          {d === 'dept' && securityTokens.length > 0 && (
-            <label class="f-opt f-quick">
-              <input
-                type="checkbox"
-                checked={allSecurity}
-                onChange={() =>
-                  setDim(
-                    'dept',
-                    allSecurity
-                      ? sel.filter((t) => !securityTokens.includes(t))
-                      : [...new Set([...sel, ...securityTokens])],
-                  )
-                }
-              />
-              <span>資安相關（全選）</span>
-              <span class="f-n">{securityTokens.length}</span>
-            </label>
-          )}
-          <div class={`f-opts${compact ? ' compact' : ''}${SEARCHABLE.includes(d) || d === 'cluster' ? ' scroll' : ''}`}>
-            {opts.map((o) => {
-              const n = counts.value.get(o.token) ?? 0;
-              return (
-                <label key={o.token} class={`f-opt${n === 0 ? ' zero' : ''}`}>
-                  <input type="checkbox" checked={sel.includes(o.token)} onChange={() => toggle(d, o.token)} />
-                  <span>{o.label}</span>
-                  <span class="f-n">{n}</span>
-                </label>
-              );
-            })}
-            {opts.length === 0 && <p class="muted small">沒有符合的選項</p>}
+          <div class={`f-opts${d === 'region' || d === 'ownership' ? ' compact' : ''}${SCROLL.includes(d) ? ' scroll' : ''}`}>
+            {opts.map((o) => (
+              <label key={o.token} class={`f-opt${(counts.value.get(o.token) ?? 0) === 0 ? ' zero' : ''}`}>
+                <input type="checkbox" checked={sel.includes(o.token)} onChange={() => toggle(d, o.token)} />
+                <span>{o.label}</span>
+                <span class="f-n">{counts.value.get(o.token) ?? 0}</span>
+              </label>
+            ))}
+            {opts.length === 0 && <p class="f-note">沒有符合的選項</p>}
           </div>
           {sel.length > 0 && (
-            <button type="button" class="link-like" onClick={() => setDim(d, [])}>
-              清除{DIMENSION_LABEL[d]}
+            <button type="button" class="link-like small" onClick={() => setDim(d, [])}>
+              清除
             </button>
           )}
         </div>
+      )}
+    </section>
+  );
+}
+
+const label = (p: Program) => `${p.school} ${p.deptDisplay}`;
+
+function Adjust() {
+  const q = useSignal('');
+  const nq = q.value.trim();
+  const candidates = nq
+    ? applyFilters(data.value!.programs, { sel: emptySelection(), showNotOffered: true }, nq)
+        .filter((p) => !inMyList(p.id))
+        .slice(0, 8)
+    : [];
+  const inc = includes.value.map((id) => byId.value.get(id)).filter((p): p is Program => !!p);
+  const exc = excludes.value.map((id) => byId.value.get(id)).filter((p): p is Program => !!p);
+
+  return (
+    <section class="f-section">
+      <h3 class="f-title">個別調整</h3>
+      <input
+        type="search"
+        class="f-search"
+        placeholder="加入其他系所"
+        value={q.value}
+        onInput={(e) => (q.value = (e.target as HTMLInputElement).value)}
+      />
+      {candidates.map((p) => (
+        <button
+          key={p.id}
+          type="button"
+          class="adj-row"
+          onClick={() => {
+            addProgram(p.id);
+            q.value = '';
+          }}
+        >
+          <Icon name="plus" size={16} />
+          <span>{label(p)}</span>
+        </button>
+      ))}
+      {nq && candidates.length === 0 && <p class="f-note">沒有可加入的系所</p>}
+
+      {inc.length > 0 && (
+        <>
+          <p class="f-sub">已加入 {inc.length}</p>
+          {inc.map((p) => (
+            <div key={p.id} class="adj-row static">
+              <span>{label(p)}</span>
+              <button
+                type="button"
+                class="icon-btn sm"
+                aria-label={`移除 ${label(p)}`}
+                onClick={() => (includes.value = includes.value.filter((x) => x !== p.id))}
+              >
+                <Icon name="close" size={14} />
+              </button>
+            </div>
+          ))}
+        </>
+      )}
+      {exc.length > 0 && (
+        <>
+          <p class="f-sub">已隱藏 {exc.length}</p>
+          {exc.map((p) => (
+            <div key={p.id} class="adj-row static muted">
+              <span>{label(p)}</span>
+              <button type="button" class="link-like small" onClick={() => addProgram(p.id)}>
+                恢復
+              </button>
+            </div>
+          ))}
+        </>
       )}
     </section>
   );
@@ -101,14 +157,13 @@ export function FilterPanel() {
   if (!data.value) return null;
   const f = filters.value;
   return (
-    <aside class={`filters${filterOpen.value ? ' open' : ''}`} aria-label="篩選設定">
+    <aside class={`filters${sidebarOpen.value ? ' open' : ''}`} aria-label="篩選與我的清單" aria-hidden={!sidebarOpen.value}>
       <div class="filters-head">
-        <h2>篩選設定</h2>
-        <button type="button" class="icon-btn only-narrow" onClick={() => (filterOpen.value = false)} aria-label="關閉篩選">
+        <h2>我的清單</h2>
+        <button type="button" class="icon-btn" onClick={() => setSidebar(false)} aria-label="收合側欄">
           <Icon name="close" />
         </button>
       </div>
-      <p class="f-hint">同一類勾選多個為「或」，不同類之間為「且」。</p>
       {ORDER.map((d) => (
         <Section key={d} d={d} />
       ))}
@@ -118,11 +173,12 @@ export function FilterPanel() {
           checked={f.showNotOffered}
           onChange={() => (filters.value = { ...f, showNotOffered: !f.showNotOffered })}
         />
-        <span>顯示本年度未招生</span>
+        <span>包含本年度未招生</span>
       </label>
+      <Adjust />
       <div class="filters-foot">
         <span>
-          符合 <strong>{filtered.value.length}</strong> 筆
+          共 <strong>{myList.value.length}</strong> 個系所
         </span>
         <button
           type="button"
@@ -130,13 +186,9 @@ export function FilterPanel() {
           disabled={!hasAnyFilter(f)}
           onClick={() => (filters.value = { sel: emptySelection(), showNotOffered: f.showNotOffered })}
         >
-          全部清除
-        </button>
-        <button type="button" class="btn primary only-narrow" onClick={() => (filterOpen.value = false)}>
-          看結果
+          清除條件
         </button>
       </div>
     </aside>
   );
 }
-

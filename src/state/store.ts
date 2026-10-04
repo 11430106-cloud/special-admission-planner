@@ -7,16 +7,16 @@ import {
   cookiesEnabled,
   defaultSettings,
   deserialize,
-  migrateFavorites,
+  migrateIds,
   readCookie,
   serialize,
   writeCookie,
   type Scale,
+  type Settings,
   type Theme,
-  type View,
 } from './persist';
 
-export type SortKey = 'urgency' | 'school' | 'register';
+const narrow = () => window.matchMedia('(max-width: 1023px)').matches;
 
 export const data = signal<ProgramsFile | null>(null);
 export const meta = signal<Meta | null>(null);
@@ -24,86 +24,103 @@ export const loadError = signal<string | null>(null);
 
 export const filters = signal<Filters>({ sel: emptySelection(), showNotOffered: false });
 export const query = signal('');
-export const favorites = signal<string[]>([]);
-export const view = signal<View>('all');
-export const sortKey = signal<SortKey>('urgency');
+/** 篩選條件以外，個別加入的系所 */
+export const includes = signal<string[]>([]);
+/** 個別隱藏的系所 */
+export const excludes = signal<string[]>([]);
 export const scale = signal<Scale>(window.matchMedia('(max-width: 639px)').matches ? 'month' : 'week');
 export const theme = signal<Theme>('system');
 export const calendarId = signal<string | null>(null);
 export const today = signal(todayTaipei());
 
+/** 桌機的側欄偏好（存 cookie）；窄螢幕一律預設收合 */
+export const sidebarPref = signal<boolean>(true);
+export const sidebarOpen = signal<boolean>(!narrow());
+
 export const detailId = signal<string | null>(null);
 export const linksId = signal<string | null>(null);
-export const filterOpen = signal(false);
-export const modal = signal<null | 'changelog' | 'calendar' | 'settings' | 'help'>(null);
+export const modal = signal<null | 'calendar' | 'settings'>(null);
 export const toast = signal<{ text: string; tone?: 'error' | 'ok' } | null>(null);
-export const missingFavorites = signal<string[]>([]);
 export const cookieWarning = signal(false);
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
-export function showToast(text: string, tone?: 'error' | 'ok', ms = 4000) {
+export function showToast(text: string, tone?: 'error' | 'ok', ms = 3500) {
   toast.value = { text, tone };
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => (toast.value = null), ms);
 }
 
-export const byId = computed(() => new Map((data.value?.programs ?? []).map((p) => [p.id, p])));
-export const favoriteSet = computed(() => new Set(favorites.value));
+export function setSidebar(open: boolean) {
+  sidebarOpen.value = open;
+  if (!narrow()) sidebarPref.value = open;
+}
 
-export const filtered = computed(() =>
-  data.value ? applyFilters(data.value.programs, filters.value, query.value) : [],
-);
+export const byId = computed(() => new Map((data.value?.programs ?? []).map((p) => [p.id, p])));
+export const excludeSet = computed(() => new Set(excludes.value));
+export const includeSet = computed(() => new Set(includes.value));
+
+/** 只依篩選條件（不含個別調整） */
+export const filtered = computed(() => (data.value ? applyFilters(data.value.programs, filters.value) : []));
+const filteredSet = computed(() => new Set(filtered.value.map((p) => p.id)));
 
 export const statuses = computed(() => {
   const t = today.value;
   return new Map((data.value?.programs ?? []).map((p) => [p.id, computeStatus(p, t)]));
 });
 
-const firstStart = (p: Program) => (p.phases.register.kind === 'date' ? p.phases.register.start : '9999');
-
-export const visible = computed(() => {
-  let list: Program[];
-  if (view.value === 'favorites') {
-    const nq = query.value.trim();
-    list = favorites.value.map((id) => byId.value.get(id)).filter((p): p is Program => !!p);
-    if (nq) list = list.filter((p) => filtered.value.includes(p));
-  } else list = filtered.value;
-  const st = statuses.value;
-  const cmpName = (a: Program, b: Program) =>
-    a.school.localeCompare(b.school, 'zh-Hant') || a.deptDisplay.localeCompare(b.deptDisplay, 'zh-Hant');
-  const sorted = [...list];
-  if (sortKey.value === 'urgency') sorted.sort((a, b) => st.get(a.id)!.key - st.get(b.id)!.key || cmpName(a, b));
-  else if (sortKey.value === 'register') sorted.sort((a, b) => firstStart(a).localeCompare(firstStart(b)) || cmpName(a, b));
-  else sorted.sort(cmpName);
-  return sorted;
+/** 我的清單 =（篩選結果 ∪ 個別加入）− 個別隱藏 */
+export const myList = computed(() => {
+  const ex = excludeSet.value;
+  const out = filtered.value.filter((p) => !ex.has(p.id));
+  const fs = filteredSet.value;
+  for (const id of includes.value) {
+    const p = byId.value.get(id);
+    if (p && !fs.has(id) && !ex.has(id)) out.push(p);
+  }
+  return out;
 });
 
-export function toggleFavorite(id: string) {
-  const s = new Set(favorites.value);
-  if (s.has(id)) s.delete(id);
-  else {
-    if (s.size >= 200) {
-      showToast('關注清單最多 200 個', 'error');
-      return;
-    }
-    s.add(id);
+const cmpName = (a: Program, b: Program) =>
+  a.school.localeCompare(b.school, 'zh-Hant') || a.deptDisplay.localeCompare(b.deptDisplay, 'zh-Hant');
+
+/** 畫面上的列：我的清單再套搜尋，依最近要發生的事排序 */
+export const visible = computed(() => {
+  const q = query.value.trim();
+  let list = myList.value;
+  if (q) {
+    const hit = new Set(applyFilters(list, { sel: emptySelection(), showNotOffered: true }, q).map((p) => p.id));
+    list = list.filter((p) => hit.has(p.id));
   }
-  favorites.value = [...s];
+  const st = statuses.value;
+  return [...list].sort((a, b) => st.get(a.id)!.key - st.get(b.id)!.key || cmpName(a, b));
+});
+
+export function hideProgram(id: string) {
+  includes.value = includes.value.filter((x) => x !== id);
+  if (filteredSet.value.has(id) && !excludeSet.value.has(id)) excludes.value = [...excludes.value, id];
 }
+
+export function addProgram(id: string) {
+  excludes.value = excludes.value.filter((x) => x !== id);
+  if (!filteredSet.value.has(id) && !includeSet.value.has(id)) includes.value = [...includes.value, id];
+}
+
+export const inMyList = (id: string) =>
+  !excludeSet.value.has(id) && (filteredSet.value.has(id) || includeSet.value.has(id));
 
 // ── 主題 ───────────────────────────────────────────
 const THEME_COLOR: Record<Exclude<Theme, 'system'>, string> = {
   light: '#ffffff',
   dark: '#111318',
-  tea: '#fbf6ef',
-  'lemon-tea': '#fffcef',
+  tea: '#d9431f',
+  'lemon-tea': '#f9cd1c',
 };
 effect(() => {
   const t = theme.value;
   const root = document.documentElement;
   if (t === 'system') delete root.dataset.theme;
   else root.dataset.theme = t;
-  const dark = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
   const color = t === 'system' ? (dark ? THEME_COLOR.dark : THEME_COLOR.light) : THEME_COLOR[t];
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
 });
@@ -111,37 +128,46 @@ effect(() => {
 // ── 設定持久化 ─────────────────────────────────────
 let hydrated = false;
 
-export function hydrate(file: ProgramsFile, m: Meta | null) {
-  const raw = readCookie();
-  const s = raw ? deserialize(raw) : defaultSettings();
-  const valid = new Set(file.programs.map((p) => p.id));
-  const { favorites: favs, missing } = migrateFavorites(s.favorites, m?.idAliases ?? {}, valid);
+export function applySettings(s: Settings, m: Meta | null) {
+  const valid = new Set((data.value?.programs ?? []).map((p) => p.id));
+  const aliases = m?.idAliases ?? meta.value?.idAliases ?? {};
   filters.value = { sel: s.sel, showNotOffered: s.showNotOffered };
-  favorites.value = favs;
-  view.value = favs.length ? s.view : 'all';
+  includes.value = migrateIds(s.includes, aliases, valid).favorites;
+  excludes.value = migrateIds(s.excludes, aliases, valid).favorites;
   theme.value = s.theme;
   if (s.scale) scale.value = s.scale;
   calendarId.value = s.calendarId;
-  missingFavorites.value = missing;
+  if (s.sidebar !== null) {
+    sidebarPref.value = s.sidebar;
+    if (!narrow()) sidebarOpen.value = s.sidebar;
+  }
+}
+
+export function hydrate(m: Meta | null) {
+  const raw = readCookie();
+  applySettings(raw ? deserialize(raw) : defaultSettings(), m);
   cookieWarning.value = !cookiesEnabled();
   hydrated = true;
 }
 
+export const currentSettings = (): Settings => ({
+  sel: filters.value.sel,
+  showNotOffered: filters.value.showNotOffered,
+  includes: includes.value,
+  excludes: excludes.value,
+  theme: theme.value,
+  scale: scale.value,
+  calendarId: calendarId.value,
+  sidebar: sidebarPref.value,
+});
+
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
 effect(() => {
-  const value = serialize({
-    sel: filters.value.sel,
-    showNotOffered: filters.value.showNotOffered,
-    favorites: favorites.value,
-    view: view.value,
-    theme: theme.value,
-    scale: scale.value,
-    calendarId: calendarId.value,
-  });
+  const value = serialize(currentSettings());
   if (!hydrated) return;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    if (!writeCookie(value)) showToast('設定過大，無法存入 cookie，請減少關注或篩選項目', 'error');
+    if (!writeCookie(value)) showToast('設定過大，無法存入 cookie，請減少個別加入或隱藏的系所', 'error');
   }, 300);
 });
 

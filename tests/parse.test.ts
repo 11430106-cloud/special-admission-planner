@@ -76,7 +76,7 @@ describe('系所與學群', () => {
   });
   it('學群分割', () => {
     expect(splitClusters('資訊學群、工程學群')).toEqual(['資訊學群', '工程學群']);
-    expect(splitClusters('')).toEqual(['待查']);
+    expect(splitClusters('')).toEqual(['未填學群']);
   });
   it('token 為 6 字元 ASCII 且穩定', () => {
     expect(token('北區')).toMatch(/^[0-9a-z]{6}$/);

@@ -8,7 +8,7 @@ import { computeStatus } from '../src/gantt/status';
 import { computeRange } from '../src/gantt/scale';
 import { dayNum } from '../src/lib/dates';
 import { applyFilters, emptySelection, facetCounts, fuzzy, tok, type Filters } from '../src/state/filter';
-import { defaultSettings, deserialize, migrateFavorites, serialize } from '../src/state/persist';
+import { defaultSettings, deserialize, migrateIds, serialize } from '../src/state/persist';
 import type { Program } from '../src/types';
 
 // 瀏覽器專用 API 的最小替身
@@ -67,8 +67,9 @@ describe('cookie 設定', () => {
   it('序列化往返', () => {
     const s = defaultSettings();
     s.sel.region = [tok('北區')];
-    s.favorites = ['abc1234', 'abc1234-2'];
-    s.view = 'favorites';
+    s.includes = ['abc1234', 'abc1234-2'];
+    s.excludes = ['zzz9999'];
+    s.sidebar = false;
     s.theme = 'lemon-tea';
     s.scale = 'month';
     s.calendarId = 'xyz@group.calendar.google.com';
@@ -78,7 +79,8 @@ describe('cookie 設定', () => {
   it('只含 cookie 安全字元', () => {
     const s = defaultSettings();
     s.theme = 'tea';
-    s.favorites = programs.slice(0, 200).map((p) => p.id);
+    s.includes = programs.slice(0, 120).map((p) => p.id);
+    s.excludes = programs.slice(120, 200).map((p) => p.id);
     const v = serialize(s);
     expect(v).toMatch(/^[0-9a-z.,:%@-]+$/i);
     expect(v.length).toBeLessThan(3800);
@@ -86,11 +88,11 @@ describe('cookie 設定', () => {
 
   it('損毀內容不會壞掉', () => {
     expect(deserialize('garbage;;;').theme).toBe('system');
-    expect(deserialize('f:ok1,<script>').favorites).toEqual(['ok1']);
+    expect(deserialize('f:ok1,<script>').includes).toEqual(['ok1']);
   });
 
   it('alias 遷移與遺失偵測', () => {
-    const r = migrateFavorites(['old', 'keep', 'gone'], { old: 'new' }, new Set(['new', 'keep']));
+    const r = migrateIds(['old', 'keep', 'gone'], { old: 'new' }, new Set(['new', 'keep']));
     expect(r).toEqual({ favorites: ['new', 'keep'], missing: ['gone'] });
   });
 });

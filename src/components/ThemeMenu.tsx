@@ -8,8 +8,8 @@ export const THEMES: { id: Theme; name: string; swatch: string[] }[] = [
   { id: 'system', name: '跟隨系統', swatch: ['#ffffff', '#2557d6', '#111318'] },
   { id: 'light', name: '淺色', swatch: ['#ffffff', '#dce6fb', '#2557d6'] },
   { id: 'dark', name: '深色', swatch: ['#111318', '#23345a', '#7aa7ff'] },
-  { id: 'tea', name: '特上紅茶', swatch: ['#fbf6ef', '#edd5bd', '#8e3f14'] },
-  { id: 'lemon-tea', name: '特上檸檬紅茶', swatch: ['#fffcef', '#f7dc5c', '#8a4e0e'] },
+  { id: 'tea', name: '特上紅茶', swatch: ['#d9431f', '#fff8f3', '#2f8f3a'] },
+  { id: 'lemon-tea', name: '特上檸檬紅茶', swatch: ['#f9cd1c', '#1d4fa3', '#2f8f3a'] },
 ];
 
 export function ThemeMenu() {
@@ -42,14 +42,14 @@ export function ThemeMenu() {
     <div class="theme-menu" ref={ref} onKeyDown={onKey}>
       <button
         type="button"
-        class="btn"
+        class="icon-btn"
+        title={`主題：${cur.name}`}
         aria-haspopup="menu"
         aria-expanded={open.value}
         aria-label={`主題：${cur.name}`}
         onClick={() => (open.value = !open.value)}
       >
         <Icon name="palette" />
-        <span class="hide-narrow">{cur.name}</span>
       </button>
       {open.value && (
         <div class="menu" role="menu" aria-label="選擇主題">

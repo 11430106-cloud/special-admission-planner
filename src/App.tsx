@@ -1,64 +1,97 @@
+import { useEffect } from 'preact/hooks';
 import { CalendarModal } from './components/CalendarModal';
 import { DetailDrawer } from './components/DetailDrawer';
 import { FilterPanel } from './components/FilterPanel';
 import { Icon } from './components/Icon';
 import { LinksModal } from './components/LinksModal';
-import { ChangelogModal, fmtTime, SettingsModal } from './components/OtherModals';
+import { SettingsModal } from './components/OtherModals';
 import { ThemeMenu } from './components/ThemeMenu';
 import { Gantt } from './gantt/Gantt';
-import { hasAnyFilter } from './state/filter';
 import {
   cookieWarning,
   data,
-  favorites,
-  filterOpen,
-  filters,
   loadError,
-  meta,
-  missingFavorites,
   modal,
   query,
   scale,
-  sortKey,
+  setSidebar,
+  sidebarOpen,
   toast,
-  view,
   visible,
-  type SortKey,
 } from './state/store';
-import { PHASE_LABEL, PHASES } from './types';
 
-const SHEET_URL =
-  'https://docs.google.com/spreadsheets/d/1PXb2RoX7flnx85wMASmkSIuaDM67hLGgQRcNvSv98W4/edit?gid=118750433#gid=118750433';
+/** 觸控滑動開關側欄：從左緣往右滑開啟，在側欄上往左滑關閉 */
+function useSidebarSwipe() {
+  useEffect(() => {
+    let x0 = 0;
+    let y0 = 0;
+    let fromEdge = false;
+    let onPanel = false;
+    const start = (e: TouchEvent) => {
+      const t = e.touches[0];
+      x0 = t.clientX;
+      y0 = t.clientY;
+      fromEdge = x0 < 28;
+      onPanel = !!(e.target as HTMLElement).closest('.filters');
+    };
+    const end = (e: TouchEvent) => {
+      const t = e.changedTouches[0];
+      const dx = t.clientX - x0;
+      const dy = Math.abs(t.clientY - y0);
+      if (Math.abs(dx) < 60 || dy > Math.abs(dx) * 0.6) return;
+      if (dx > 0 && fromEdge && !sidebarOpen.value) setSidebar(true);
+      else if (dx < 0 && onPanel && sidebarOpen.value) setSidebar(false);
+    };
+    document.addEventListener('touchstart', start, { passive: true });
+    document.addEventListener('touchend', end, { passive: true });
+    return () => {
+      document.removeEventListener('touchstart', start);
+      document.removeEventListener('touchend', end);
+    };
+  }, []);
+}
 
-function Header() {
-  const m = meta.value;
-  const recent = (m?.changelog ?? []).filter((c) => Date.now() - Date.parse(c.at) < 7 * 864e5).length;
+function TopBar() {
   return (
-    <header class="app-head">
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
-        <div>
-          <h1>116 特殊選才時程</h1>
-          {m && (
-            <p class="updated">
-              資料更新 {fmtTime(m.changedAt)}
-              <span class="hide-narrow">・檢查 {fmtTime(m.checkedAt)}</span>
-            </p>
-          )}
+    <header class="topbar">
+      <button
+        type="button"
+        class={`icon-btn${sidebarOpen.value ? ' on' : ''}`}
+        onClick={() => setSidebar(!sidebarOpen.value)}
+        aria-label={sidebarOpen.value ? '收合篩選側欄' : '開啟篩選側欄'}
+        aria-expanded={sidebarOpen.value}
+        title="我的清單"
+      >
+        <Icon name="sidebar" />
+      </button>
+      <h1 class="title">特殊選才時程</h1>
+      <label class="search">
+        <Icon name="search" size={16} />
+        <input
+          type="search"
+          placeholder="搜尋學校或系所"
+          value={query.value}
+          onInput={(e) => (query.value = (e.target as HTMLInputElement).value)}
+          aria-label="搜尋學校或系所"
+        />
+      </label>
+      <div class="actions">
+        <button type="button" class="btn" onClick={() => window.dispatchEvent(new Event('sag:today'))}>
+          今天
+        </button>
+        <div class="seg" role="group" aria-label="時間刻度">
+          <button type="button" aria-pressed={scale.value === 'week'} onClick={() => (scale.value = 'week')}>
+            週
+          </button>
+          <button type="button" aria-pressed={scale.value === 'month'} onClick={() => (scale.value = 'month')}>
+            月
+          </button>
         </div>
-      </div>
-      <div class="head-actions">
-        <button type="button" class="btn" onClick={() => (modal.value = 'changelog')}>
-          <Icon name="history" />
-          <span class="hide-narrow">最近異動</span>
-          {recent > 0 && <span class="pill">{recent}</span>}
+        <button type="button" class="icon-btn" onClick={() => (modal.value = 'calendar')} aria-label="同步行事曆" title="同步行事曆">
+          <Icon name="calendar" />
         </button>
         <ThemeMenu />
-        <button type="button" class="icon-btn" onClick={() => (modal.value = 'settings')} aria-label="設定">
+        <button type="button" class="icon-btn" onClick={() => (modal.value = 'settings')} aria-label="設定" title="設定">
           <Icon name="gear" />
         </button>
       </div>
@@ -66,104 +99,8 @@ function Header() {
   );
 }
 
-function Toolbar() {
-  const favCount = favorites.value.length;
-  const filterCount = Object.values(filters.value.sel).reduce((n, a) => n + a.length, 0);
-  return (
-    <div class="toolbar">
-      <div class="seg" role="group" aria-label="檢視">
-        <button type="button" aria-pressed={view.value === 'all'} onClick={() => (view.value = 'all')}>
-          全部
-        </button>
-        <button type="button" aria-pressed={view.value === 'favorites'} onClick={() => (view.value = 'favorites')}>
-          我的關注 <span class="pill">{favCount}</span>
-        </button>
-      </div>
-      <button
-        type="button"
-        class={`btn only-narrow${hasAnyFilter(filters.value) ? ' active' : ''}`}
-        onClick={() => (filterOpen.value = true)}
-      >
-        <Icon name="filter" /> 篩選{filterCount > 0 && <span class="pill">{filterCount}</span>}
-      </button>
-      <label class="search">
-        <Icon name="search" />
-        <input
-          type="search"
-          placeholder="搜尋學校或系所，例：師大資工"
-          value={query.value}
-          onInput={(e) => (query.value = (e.target as HTMLInputElement).value)}
-          aria-label="搜尋學校或系所"
-        />
-      </label>
-      <select
-        class="select"
-        value={sortKey.value}
-        onChange={(e) => (sortKey.value = (e.target as HTMLSelectElement).value as SortKey)}
-        aria-label="排序"
-      >
-        <option value="urgency">依最近截止排序</option>
-        <option value="register">依報名開始排序</option>
-        <option value="school">依學校排序</option>
-      </select>
-      <div class="seg" role="group" aria-label="時間刻度">
-        <button type="button" aria-pressed={scale.value === 'week'} onClick={() => (scale.value = 'week')}>
-          週
-        </button>
-        <button type="button" aria-pressed={scale.value === 'month'} onClick={() => (scale.value = 'month')}>
-          月
-        </button>
-      </div>
-      <button type="button" class="btn" onClick={() => window.dispatchEvent(new Event('sag:today'))}>
-        <Icon name="today" /> <span>今天</span>
-      </button>
-      <button type="button" class="btn primary" onClick={() => (modal.value = 'calendar')}>
-        <Icon name="calendar" /> <span class="hide-narrow">同步行事曆</span>
-      </button>
-    </div>
-  );
-}
-
-function Legend() {
-  return (
-    <div class="legend" aria-label="圖例">
-      {PHASES.map((k) => (
-        <span key={k} class="legend-item">
-          <i class={`mk mk-${k}`} />
-          {PHASE_LABEL[k]}
-        </span>
-      ))}
-      <span class="legend-item">
-        <i class="mk mk-register tentative" />
-        暫定
-      </span>
-      <span class="legend-item">
-        <i class="mk mk-today" />
-        今天
-      </span>
-      <span class="legend-count">共 {visible.value.length} 筆</span>
-    </div>
-  );
-}
-
-function Banners() {
-  const miss = missingFavorites.value;
-  return (
-    <>
-      {cookieWarning.value && <div class="banner">瀏覽器停用了 cookie，設定將無法保存。</div>}
-      {miss.length > 0 && (
-        <div class="banner">
-          有 {miss.length} 個關注的系所已不在最新資料中，已自動移除。
-          <button type="button" class="link-like" onClick={() => (missingFavorites.value = [])}>
-            知道了
-          </button>
-        </div>
-      )}
-    </>
-  );
-}
-
 export function App() {
+  useSidebarSwipe();
   if (loadError.value) {
     return (
       <div class="fatal">
@@ -175,35 +112,21 @@ export function App() {
       </div>
     );
   }
-  if (!data.value) return <div class="loading">載入中…</div>;
+  if (!data.value) return <div class="loading">載入中</div>;
   return (
     <div class="app">
-      <Header />
-      <Banners />
-      <Toolbar />
+      <TopBar />
+      {cookieWarning.value && <div class="banner">瀏覽器停用了 cookie，設定將無法保存。</div>}
       <div class="main">
         <FilterPanel />
-        {filterOpen.value && <div class="scrim only-narrow" onClick={() => (filterOpen.value = false)} />}
-        <div class="chart">
-          <Legend />
+        {sidebarOpen.value && <div class="scrim" onClick={() => setSidebar(false)} />}
+        <div class="chart" aria-label={`共 ${visible.value.length} 個系所`}>
           <Gantt />
         </div>
       </div>
-      <footer class="app-foot">
-        日期以各校招生簡章為準。資料來源：
-        <a href={SHEET_URL} target="_blank" rel="noopener noreferrer">
-          整理試算表
-        </a>
-        、
-        <a href="https://srecruit.moe.edu.tw/" target="_blank" rel="noopener noreferrer">
-          教育部大學辦理特殊選才招生網站
-        </a>
-        ，每日自動同步。
-      </footer>
       <LinksModal />
       <DetailDrawer />
       {modal.value === 'calendar' && <CalendarModal />}
-      {modal.value === 'changelog' && <ChangelogModal />}
       {modal.value === 'settings' && <SettingsModal />}
       {toast.value && (
         <div class={`toast${toast.value.tone ? ` toast-${toast.value.tone}` : ''}`} role="status">
