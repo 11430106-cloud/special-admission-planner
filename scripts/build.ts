@@ -37,6 +37,13 @@ const PHASE_COLUMN: Record<PhaseKey, string> = {
 };
 
 const REGIONS = ['北區', '中區', '南區', '東區'];
+/** 18 學群的慣用順序，其後為不分系、待查、未填 */
+export const CLUSTER_ORDER = [
+  '資訊學群', '工程學群', '數理化學群', '醫藥衛生學群', '生命科學學群', '生物資源學群',
+  '地球與環境學群', '建築與設計學群', '藝術學群', '社會與心理學群', '大眾傳播學群', '外語學群',
+  '文史哲學群', '教育學群', '法政學群', '管理學群', '財經學群', '遊憩與運動學群',
+  '不分系學群', '待查', '未填學群',
+];
 const OWNERSHIP = ['國立', '私立'];
 
 export interface Warning { row: number; field: string; value: string }
@@ -186,7 +193,7 @@ export function buildOptions(programs: Program[]): Record<Dimension, Option[]> {
     cluster: (p) => p.clusters,
     plan: (p) => [p.plan],
   };
-  const order: Partial<Record<Dimension, string[]>> = { region: REGIONS, ownership: OWNERSHIP };
+  const order: Partial<Record<Dimension, string[]>> = { region: REGIONS, ownership: OWNERSHIP, cluster: CLUSTER_ORDER };
   const out = {} as Record<Dimension, Option[]>;
   for (const d of DIMENSIONS) {
     const count = new Map<string, number>();
@@ -201,9 +208,11 @@ export function buildOptions(programs: Program[]): Record<Dimension, Option[]> {
     const ord = order[d];
     // 「待查」「未填學群」這類非正式分類排到最後
     const last = (l: string) => (/^(待查|未填學群)$/.test(l) ? 1 : 0);
+    // 不在固定順序裡的新值排到最後
+    const pos = (l: string) => (ord!.indexOf(l) < 0 ? ord!.length : ord!.indexOf(l));
     opts.sort((a, b) =>
       ord
-        ? ord.indexOf(a.label) - ord.indexOf(b.label)
+        ? pos(a.label) - pos(b.label) || b.count - a.count
         : last(a.label) - last(b.label) || b.count - a.count || a.label.localeCompare(b.label, 'zh-Hant'),
     );
     out[d] = opts;
@@ -211,12 +220,14 @@ export function buildOptions(programs: Program[]): Record<Dimension, Option[]> {
   return out;
 }
 
-export function contentHash(programs: Program[]): string {
-  return createHash('sha256').update(JSON.stringify(programs)).digest('hex').slice(0, 16);
+/** 涵蓋選項與資料，任一改變都會重新寫檔 */
+export function contentHash(value: unknown): string {
+  return createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
 }
 
 export function toFile(programs: Program[]): ProgramsFile {
-  return { version: 1, contentHash: contentHash(programs), options: buildOptions(programs), programs };
+  const options = buildOptions(programs);
+  return { version: 1, contentHash: contentHash({ options, programs }), options, programs };
 }
 
 const summarize = (p: Program): Record<string, string> => ({

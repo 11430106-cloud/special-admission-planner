@@ -63,6 +63,10 @@ describe('buildPrograms', () => {
   it('options 含所有維度', () => {
     const file = toFile(programs);
     expect(file.options.region.map((o) => o.label)).toEqual(['北區', '中區', '南區', '東區']);
+    const cl = file.options.cluster.map((o) => o.label);
+    expect(cl.slice(0, 2)).toEqual(['資訊學群', '工程學群']);
+    expect(cl).toContain('不分系學群');
+    expect(cl.indexOf('不分系學群')).toBeLessThan(cl.indexOf('待查'));
     expect(file.options.dept.some((o) => o.label === '資安外加')).toBe(true);
     expect(file.options.dept.some((o) => o.label.endsWith('資安外加') && o.label !== '資安外加')).toBe(false);
   });

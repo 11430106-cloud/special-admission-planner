@@ -7,7 +7,9 @@ import { Icon } from './Icon';
 
 const ORDER: Dimension[] = ['region', 'ownership', 'school', 'cluster', 'dept', 'plan'];
 const SEARCHABLE: Dimension[] = ['school', 'dept'];
-const SCROLL: Dimension[] = ['cluster', 'school', 'dept'];
+const SCROLL: Dimension[] = ['school', 'dept'];
+/** 選項少、需要一眼看完的維度：筆數為 0 也照常列出（變淡） */
+const SHOW_ALL: Dimension[] = ['region', 'ownership', 'cluster', 'plan'];
 
 function setDim(d: Dimension, tokens: string[]) {
   filters.value = { ...filters.value, sel: { ...filters.value.sel, [d]: tokens } };
@@ -24,7 +26,9 @@ function Section({ d }: { d: Dimension }) {
   const sel = filters.value.sel[d];
   const nq = normalizeQuery(q.value);
   const opts = data.value!.options[d].filter(
-    (o) => (!nq || fuzzy(o.label, nq)) && (sel.includes(o.token) || (counts.value.get(o.token) ?? 0) > 0),
+    (o) =>
+      (!nq || fuzzy(o.label, nq)) &&
+      (SHOW_ALL.includes(d) || sel.includes(o.token) || (counts.value.get(o.token) ?? 0) > 0),
   );
 
   return (
