@@ -740,6 +740,7 @@ h3 {
   min-width: 0;
 }
 .abbr {
+  display: -webkit-box;
   min-width: 0;
   overflow: hidden;
   padding: 0;
@@ -747,12 +748,18 @@ h3 {
   background: none;
   font-size: 14px;
   font-weight: 600;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  line-height: 1.25;
+  text-align: left;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   cursor: pointer;
 }
 .abbr:hover {
   text-decoration: underline;
+}
+.abbr-tag {
+  display: inline-block;
+  white-space: nowrap;
 }
 .link-icon {
   flex: none;

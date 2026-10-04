@@ -1,4 +1,5 @@
 import { computed, effect, signal } from '@preact/signals';
+import { buildAbbrs } from '../lib/abbr';
 import { todayTaipei } from '../lib/dates';
 import { computeStatus } from '../gantt/status';
 import type { Meta, Program, ProgramsFile } from '../types';
@@ -56,6 +57,9 @@ export function setSidebar(open: boolean) {
   sidebarOpen.value = open;
   if (!narrow()) sidebarPref.value = open;
 }
+
+/** 濃縮模式簡稱（全體資料一起算，確保不重名） */
+export const abbrs = computed(() => buildAbbrs(data.value?.programs ?? []));
 
 export const byId = computed(() => new Map((data.value?.programs ?? []).map((p) => [p.id, p])));
 export const excludeSet = computed(() => new Set(excludes.value));

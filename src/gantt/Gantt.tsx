@@ -3,8 +3,8 @@ import { memo } from 'preact/compat';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { dayNum, shortDate } from '../lib/dates';
 import { formatDateValue } from '../lib/parse';
-import { programAbbr } from '../lib/abbr';
 import {
+  abbrs,
   compact,
   data,
   detailId,
@@ -60,6 +60,18 @@ function Bar({ p, k, r, px }: { p: Program; k: PhaseKey; r: Range; px: number })
   );
 }
 
+/** 「輔大資安（AI 學程）」：括號整段不拆行 */
+function AbbrText({ text }: { text: string }) {
+  const i = text.indexOf('（');
+  if (i < 0) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, i)}
+      <span class="abbr-tag">{text.slice(i)}</span>
+    </>
+  );
+}
+
 const Row = memo(function Row({
   p,
   status,
@@ -95,7 +107,7 @@ const Row = memo(function Row({
           <div class="c-name">
             <span class="name-line">
               <button type="button" class="abbr" onClick={() => (detailId.value = p.id)} title={full}>
-                {programAbbr(p)}
+                <AbbrText text={abbrs.value.get(p.id) ?? ''} />
               </button>
               {p.links.length > 0 && (
                 <button type="button" class="link-icon" onClick={() => (linksId.value = p.id)} aria-label={`${full} 連結`}>

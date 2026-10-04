@@ -162,5 +162,54 @@ export function deptAbbr(dept: string, plan: string): string {
   return shortenPart(dept);
 }
 
-export const programAbbr = (p: { school: string; dept: string; plan: string }) =>
-  `${schoolAbbr(p.school)}${deptAbbr(p.dept, p.plan)}`;
+type P = { id?: string; school: string; dept: string; plan: string };
+
+export const programAbbr = (p: P) => `${schoolAbbr(p.school)}${deptAbbr(p.dept, p.plan)}`;
+
+/** 資安外加用的系所標籤：資訊工程學系→資工系、醫學資訊與創新應用學士學位學程→醫創學程 */
+const SEC_CORE: [RegExp, string][] = [
+  [/^人工智慧與資訊安全/, 'AI'],
+  [/^醫學資訊與創新應用/, '醫創'],
+  [/^科技學院/, ''],
+];
+const GROUP_CORE: Record<string, string> = { 數據科學與計算: '數據', 應用數學: '應數' };
+
+export function securityLabel(dept: string): string {
+  const g = /系(.+)組$/.exec(dept);
+  if (g) return `${GROUP_CORE[g[1]] ?? shortenPart(g[1])}組`;
+  const kind = /學士學位學程|學位學程|學程$/.test(dept) ? '學程' : /學士班$/.test(dept) ? '班' : '系';
+  let core = dept.replace(/(學士學位學程|學位學程|學程|學士班|學系|系)$/, '');
+  for (const [re, to] of SEC_CORE) core = core.replace(re, to);
+  core = shortenPart(core) || core;
+  return /[A-Za-z]$/.test(core) ? `${core} ${kind}` : `${core}${kind}`;
+}
+
+const PLAN_TAG: Record<string, string> = { 願景計畫: '願景', 未公布: '未公布', '116未招生': '未招生' };
+
+/**
+ * 全體資料一起算簡稱，避免同名：
+ * 1. 同校多個資安外加 → 輔大資安（資工系）、輔大資安（AI 學程）
+ * 2. 同系不同計畫 → 海大資工、海大資工（願景）
+ * 3. 仍重複 → 加流水號
+ */
+export function buildAbbrs(programs: P[]): Map<string, string> {
+  const base = programs.map((p) => programAbbr(p));
+  const groups = new Map<string, number[]>();
+  base.forEach((b, i) => groups.set(b, [...(groups.get(b) ?? []), i]));
+  const out = [...base];
+  for (const idx of groups.values()) {
+    if (idx.length < 2) continue;
+    for (const i of idx) {
+      const p = programs[i];
+      if (p.plan === '資安外加') out[i] = `${base[i]}（${securityLabel(p.dept)}）`;
+      else if (PLAN_TAG[p.plan]) out[i] = `${base[i]}（${PLAN_TAG[p.plan]}）`;
+    }
+  }
+  const seen = new Map<string, number>();
+  out.forEach((a, i) => {
+    const n = (seen.get(a) ?? 0) + 1;
+    seen.set(a, n);
+    if (n > 1) out[i] = `${a}（${n}）`;
+  });
+  return new Map(programs.map((p, i) => [p.id ?? String(i), out[i]]));
+}

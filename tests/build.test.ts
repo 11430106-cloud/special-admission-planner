@@ -27,13 +27,16 @@ describe('教育部網站解析', () => {
 describe('buildPrograms', () => {
   const { programs, warnings } = buildPrograms(rows, moe);
 
-  it('列數與 ID 唯一', () => {
-    expect(programs.length).toBe(rows.length);
+  it('列數與 ID 唯一（完全相同的列合併）', () => {
+    expect(programs.length).toBe(rows.length - warnings.filter((w) => w.field === '整列').length);
+    expect(programs.length).toBeLessThan(rows.length);
     expect(new Set(programs.map((p) => p.id)).size).toBe(programs.length);
   });
 
-  it('重複列加尾碼', () => {
-    expect(programs.some((p) => /-2$/.test(p.id))).toBe(true);
+  it('同校系同計畫但內容不同的列加尾碼', () => {
+    const dup = [rows[0], { ...rows[0], 備註: '不同內容' }];
+    const ids = buildPrograms(dup, null).programs.map((p) => p.id);
+    expect(ids[1]).toBe(`${ids[0]}-2`);
   });
 
   it('ID 穩定', () => {
