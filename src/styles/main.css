@@ -403,6 +403,16 @@ h3 {
 .btn.block {
   width: 100%;
 }
+.foot-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.foot-actions .btn {
+  min-width: 0;
+  padding: 0 8px;
+  font-size: 13px;
+}
 .link-like:disabled {
   color: var(--muted);
   text-decoration: none;

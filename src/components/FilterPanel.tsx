@@ -1,6 +1,6 @@
 import { useComputed, useSignal } from '@preact/signals';
 import { emptySelection, facetCounts, fuzzy, hasAnyFilter, normalizeQuery } from '../state/filter';
-import { addToWatch, data, filtered, filters, setSidebar, showToast, sidebarOpen, view, watchSet } from '../state/store';
+import { addToWatch, data, filtered, filters, removeFromWatch, setSidebar, showToast, sidebarOpen, view, watchSet } from '../state/store';
 import type { Dimension } from '../types';
 import { DIMENSION_LABEL } from '../types';
 import { Icon } from './Icon';
@@ -73,6 +73,7 @@ export function FilterPanel() {
   const f = filters.value;
   const ws = watchSet.value;
   const newCount = filtered.value.filter((p) => !ws.has(p.id)).length;
+  const inCount = filtered.value.length - newCount;
   return (
     <aside class={`filters${sidebarOpen.value ? ' open' : ''}`} aria-label="篩選" aria-hidden={!sidebarOpen.value}>
       <div class="filters-head">
@@ -106,17 +107,30 @@ export function FilterPanel() {
             清除條件
           </button>
         </div>
-        <button
-          type="button"
-          class="btn primary block"
-          disabled={newCount === 0}
-          onClick={() => {
-            const n = addToWatch(filtered.value.map((p) => p.id));
-            if (n) showToast(`已加入 ${n} 個到觀察清單`, 'ok');
-          }}
-        >
-          {newCount === 0 && filtered.value.length > 0 ? '都已在觀察清單' : `加入觀察清單（${newCount}）`}
-        </button>
+        <div class="foot-actions">
+          <button
+            type="button"
+            class="btn primary"
+            disabled={newCount === 0}
+            onClick={() => {
+              const n = addToWatch(filtered.value.map((p) => p.id));
+              if (n) showToast(`已加入 ${n} 個到觀察清單`, 'ok');
+            }}
+          >
+            加入觀察清單（{newCount}）
+          </button>
+          <button
+            type="button"
+            class="btn"
+            disabled={inCount === 0}
+            onClick={() => {
+              const n = removeFromWatch(filtered.value.map((p) => p.id));
+              if (n) showToast(`已從觀察清單移除 ${n} 個`, 'ok');
+            }}
+          >
+            從觀察清單移除（{inCount}）
+          </button>
+        </div>
         {view.value === 'watch' && (
           <button type="button" class="btn block" onClick={() => (view.value = 'all')}>
             查看篩選結果

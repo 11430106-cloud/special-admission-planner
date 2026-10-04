@@ -617,6 +617,7 @@ visible  = sortByUrgency(search(view === 'watch' ? watched : filtered, query))
 ```
 
 - `addToWatch(filtered ids)`：側欄底部按鈕，加入篩選結果中尚未在清單的系所；超過 400 時只加到上限並提示。
+- `removeFromWatch(filtered ids)`：側欄底部另一個按鈕，移除篩選結果中已在清單的系所。
 - `toggleWatch(id)`：每列書籤按鈕與詳情按鈕。
 - 檢視 `view`（cookie `v:a|w`）：頂列「全部／觀察清單 (N)」切換；觀察清單為空時強制回到全部。
 - 篩選順序：區域別、立別、學校、學群、系所、計畫類別。系所維度以 `deptGroup` 比對，所有資安外加合為一個選項。

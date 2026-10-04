@@ -104,6 +104,14 @@ export function toggleWatch(id: string) {
   watchlist.value = [...watchlist.value, id];
 }
 
+/** 把多個系所一次移出觀察清單，回傳實際移除數 */
+export function removeFromWatch(ids: string[]): number {
+  const drop = new Set(ids);
+  const before = watchlist.value.length;
+  watchlist.value = watchlist.value.filter((id) => !drop.has(id));
+  return before - watchlist.value.length;
+}
+
 /** 把多個系所一次加入觀察清單，回傳實際新增數 */
 export function addToWatch(ids: string[]): number {
   const set = new Set(watchlist.value);
