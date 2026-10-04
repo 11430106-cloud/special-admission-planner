@@ -1,0 +1,83 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { buildPrograms, computeAliases, diffPrograms, parseSheetCsv, toFile } from '../scripts/build';
+import { parseMoeHtml } from '../scripts/moe';
+
+const fixture = (f: string) => readFileSync(resolve(__dirname, 'fixtures', f), 'utf8');
+const rows = parseSheetCsv(fixture('sheet.csv'));
+const moe = parseMoeHtml(fixture('moe.html'));
+
+describe('教育部網站解析', () => {
+  it('解析出各筆資料與日期、連結、聯絡人', () => {
+    expect(moe.length).toBeGreaterThan(20);
+    const first = moe[0];
+    expect(first.school).toBe('國立臺灣大學');
+    expect(first.phases.register).toMatchObject({ kind: 'date', start: '2026-11-11', end: '2026-11-20' });
+    expect(first.links[0]).toMatchObject({ label: '簡章網址', source: 'moe' });
+    expect(first.contact).toContain('聯絡人');
+  });
+
+  it('同一系所的多個計畫（特殊選才 + 資安外加）都能解析', () => {
+    const ntnu = moe.filter((m) => m.school === '國立臺灣師範大學' && m.dept === '資訊工程學系');
+    expect(ntnu.map((m) => m.plan).sort()).toEqual(['特殊選才', '資安外加']);
+  });
+});
+
+describe('buildPrograms', () => {
+  const { programs, warnings } = buildPrograms(rows, moe);
+
+  it('列數與 ID 唯一', () => {
+    expect(programs.length).toBe(rows.length);
+    expect(new Set(programs.map((p) => p.id)).size).toBe(programs.length);
+  });
+
+  it('重複列加尾碼', () => {
+    expect(programs.some((p) => /-2$/.test(p.id))).toBe(true);
+  });
+
+  it('ID 穩定', () => {
+    const again = buildPrograms(rows, null).programs;
+    expect(again.map((p) => p.id)).toEqual(programs.map((p) => p.id));
+  });
+
+  it('資安外加列有獨立顯示名稱', () => {
+    const p = programs.find((x) => x.school === '國立臺灣大學' && x.plan === '資安外加');
+    expect(p?.deptDisplay).toBe('資訊工程學系資安外加');
+    expect(p?.security).toBe(true);
+  });
+
+  it('合併教育部連結與聯絡資訊', () => {
+    const p = programs.find((x) => x.school === '國立臺灣大學' && x.dept === '大氣科學系')!;
+    expect(p.moe?.contact).toContain('聯絡人');
+    expect(p.links.length).toBeGreaterThan(0);
+  });
+
+  it('警告數量在容忍範圍內', () => {
+    expect(warnings.length).toBeLessThan(rows.length * 0.05);
+  });
+
+  it('options 含所有維度', () => {
+    const file = toFile(programs);
+    expect(file.options.region.map((o) => o.label)).toEqual(['北區', '中區', '南區', '東區']);
+    expect(file.options.dept.some((o) => o.label === '資訊工程學系資安外加')).toBe(true);
+  });
+});
+
+describe('diff 與 alias', () => {
+  const { programs } = buildPrograms(rows.slice(0, 50), null);
+
+  it('偵測日期變更', () => {
+    const next = structuredClone(programs);
+    next[0].phases.result = { kind: 'date', start: '2026-12-31', end: '2026-12-31', tentative: false };
+    const changes = diffPrograms(programs, next, '2026-10-04T00:00:00Z');
+    expect(changes).toHaveLength(1);
+    expect(changes[0].fields?.[0].field).toBe('放榜日期');
+  });
+
+  it('計畫類別改變時產生 alias', () => {
+    const next = structuredClone(programs);
+    next[0].id = 'newid00';
+    expect(computeAliases(programs, next)).toEqual({ [programs[0].id]: 'newid00' });
+  });
+});

@@ -1,0 +1,125 @@
+import { templateUrl, toEvents } from '../calendar/events';
+import { formatDateValue } from '../lib/parse';
+import { byId, detailId, favoriteSet, statuses, toggleFavorite } from '../state/store';
+import { PHASE_LABEL, PHASES } from '../types';
+import { Icon } from './Icon';
+import { LinkList } from './LinksModal';
+import { Modal } from './Modal';
+
+const EVENT_LABEL: Record<string, string> = {
+  announce: '簡章公告',
+  register: '報名期間',
+  deadline: '報名截止',
+  exam: '考試',
+  result: '放榜',
+};
+
+export function DetailDrawer() {
+  const p = detailId.value ? byId.value.get(detailId.value) : null;
+  if (!p) return null;
+  const fav = favoriteSet.value.has(p.id);
+  const st = statuses.value.get(p.id);
+  const events = toEvents(p);
+  return (
+    <Modal
+      variant="drawer"
+      title={
+        <>
+          {p.deptDisplay}
+          <small>{p.school}</small>
+        </>
+      }
+      onClose={() => (detailId.value = null)}
+    >
+      <div class="detail">
+        <div class="detail-actions">
+          <button type="button" class={`btn${fav ? ' primary' : ''}`} onClick={() => toggleFavorite(p.id)}>
+            <Icon name={fav ? 'star-fill' : 'star'} /> {fav ? '已關注' : '加入關注'}
+          </button>
+          {st && <span class={`badge tone-${st.tone}`}>{st.label}</span>}
+        </div>
+
+        <dl class="kv">
+          <dt>區域 / 立別</dt>
+          <dd>
+            {p.region}・{p.ownership}
+          </dd>
+          <dt>計畫類別</dt>
+          <dd>{p.plan}</dd>
+          <dt>學群</dt>
+          <dd>{p.clusters.join('、')}</dd>
+          <dt>招生名額</dt>
+          <dd>{p.quotaText}</dd>
+        </dl>
+
+        <h3>時程</h3>
+        <ul class="phase-list">
+          {PHASES.map((k) => (
+            <li key={k}>
+              <span class="phase-mk">
+                <i class={`mk mk-${k}${p.phases[k].kind === 'date' && (p.phases[k] as any).tentative ? ' tentative' : ''}`} />
+              </span>
+              <span class="phase-name">{PHASE_LABEL[k]}</span>
+              <span>{formatDateValue(p.phases[k])}</span>
+              {p.suspect?.includes(k) && <span class="badge tone-urgent">疑似年份錯誤</span>}
+            </li>
+          ))}
+        </ul>
+        {p.moe && p.moe.diffs.length > 0 && (
+          <div class="notice">
+            <strong>試算表與教育部網站日期不同：</strong>
+            <ul>
+              {p.moe.diffs.map((d) => (
+                <li key={d.phase}>
+                  {PHASE_LABEL[d.phase]}：試算表「{d.sheet}」／教育部「{d.moe}」
+                </li>
+              ))}
+            </ul>
+            以各校簡章為準。
+          </div>
+        )}
+
+        {events.length > 0 && (
+          <>
+            <h3>加到 Google 日曆（單筆）</h3>
+            <div class="chip-row">
+              {events.map((e) => (
+                <a key={e.key} class="chip-link" href={templateUrl(e)} target="_blank" rel="noopener noreferrer">
+                  <Icon name="calendar" size={14} /> {EVENT_LABEL[e.phase]}
+                </a>
+              ))}
+            </div>
+          </>
+        )}
+
+        <h3>連結</h3>
+        <LinkList links={p.links} />
+
+        {p.target && (
+          <>
+            <h3>招生對象</h3>
+            <p class="pre">{p.target}</p>
+          </>
+        )}
+        {p.examItems && (
+          <>
+            <h3>考試項目</h3>
+            <p class="pre">{p.examItems}</p>
+          </>
+        )}
+        {p.note && (
+          <>
+            <h3>備註</h3>
+            <p class="pre">{p.note}</p>
+          </>
+        )}
+        {p.moe?.contact && (
+          <>
+            <h3>聯絡資訊（教育部網站）</h3>
+            <p class="pre">{p.moe.contact}</p>
+          </>
+        )}
+      </div>
+    </Modal>
+  );
+}

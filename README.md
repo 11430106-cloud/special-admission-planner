@@ -1,0 +1,53 @@
+# 116 特殊選才時程甘特圖
+
+把 116 學年度大學特殊選才、願景計畫、資安外加的招生時程畫成甘特圖，依今天日期自動定位，可篩選、關注、同步到 Google 日曆。
+
+- 需求：[docs/PRD.md](docs/PRD.md)
+- 規格：[docs/SPEC.md](docs/SPEC.md)
+
+## 資料來源
+
+| 來源 | 用途 |
+|---|---|
+| [整理試算表](https://docs.google.com/spreadsheets/d/1PXb2RoX7flnx85wMASmkSIuaDM67hLGgQRcNvSv98W4/edit?gid=118750433#gid=118750433) | 主要資料：系所、學群、名額、四個階段日期 |
+| [教育部大學辦理特殊選才招生網站](https://srecruit.moe.edu.tw/) | 參考：補報名系統、學系網址等連結與聯絡人，交叉比對日期 |
+
+GitHub Actions 每天台北時間 03:07 抓取兩個來源，資料有變才提交並重新部署。
+
+## 開發
+
+```bash
+npm install
+```
+
+```bash
+npm run sync
+```
+
+```bash
+npm run dev
+```
+
+```bash
+npm test
+```
+
+## 部署設定
+
+1. Settings → Pages → Source 選 **GitHub Actions**。
+2. Settings → Secrets and variables → Actions → Variables（皆為選填）：
+   - `SHEET_ID`、`SHEET_GID`：換試算表時使用。
+   - `VITE_GOOGLE_CLIENT_ID`：啟用「一鍵同步 Google 日曆」。未設定時只提供 .ics 下載與單筆加入連結。
+3. Actions → sync-and-deploy → Run workflow 可手動立即同步。
+
+### 啟用 Google 日曆一鍵同步
+
+1. 到 [Google Cloud Console](https://console.cloud.google.com/) 建立專案，啟用 **Google Calendar API**。
+2. OAuth 同意畫面：外部、測試模式；範圍加入 `calendar.app.created` 與 `calendar.calendarlist.readonly`；把要使用的人加入測試使用者。
+3. 憑證 → 建立 OAuth 用戶端 ID → 網頁應用程式；「已授權的 JavaScript 來源」填 `https://masonzeng702550.github.io`。
+4. 把用戶端 ID 填入 repo 變數 `VITE_GOOGLE_CLIENT_ID`，重新執行 workflow。
+
+## 注意
+
+- Repo 為私人，但 GitHub Pages 網站本身是公開的（知道網址即可瀏覽）。網站只含公開招生資訊，個人設定只存在各自瀏覽器的 cookie。
+- 日期以各校招生簡章為準。

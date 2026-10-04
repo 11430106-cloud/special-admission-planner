@@ -1,0 +1,246 @@
+import { useComputed, useSignal } from '@preact/signals';
+import { memo } from 'preact/compat';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
+import { dayNum, shortDate } from '../lib/dates';
+import { formatDateValue } from '../lib/parse';
+import {
+  data,
+  detailId,
+  favoriteSet,
+  linksId,
+  scale,
+  statuses,
+  toggleFavorite,
+  today,
+  view,
+  visible,
+} from '../state/store';
+import type { PhaseKey, Program } from '../types';
+import { PHASE_LABEL, PHASES } from '../types';
+import { Icon } from '../components/Icon';
+import { computeRange, dayTicks, monthTicks, PX_PER_DAY, xOf, type Range } from './scale';
+import type { Status } from './status';
+
+export const shortSchool = (s: string) => s.replace(/^國立/, '').replace(/\(.*?\)|（.*?）/g, '');
+
+interface Tip {
+  x: number;
+  y: number;
+  text: string;
+}
+const tip = { set: (_t: Tip | null) => {} };
+
+function Bar({ p, k, r, px }: { p: Program; k: PhaseKey; r: Range; px: number }) {
+  const v = p.phases[k];
+  if (v.kind !== 'date') return null;
+  const x = xOf(v.start, r, px);
+  const days = dayNum(v.end) - dayNum(v.start) + 1;
+  const label = `${PHASE_LABEL[k]} ${formatDateValue(v)}`;
+  const single = days === 1;
+  const w = days * px;
+  const show = (e: PointerEvent | FocusEvent) => {
+    const el = e.currentTarget as HTMLElement;
+    const b = el.getBoundingClientRect();
+    tip.set({ x: b.left + b.width / 2, y: b.bottom + 6, text: label });
+  };
+  return (
+    <button
+      type="button"
+      class={`bar bar-${k}${single ? ' bar-single' : ''}${v.tentative ? ' tentative' : ''}`}
+      style={single ? { left: `${x + px / 2}px` } : { left: `${x}px`, width: `${w}px` }}
+      aria-label={label}
+      onPointerEnter={show}
+      onPointerLeave={() => tip.set(null)}
+      onFocus={show}
+      onBlur={() => tip.set(null)}
+      onClick={() => (detailId.value = p.id)}
+    >
+      {!single && w >= 56 && (k === 'register' || k === 'exam') && <span class="bar-text">{PHASE_LABEL[k]}</span>}
+    </button>
+  );
+}
+
+const Row = memo(function Row({
+  p,
+  status,
+  fav,
+  r,
+  px,
+  todayX,
+}: {
+  p: Program;
+  status: Status;
+  fav: boolean;
+  r: Range;
+  px: number;
+  todayX: number;
+}) {
+  const hasDates = PHASES.some((k) => p.phases[k].kind === 'date');
+  const notOffered = status.tone === 'none' && status.label === '本年度未招生';
+  return (
+    <div class={`g-row${notOffered ? ' not-offered' : ''}`} role="row">
+      <div class="g-info" role="rowheader">
+        <button
+          type="button"
+          class={`fav${fav ? ' on' : ''}`}
+          aria-pressed={fav}
+          aria-label={fav ? '取消關注' : '加入關注'}
+          title={fav ? '取消關注' : '加入關注'}
+          onClick={() => toggleFavorite(p.id)}
+        >
+          <Icon name={fav ? 'star-fill' : 'star'} />
+        </button>
+        <span class="c-school" title={p.school}>
+          {p.school}
+        </span>
+        <button type="button" class="c-dept" onClick={() => (detailId.value = p.id)} title={`${p.school} ${p.deptDisplay}`}>
+          <span class="dept-name">
+            {p.deptDisplay}
+            {p.plan === '願景計畫' && <span class="plan-tag">願景</span>}
+          </span>
+          <span class="dept-sub">
+            <span class="school-short">{shortSchool(p.school)}</span>
+            <span class={`badge tone-${status.tone}`}>{status.label}</span>
+          </span>
+        </button>
+        <span class="c-cluster">
+          {p.clusters.map((c) => (
+            <span key={c} class={`chip${c === '待查' ? ' muted' : ''}`}>
+              {c.replace(/學群$/, '')}
+            </span>
+          ))}
+        </span>
+        <span class="c-quota" title={`招生名額 ${p.quotaText}`}>
+          {p.quota ?? <span class="muted">{p.quotaText}</span>}
+        </span>
+        <span class="c-link">
+          {p.links.length > 0 ? (
+            <button type="button" class="link-btn" onClick={() => (linksId.value = p.id)} aria-label="開啟連結選單">
+              <Icon name="link" />
+              <span class="link-btn-text">連結</span>
+            </button>
+          ) : (
+            <span class="muted">—</span>
+          )}
+        </span>
+      </div>
+      <div class="g-time">
+        {hasDates ? (
+          PHASES.map((k) => <Bar key={k} p={p} k={k} r={r} px={px} />)
+        ) : (
+          <span class="g-empty" style={{ left: `${Math.max(todayX + 8, 8)}px` }}>
+            {notOffered ? '本年度未招生' : '尚未公告'}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+});
+
+export function Gantt() {
+  const scroller = useRef<HTMLDivElement>(null);
+  const tipState = useSignal<Tip | null>(null);
+  tip.set = (t) => (tipState.value = t);
+
+  const range = useComputed(() => computeRange(data.value?.programs ?? [], today.value));
+  const px = PX_PER_DAY[scale.value];
+  const r = range.value;
+  const totalW = r.days * px;
+  const todayX = xOf(today.value, r, px);
+  const months = monthTicks(r, px);
+  const days = scale.value === 'week' ? dayTicks(r, px) : dayTicks(r, px).filter((d) => d.monday);
+  const wd0 = (r.start + 4) % 7;
+  const mondayOffset = ((1 - wd0 + 7) % 7) * px;
+
+  const scrollToToday = (smooth = false) => {
+    const el = scroller.current;
+    if (!el) return;
+    const info = el.querySelector<HTMLElement>('.g-head-info')?.offsetWidth ?? 0;
+    const left = todayX - (el.clientWidth - info) * 0.25;
+    el.scrollTo({ left: Math.max(0, left), behavior: smooth ? 'smooth' : 'auto' });
+  };
+
+  useLayoutEffect(() => scrollToToday(false), [px, r.start]);
+  useEffect(() => {
+    const h = () => scrollToToday(true);
+    window.addEventListener('sag:today', h);
+    return () => window.removeEventListener('sag:today', h);
+  });
+  useEffect(() => {
+    const el = scroller.current;
+    const hide = () => (tipState.value = null);
+    el?.addEventListener('scroll', hide, { passive: true });
+    return () => el?.removeEventListener('scroll', hide);
+  }, []);
+
+  const list = visible.value;
+  const st = statuses.value;
+  const favs = favoriteSet.value;
+
+  return (
+    <div
+      class="gantt"
+      ref={scroller}
+      role="table"
+      aria-label="招生時程甘特圖"
+      style={{
+        '--total-w': `${totalW}px`,
+        '--px': `${px}px`,
+        '--week-w': `${px * 7}px`,
+        '--monday-x': `${mondayOffset}px`,
+        '--today-x': `${todayX + px / 2}px`,
+      }}
+    >
+      <div class="g-head" role="row">
+        <div class="g-head-info" role="columnheader">
+          <span class="h-fav" aria-hidden="true">
+            <Icon name="star" />
+          </span>
+          <span class="c-school">學校</span>
+          <span class="c-dept">系所</span>
+          <span class="c-cluster">學群</span>
+          <span class="c-quota">名額</span>
+          <span class="c-link">連結</span>
+        </div>
+        <div class="g-head-time" role="columnheader" aria-label="時間軸">
+          <div class="months">
+            {months.map((m) => (
+              <span key={m.x} class="month" style={{ left: `${m.x}px`, width: `${m.width}px` }}>
+                <span class="month-label">{m.label}</span>
+              </span>
+            ))}
+          </div>
+          <div class="days">
+            {days.map((d) => (
+              <span
+                key={d.x}
+                class={`day${d.weekend ? ' weekend' : ''}${d.monday ? ' monday' : ''}`}
+                style={{ left: `${d.x}px`, width: scale.value === 'week' ? `${px}px` : undefined }}
+              >
+                {d.label}
+              </span>
+            ))}
+          </div>
+          <span class="today-flag" style={{ left: `${todayX + px / 2}px` }}>
+            今天 {shortDate(today.value)}
+          </span>
+        </div>
+      </div>
+      <div class="g-body" role="rowgroup">
+        {list.map((p) => (
+          <Row key={p.id} p={p} status={st.get(p.id)!} fav={favs.has(p.id)} r={r} px={px} todayX={todayX} />
+        ))}
+        {list.length === 0 && (
+          <div class="g-none">
+            {view.value === 'favorites' ? '還沒有關注的系所。切換到「全部」，點星號加入關注。' : '沒有符合條件的系所，試著放寬篩選條件。'}
+          </div>
+        )}
+      </div>
+      {tipState.value && (
+        <div class="tooltip" role="tooltip" style={{ left: `${tipState.value.x}px`, top: `${tipState.value.y}px` }}>
+          {tipState.value.text}
+        </div>
+      )}
+    </div>
+  );
+}

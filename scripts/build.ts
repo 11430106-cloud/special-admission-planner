@@ -1,0 +1,247 @@
+import Papa from 'papaparse';
+import { createHash } from 'node:crypto';
+import {
+  deptDisplayName,
+  formatDateValue,
+  isSecurityDept,
+  mergeLinks,
+  parseDateField,
+  parseSheetLinks,
+  programIdBase,
+  sameDates,
+  splitClusters,
+  token,
+} from '../src/lib/parse';
+import type {
+  ChangeEntry,
+  Dimension,
+  Option,
+  PhaseKey,
+  Program,
+  ProgramsFile,
+} from '../src/types';
+import { DIMENSIONS, PHASES } from '../src/types';
+import type { MoeRecord } from './moe';
+
+export const COLUMNS = [
+  '區域別', '立別', '學校', '系所', '學群', '計畫類別', '系所招生對象', '招生名額',
+  '考試項目', '簡章公告', '報名日期', '考試日期', '放榜日期', '相關連結', '備註',
+] as const;
+
+const PHASE_COLUMN: Record<PhaseKey, string> = {
+  announce: '簡章公告',
+  register: '報名日期',
+  exam: '考試日期',
+  result: '放榜日期',
+};
+
+const REGIONS = ['北區', '中區', '南區', '東區'];
+const OWNERSHIP = ['國立', '私立'];
+
+export interface Warning { row: number; field: string; value: string }
+
+export function parseSheetCsv(csv: string): Record<string, string>[] {
+  if (/^\s*<(!doctype|html)/i.test(csv)) throw new Error('試算表回傳 HTML，可能已關閉共用');
+  const res = Papa.parse<Record<string, string>>(csv, { header: true, skipEmptyLines: 'greedy' });
+  const header = res.meta.fields ?? [];
+  const missing = COLUMNS.filter((c) => !header.includes(c));
+  if (missing.length) throw new Error(`試算表缺少欄位：${missing.join('、')}`);
+  return res.data.filter((r) => r['學校']?.trim());
+}
+
+export function buildPrograms(rows: Record<string, string>[], moe: MoeRecord[] | null) {
+  const warnings: Warning[] = [];
+  const seen = new Map<string, number>();
+  const moeByKey = new Map<string, MoeRecord>();
+  const moeBySchoolDept = new Map<string, MoeRecord[]>();
+  for (const m of moe ?? []) {
+    moeByKey.set(`${m.school}|${m.dept}|${m.plan}`, m);
+    const k = `${m.school}|${m.dept}`;
+    moeBySchoolDept.set(k, [...(moeBySchoolDept.get(k) ?? []), m]);
+  }
+  let moeMatched = 0;
+
+  const programs: Program[] = rows.map((r, i) => {
+    const rowNo = i + 2;
+    const t = (k: string) => (r[k] ?? '').trim();
+    const school = t('學校');
+    const dept = t('系所');
+    const plan = t('計畫類別');
+    if (!REGIONS.includes(t('區域別'))) warnings.push({ row: rowNo, field: '區域別', value: t('區域別') });
+    if (!OWNERSHIP.includes(t('立別'))) warnings.push({ row: rowNo, field: '立別', value: t('立別') });
+
+    const baseKey = `${school}|${dept}|${plan}`;
+    const n = (seen.get(baseKey) ?? 0) + 1;
+    seen.set(baseKey, n);
+    const id = programIdBase(baseKey) + (n > 1 ? `-${n}` : '');
+
+    const phases = {} as Program['phases'];
+    for (const p of PHASES) {
+      const v = parseDateField(r[PHASE_COLUMN[p]]);
+      if (v.kind === 'invalid') warnings.push({ row: rowNo, field: PHASE_COLUMN[p], value: v.text });
+      phases[p] = v;
+    }
+
+    // 疑似年份打錯：與其他階段差距超過 200 天
+    const starts = PHASES.map((k) => phases[k]).filter((v) => v.kind === 'date').map((v) => Date.parse((v as any).start));
+    const suspect: PhaseKey[] = [];
+    if (starts.length >= 2) {
+      const sorted = [...starts].sort((a, b) => a - b);
+      const median = sorted[Math.floor(sorted.length / 2)];
+      for (const k of PHASES) {
+        const v = phases[k];
+        if (v.kind === 'date' && Math.abs(Date.parse(v.start) - median) > 200 * 864e5) {
+          suspect.push(k);
+          warnings.push({ row: rowNo, field: PHASE_COLUMN[k], value: `疑似年份錯誤：${v.start}` });
+        }
+      }
+    }
+
+    const quotaText = t('招生名額');
+    let links = parseSheetLinks(r['相關連結']);
+
+    // 對應教育部資料：先比對計畫類別，同校同系只有一筆時退而比對校系
+    let m = moeByKey.get(baseKey);
+    if (!m) {
+      const cands = moeBySchoolDept.get(`${school}|${dept}`);
+      if (cands?.length === 1) m = cands[0];
+    }
+    let moeInfo: Program['moe'] = null;
+    if (m) {
+      moeMatched++;
+      links = mergeLinks(links, m.links);
+      const diffs: NonNullable<Program['moe']>['diffs'] = [];
+      for (const p of PHASES) {
+        const mv = m.phases[p];
+        const sv = phases[p];
+        if (mv?.kind === 'date' && sv.kind === 'date' && !sameDates(sv, mv)) {
+          diffs.push({ phase: p, sheet: formatDateValue(sv), moe: m.phaseText[p] ?? '' });
+        }
+        // 試算表尚未公告但教育部已有日期 → 採用教育部日期
+        if (mv?.kind === 'date' && (sv.kind === 'pending' || sv.kind === 'announced')) {
+          phases[p] = mv;
+          diffs.push({ phase: p, sheet: sv.text, moe: m.phaseText[p] ?? '' });
+        }
+      }
+      moeInfo = { contact: m.contact, diffs };
+    }
+
+    return {
+      id,
+      region: t('區域別'),
+      ownership: t('立別'),
+      school,
+      dept,
+      deptDisplay: deptDisplayName(dept, plan),
+      clusters: splitClusters(r['學群']),
+      plan,
+      security: plan === '資安外加' || isSecurityDept(dept),
+      target: t('系所招生對象'),
+      quota: /^\d+$/.test(quotaText) ? Number(quotaText) : null,
+      quotaText,
+      examItems: t('考試項目'),
+      phases,
+      links,
+      note: t('備註'),
+      moe: moeInfo,
+      suspect,
+    };
+  });
+
+  const ids = new Set<string>();
+  for (const p of programs) {
+    if (ids.has(p.id)) throw new Error(`ID 碰撞：${p.id} (${p.school} ${p.dept})`);
+    ids.add(p.id);
+  }
+
+  return { programs, warnings, moeMatched };
+}
+
+export function buildOptions(programs: Program[]): Record<Dimension, Option[]> {
+  const values: Record<Dimension, (p: Program) => string[]> = {
+    region: (p) => [p.region],
+    ownership: (p) => [p.ownership],
+    school: (p) => [p.school],
+    dept: (p) => [p.deptDisplay],
+    cluster: (p) => p.clusters,
+    plan: (p) => [p.plan],
+  };
+  const order: Partial<Record<Dimension, string[]>> = { region: REGIONS, ownership: OWNERSHIP };
+  const out = {} as Record<Dimension, Option[]>;
+  for (const d of DIMENSIONS) {
+    const count = new Map<string, number>();
+    for (const p of programs) for (const v of values[d](p)) count.set(v, (count.get(v) ?? 0) + 1);
+    const tokens = new Map<string, string>();
+    const opts = [...count].map(([label, c]) => {
+      const tk = token(label);
+      if (tokens.has(tk)) throw new Error(`token 碰撞：${label} / ${tokens.get(tk)}`);
+      tokens.set(tk, label);
+      return { token: tk, label, count: c };
+    });
+    const ord = order[d];
+    opts.sort((a, b) =>
+      ord ? ord.indexOf(a.label) - ord.indexOf(b.label) : b.count - a.count || a.label.localeCompare(b.label, 'zh-Hant'),
+    );
+    out[d] = opts;
+  }
+  return out;
+}
+
+export function contentHash(programs: Program[]): string {
+  return createHash('sha256').update(JSON.stringify(programs)).digest('hex').slice(0, 16);
+}
+
+export function toFile(programs: Program[]): ProgramsFile {
+  return { version: 1, contentHash: contentHash(programs), options: buildOptions(programs), programs };
+}
+
+const summarize = (p: Program): Record<string, string> => ({
+  名額: p.quotaText,
+  計畫類別: p.plan,
+  ...Object.fromEntries(PHASES.map((k) => [PHASE_COLUMN[k], formatDateValue(p.phases[k])])),
+});
+
+export function diffPrograms(prev: Program[], next: Program[], at: string): ChangeEntry[] {
+  const before = new Map(prev.map((p) => [p.id, p]));
+  const after = new Map(next.map((p) => [p.id, p]));
+  const out: ChangeEntry[] = [];
+  for (const p of next) {
+    const o = before.get(p.id);
+    if (!o) {
+      out.push({ at, id: p.id, school: p.school, deptDisplay: p.deptDisplay, kind: 'added' });
+      continue;
+    }
+    const a = summarize(o);
+    const b = summarize(p);
+    const fields = Object.keys(b)
+      .filter((k) => a[k] !== b[k])
+      .map((k) => ({ field: k, from: a[k], to: b[k] }));
+    if (fields.length) out.push({ at, id: p.id, school: p.school, deptDisplay: p.deptDisplay, kind: 'changed', fields });
+  }
+  for (const o of prev) {
+    if (!after.has(o.id)) out.push({ at, id: o.id, school: o.school, deptDisplay: o.deptDisplay, kind: 'removed' });
+  }
+  return out;
+}
+
+/** 計畫類別改變（如 未公布→特殊選才）會換 ID，以「校|系」唯一對應補上別名 */
+export function computeAliases(prev: Program[], next: Program[]): Record<string, string> {
+  const nextIds = new Set(next.map((p) => p.id));
+  const bySD = (list: Program[]) => {
+    const m = new Map<string, Program[]>();
+    for (const p of list) {
+      const k = `${p.school}|${p.dept}`;
+      m.set(k, [...(m.get(k) ?? []), p]);
+    }
+    return m;
+  };
+  const prevBy = bySD(prev);
+  const nextBy = bySD(next);
+  const out: Record<string, string> = {};
+  for (const [k, olds] of prevBy) {
+    const news = nextBy.get(k);
+    if (olds.length !== 1 || news?.length !== 1) continue;
+    if (!nextIds.has(olds[0].id)) out[olds[0].id] = news[0].id;
+  }
+  return out;
+}

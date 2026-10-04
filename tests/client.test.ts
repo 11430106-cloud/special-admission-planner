@@ -1,0 +1,167 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { buildPrograms, parseSheetCsv } from '../scripts/build';
+import { toEvents } from '../src/calendar/events';
+import { buildIcs, fold } from '../src/calendar/ics';
+import { computeStatus } from '../src/gantt/status';
+import { computeRange } from '../src/gantt/scale';
+import { dayNum } from '../src/lib/dates';
+import { applyFilters, emptySelection, facetCounts, fuzzy, tok, type Filters } from '../src/state/filter';
+import { defaultSettings, deserialize, migrateFavorites, serialize } from '../src/state/persist';
+import type { Program } from '../src/types';
+
+// 瀏覽器專用 API 的最小替身
+(globalThis as any).location = { origin: 'https://example.github.io' };
+
+const rows = parseSheetCsv(readFileSync(resolve(__dirname, 'fixtures/sheet.csv'), 'utf8'));
+const { programs } = buildPrograms(rows, null);
+const f = (sel: Partial<Filters['sel']> = {}, showNotOffered = false): Filters => ({
+  sel: { ...emptySelection(), ...sel },
+  showNotOffered,
+});
+
+describe('篩選', () => {
+  it('未勾選＝不限（但預設隱藏未招生）', () => {
+    const all = applyFilters(programs, f());
+    expect(all.every((p) => p.plan !== '116未招生')).toBe(true);
+    expect(applyFilters(programs, f({}, true))).toHaveLength(programs.length);
+  });
+
+  it('同維度 OR', () => {
+    const n = applyFilters(programs, f({ region: [tok('北區')] })).length;
+    const s = applyFilters(programs, f({ region: [tok('南區')] })).length;
+    expect(applyFilters(programs, f({ region: [tok('北區'), tok('南區')] }))).toHaveLength(n + s);
+  });
+
+  it('跨維度 AND', () => {
+    const r = applyFilters(programs, f({ region: [tok('北區')], ownership: [tok('私立')] }));
+    expect(r.length).toBeGreaterThan(0);
+    expect(r.every((p) => p.region === '北區' && p.ownership === '私立')).toBe(true);
+  });
+
+  it('多值學群任一命中', () => {
+    const r = applyFilters(programs, f({ cluster: [tok('資訊學群')] }));
+    expect(r.some((p) => p.clusters.length > 1)).toBe(true);
+    expect(r.every((p) => p.clusters.includes('資訊學群'))).toBe(true);
+  });
+
+  it('系所以顯示名稱跨校', () => {
+    const r = applyFilters(programs, f({ dept: [tok('資訊工程學系資安外加')] }));
+    expect(r.length).toBeGreaterThan(5);
+    expect(new Set(r.map((p) => p.school)).size).toBe(r.length);
+  });
+
+  it('facet 計數不受自身維度影響', () => {
+    const c = facetCounts(programs, f({ region: [tok('北區')] }), 'region');
+    expect(c.get(tok('南區'))).toBeGreaterThan(0);
+  });
+
+  it('模糊搜尋', () => {
+    expect(fuzzy('國立臺灣師範大學資訊工程學系', '師大資工')).toBe(true);
+    expect(applyFilters(programs, f(), '台大資工').some((p) => p.school === '國立臺灣大學')).toBe(true);
+  });
+});
+
+describe('cookie 設定', () => {
+  it('序列化往返', () => {
+    const s = defaultSettings();
+    s.sel.region = [tok('北區')];
+    s.favorites = ['abc1234', 'abc1234-2'];
+    s.view = 'favorites';
+    s.theme = 'lemon-tea';
+    s.scale = 'month';
+    s.calendarId = 'xyz@group.calendar.google.com';
+    expect(deserialize(serialize(s))).toEqual(s);
+  });
+
+  it('只含 cookie 安全字元', () => {
+    const s = defaultSettings();
+    s.theme = 'tea';
+    s.favorites = programs.slice(0, 200).map((p) => p.id);
+    const v = serialize(s);
+    expect(v).toMatch(/^[0-9a-z.,:%@-]+$/i);
+    expect(v.length).toBeLessThan(3800);
+  });
+
+  it('損毀內容不會壞掉', () => {
+    expect(deserialize('garbage;;;').theme).toBe('system');
+    expect(deserialize('f:ok1,<script>').favorites).toEqual(['ok1']);
+  });
+
+  it('alias 遷移與遺失偵測', () => {
+    const r = migrateFavorites(['old', 'keep', 'gone'], { old: 'new' }, new Set(['new', 'keep']));
+    expect(r).toEqual({ favorites: ['new', 'keep'], missing: ['gone'] });
+  });
+});
+
+const sample = (): Program =>
+  structuredClone(programs.find((p) => p.phases.register.kind === 'date' && p.phases.exam.kind === 'date')!);
+
+describe('狀態徽章', () => {
+  const p = sample();
+  p.phases.announce = { kind: 'date', start: '2026-10-01', end: '2026-10-01', tentative: false };
+  p.phases.register = { kind: 'date', start: '2026-11-11', end: '2026-11-20', tentative: false };
+  p.phases.exam = { kind: 'date', start: '2026-12-08', end: '2026-12-08', tentative: false };
+  p.phases.result = { kind: 'date', start: '2026-12-23', end: '2026-12-23', tentative: false };
+
+  it.each([
+    ['2026-09-30', '1 天後公告'],
+    ['2026-11-10', '1 天後開放報名'],
+    ['2026-11-11', '報名中，剩 9 天'],
+    ['2026-11-18', '報名中，剩 2 天'],
+    ['2026-11-20', '今天報名截止'],
+    ['2026-11-21', '17 天後考試'],
+    ['2026-12-08', '考試期間'],
+    ['2026-12-09', '14 天後放榜'],
+    ['2026-12-23', '已放榜'],
+  ])('%s → %s', (today, label) => {
+    expect(computeStatus(p, today).label).toBe(label);
+  });
+
+  it('剩 3 天內為緊急', () => {
+    expect(computeStatus(p, '2026-11-17').tone).toBe('urgent');
+    expect(computeStatus(p, '2026-11-16').tone).toBe('active');
+  });
+});
+
+describe('時間軸範圍', () => {
+  it('排除打錯年份的離群值', () => {
+    const r = computeRange(programs, '2026-10-04');
+    expect(r.start).toBeGreaterThanOrEqual(dayNum('2026-07-01'));
+    expect(r.end).toBeLessThanOrEqual(dayNum('2027-03-31'));
+  });
+});
+
+describe('行事曆', () => {
+  const p = sample();
+  p.phases.register = { kind: 'date', start: '2026-11-11', end: '2026-11-20', tentative: true };
+  const ev = toEvents(p);
+
+  it('全天事件 end 為 exclusive', () => {
+    const reg = ev.find((e) => e.phase === 'register')!;
+    expect(reg.start).toBe('2026-11-11');
+    expect(reg.endExclusive).toBe('2026-11-21');
+    expect(reg.summary).toContain('(暫定)');
+  });
+
+  it('額外產生報名截止事件', () => {
+    const d = ev.find((e) => e.phase === 'deadline')!;
+    expect(d.start).toBe('2026-11-20');
+    expect(d.reminderDays).toEqual([3, 1]);
+  });
+
+  it('ics 格式', () => {
+    const ics = buildIcs(ev, new Date('2026-10-04T00:00:00Z'));
+    expect(ics).toContain('BEGIN:VCALENDAR');
+    expect(ics).toContain('DTSTART;VALUE=DATE:20261111');
+    expect(ics).toContain('DTEND;VALUE=DATE:20261121');
+    expect(ics.split('\r\n').every((l) => new TextEncoder().encode(l).length <= 75)).toBe(true);
+  });
+
+  it('fold 不切斷多位元組字元', () => {
+    const line = 'SUMMARY:' + '特殊選才'.repeat(20);
+    const out = fold(line);
+    expect(out.replace(/\r\n /g, '')).toBe(line);
+  });
+});
