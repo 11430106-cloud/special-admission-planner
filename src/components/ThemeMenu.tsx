@@ -5,8 +5,8 @@ import { theme } from '../state/store';
 import { Icon } from './Icon';
 
 export const THEMES: { id: Theme; name: string; swatch: string[] }[] = [
-  { id: 'system', name: '跟隨系統', swatch: ['#ffffff', '#2557d6', '#111318'] },
-  { id: 'light', name: '淺色', swatch: ['#ffffff', '#dce6fb', '#2557d6'] },
+  { id: 'system', name: '跟隨系統', swatch: ['#fbfaf8', '#5b7aa8', '#111318'] },
+  { id: 'light', name: '淺色', swatch: ['#fbfaf8', '#e4eaf3', '#5b7aa8'] },
   { id: 'dark', name: '深色', swatch: ['#111318', '#23345a', '#7aa7ff'] },
   { id: 'tea', name: '特上紅茶', swatch: ['#d9431f', '#fff8f3', '#2f8f3a'] },
   { id: 'lemon-tea', name: '特上檸檬紅茶', swatch: ['#f9cd1c', '#1d4fa3', '#2f8f3a'] },

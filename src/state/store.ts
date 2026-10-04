@@ -112,7 +112,7 @@ export const inMyList = (id: string) =>
 
 // ── 主題 ───────────────────────────────────────────
 const THEME_COLOR: Record<Exclude<Theme, 'system'>, string> = {
-  light: '#ffffff',
+  light: '#fbfaf8',
   dark: '#111318',
   tea: '#d9431f',
   'lemon-tea': '#f9cd1c',
