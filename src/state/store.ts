@@ -1,5 +1,6 @@
 import { computed, effect, signal } from '@preact/signals';
 import { buildAbbrs } from '../lib/abbr';
+import type { FeesFile, Identity } from '../lib/fees';
 import { todayTaipei } from '../lib/dates';
 import { computeStatus } from '../gantt/status';
 import type { Meta, Program, ProgramsFile } from '../types';
@@ -31,6 +32,34 @@ export const WATCH_MAX = 400;
 export const scale = signal<Scale>(window.matchMedia('(max-width: 639px)').matches ? 'month' : 'week');
 export const theme = signal<Theme>('system');
 export const calendarId = signal<string | null>(null);
+/** 各校報名費（public/data/fees.json） */
+export const fees = signal<FeesFile | null>(null);
+/** 報名費優待身分，存 cookie */
+export const identity = signal<Identity>('general');
+
+// 使用者自行輸入的報名費：每個瀏覽器自己的便利設定，存 localStorage
+const FEE_KEY = 'sag_fee_override';
+function loadOverrides(): Record<string, number> {
+  try {
+    const v = JSON.parse(localStorage.getItem(FEE_KEY) ?? '{}');
+    return v && typeof v === 'object' ? v : {};
+  } catch {
+    return {};
+  }
+}
+export const feeOverrides = signal<Record<string, number>>(loadOverrides());
+export function setFeeOverride(id: string, value: number | null) {
+  const next = { ...feeOverrides.value };
+  if (value === null || Number.isNaN(value)) delete next[id];
+  else next[id] = Math.max(0, Math.round(value));
+  feeOverrides.value = next;
+  try {
+    localStorage.setItem(FEE_KEY, JSON.stringify(next));
+  } catch {
+    /* 無法保存時只在本次有效 */
+  }
+}
+
 /** 濃縮模式：資訊欄只留「師大資工＋連結」與即時狀態 */
 export const compact = signal(false);
 export const today = signal(todayTaipei());
@@ -41,7 +70,7 @@ export const sidebarOpen = signal<boolean>(!narrow());
 
 export const detailId = signal<string | null>(null);
 export const linksId = signal<string | null>(null);
-export const modal = signal<null | 'calendar' | 'settings'>(null);
+export const modal = signal<null | 'calendar' | 'settings' | 'fees'>(null);
 export const toast = signal<{ text: string; tone?: 'error' | 'ok' } | null>(null);
 export const cookieWarning = signal(false);
 
@@ -161,6 +190,7 @@ export function applySettings(s: Settings, m: Meta | null) {
   if (s.scale) scale.value = s.scale;
   calendarId.value = s.calendarId;
   compact.value = s.compact;
+  identity.value = s.identity;
   if (s.sidebar !== null) {
     sidebarPref.value = s.sidebar;
     if (!narrow()) sidebarOpen.value = s.sidebar;
@@ -184,6 +214,7 @@ export const currentSettings = (): Settings => ({
   calendarId: calendarId.value,
   sidebar: sidebarPref.value,
   compact: compact.value,
+  identity: identity.value,
 });
 
 let saveTimer: ReturnType<typeof setTimeout> | undefined;

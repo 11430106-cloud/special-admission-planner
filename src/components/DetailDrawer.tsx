@@ -1,6 +1,7 @@
 import { templateUrl, toEvents } from '../calendar/events';
 import { formatDateValue } from '../lib/parse';
-import { byId, detailId, statuses, toggleWatch, watchSet } from '../state/store';
+import { feeFor, formatNtd } from '../lib/fees';
+import { byId, detailId, feeOverrides, fees, identity, statuses, toggleWatch, watchSet } from '../state/store';
 import { PHASE_LABEL, PHASES } from '../types';
 import { Icon } from './Icon';
 import { LinkList } from './LinksModal';
@@ -20,6 +21,13 @@ export function DetailDrawer() {
   const listed = watchSet.value.has(p.id);
   const st = statuses.value.get(p.id);
   const events = toEvents(p);
+  const f = feeFor(p, fees.value, identity.value, feeOverrides.value[p.id]);
+  const feeText =
+    f.payable === null
+      ? f.status === 'not_published'
+        ? `簡章未公告${f.prev ? `（${f.prev.year} 學年 ${formatNtd(f.prev.fee)}）` : ''}`
+        : '查無'
+      : `${formatNtd(f.payable)}${f.estimated ? '（估）' : ''}${f.payableStage2 ? `，第二階段 ${formatNtd(f.payableStage2)}` : ''}${f.maxDepts ? `，限報 ${f.maxDepts} 系` : ''}`;
   return (
     <Modal
       variant="drawer"
@@ -50,6 +58,8 @@ export function DetailDrawer() {
           <dd>{p.clusters.join('、')}</dd>
           <dt>招生名額</dt>
           <dd>{p.quotaText}</dd>
+          <dt>報名費</dt>
+          <dd>{feeText}</dd>
         </dl>
 
         <h3>時程</h3>

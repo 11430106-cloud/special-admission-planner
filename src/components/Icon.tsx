@@ -16,6 +16,7 @@ const PATHS: Record<string, string> = {
   chevron: 'M6 9l6 6 6-6',
   check: 'M5 12l5 5 9-10',
   plus: 'M12 5v14M5 12h14',
+  calculator: 'M6 3h12a1 1 0 011 1v16a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1zM8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01',
   bookmark: 'M7 4h10a1 1 0 011 1v15l-6-4-6 4V5a1 1 0 011-1z',
   'bookmark-fill': 'M7 4h10a1 1 0 011 1v15l-6-4-6 4V5a1 1 0 011-1z',
   compact: 'M4 6h5M4 12h5M4 18h5M12 6h8M12 12h8M12 18h8',

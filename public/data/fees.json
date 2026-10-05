@@ -1,0 +1,1006 @@
+{
+ "updatedAt": "2026-10-05",
+ "schools": {
+  "世新大學": {
+   "school": "世新大學",
+   "status": "found",
+   "fee": 1100,
+   "stage2Fee": null,
+   "lowIncome": "報名費全免",
+   "lowRate": 0.0,
+   "midLowIncome": "報名費全免",
+   "midLowRate": 0.0,
+   "source": "https://drive.google.com/file/d/1CklwGhY6yDGxYagw_Hh-oxYx3hRftp45/view",
+   "quote": "(一)報名費：新臺幣 1100 元整。",
+   "note": "注意：輸入 links 的 Google Drive 檔（1tSK6F...）是115學年度簡章（報名費1000元）；116學年度簡章取自學校公告 https://www.shu.edu.tw/News.aspx?from=01&sID=32805 。低收／中低收須先繳全額再申請退費；可同時報考多個學系組",
+   "checkedAt": "2026-10-05"
+  },
+  "中原大學": {
+   "school": "中原大學",
+   "status": "found",
+   "fee": 1000,
+   "stage2Fee": null,
+   "lowIncome": "全額減免",
+   "lowRate": 0.0,
+   "midLowIncome": "全額減免",
+   "midLowRate": 0.0,
+   "discountLimit": 1,
+   "source": "https://icare.cycu.edu.tw/news/read/getFile.jsp?10722",
+   "quote": "報名費：新臺幣 1000 元整，複試不另收費，初試未通過者，亦不退費。",
+   "note": "全人之光計畫簡章；可報考兩學系(組)以上；低收/中低收/特殊境遇家庭全額減免以一學系(組)為限",
+   "checkedAt": "2026-10-05"
+  },
+  "中國文化大學": {
+   "school": "中國文化大學",
+   "status": "found",
+   "fee": 800,
+   "stage2Fee": null,
+   "lowIncome": "全免",
+   "lowRate": 0.0,
+   "midLowIncome": "全免",
+   "midLowRate": 0.0,
+   "source": "https://futurestudent.pccu.edu.tw/var/file/312/1312/img/584425042.pdf",
+   "quote": "報名費：每一系組新臺幣800元整。",
+   "note": "日間學士班特殊選才簡章；可報考2個以上學系組，須分別繳費；特殊境遇家庭亦全免。輸入標「未公布」但招生網「報名及查詢」頁已提供116簡章。",
+   "checkedAt": "2026-10-05"
+  },
+  "中山醫學大學": {
+   "school": "中山醫學大學",
+   "status": "found",
+   "fee": 800,
+   "stage2Fee": null,
+   "lowIncome": "全免",
+   "lowRate": 0.0,
+   "midLowIncome": "減免60%",
+   "midLowRate": 0.4,
+   "maxDepts": 1,
+   "source": "https://recruit.csmu.edu.tw/var/file/19/1019/attach/96/pta_38127_430065_50615.pdf",
+   "quote": "報名費：新台幣800元",
+   "note": "每名考生限報考一學系；資安外加學系在同一簡章，未另訂費；特殊境遇家庭減免60%",
+   "checkedAt": "2026-10-05"
+  },
+  "亞洲大學": {
+   "school": "亞洲大學",
+   "status": "found",
+   "fee": 1000,
+   "stage2Fee": null,
+   "lowIncome": "報名費全免",
+   "lowRate": 0.0,
+   "midLowIncome": "報名費全免",
+   "midLowRate": 0.0,
+   "source": "https://rd.asia.edu.tw/var/file/2/1002/img/8/573249663.pdf",
+   "quote": "報名費 新台幣 1,000 元整。",
+   "note": "不限報考一學系(組)，報名二個以上學系須分別依指定帳號繳費（每系另計）；資安外加（資訊工程學系資訊安全組3名外加）同一簡章，未另訂費用。",
+   "checkedAt": "2026-10-05"
+  },
+  "佛光大學": {
+   "school": "佛光大學",
+   "status": "found",
+   "fee": 600,
+   "stage2Fee": null,
+   "deptFees": [
+    {
+     "dept": "傳播學系",
+     "fee": 1000
+    },
+    {
+     "dept": "應用經濟學系",
+     "fee": 1000
+    }
+   ],
+   "lowIncome": "免繳報名費",
+   "lowRate": 0.0,
+   "midLowIncome": "免繳報名費",
+   "midLowRate": 0.0,
+   "source": "https://www.fgu.edu.tw/~fguas/exam/116fgu/116Special%20selection.pdf",
+   "quote": "傳播學系 及 應用經濟學系 報名費 1000 元",
+   "note": "建築環境設計學士學位學程、心理學系、健康與創意蔬食產業學系（免面試）報名費600元；傳播學系、應用經濟學系1000元。策略聯盟學生及經濟不利考生（含特殊境遇家庭子女孫子女等）報名費調減50%；可同時報考兩個以上學系",
+   "checkedAt": "2026-10-05"
+  },
+  "元智大學": {
+   "school": "元智大學",
+   "status": "found",
+   "fee": 1000,
+   "stage2Fee": null,
+   "planFees": {
+    "資安外加": 800
+   },
+   "deptFees": [
+    {
+     "dept": "電機通訊學院英語學士班",
+     "fee": 800
+    },
+    {
+     "dept": "資訊學院英語學士班",
+     "fee": 800
+    },
+    {
+     "dept": "資訊工程學系(一般組、資安外加)",
+     "fee": 800
+    },
+    {
+     "dept": "資訊管理學系(資安外加)",
+     "fee": 800
+    }
+   ],
+   "lowIncome": "全免優待，免繳報名費",
+   "lowRate": 0.0,
+   "midLowIncome": "優待報名費減免60%",
+   "midLowRate": 0.4,
+   "source": "https://www.yzu.edu.tw/admissions/files/ExtraordinaryAdmissionProgram/116/116%E5%AD%B8%E5%B9%B4%E5%BA%A6%E7%89%B9%E6%AE%8A%E9%81%B8%E6%89%8D%E7%B0%A1%E7%AB%A0.pdf",
+   "quote": "資訊工程學系(一般組、資安外加)          新臺幣 800 元",
+   "note": "簡章逐系列費：社會暨政策科學、應用外語、機械、管理學院英語專班、護理、資訊傳播(兩組)、藝術與設計、中國語文、人文社會學院英語學士班為1,000元；其餘4系組800元。每份報名表限報一系組（每系另計）；退費扣試務作業費500元",
+   "checkedAt": "2026-10-05"
+  },
+  "南華大學": {
+   "school": "南華大學",
+   "status": "found",
+   "fee": 400,
+   "stage2Fee": null,
+   "lowIncome": "免繳",
+   "lowRate": 0.0,
+   "midLowIncome": "免繳",
+   "midLowRate": 0.0,
+   "source": "https://nhuwebfile.nhu.edu.tw/UploadedFiles/2026/9/8c1b157d-25e4-492a-a134-13b1d56d3db9.pdf",
+   "quote": "四、報名費：新臺幣 400 元。",
+   "note": "大學部特殊選才單獨招生簡章；特殊境遇家庭子女亦免繳。公告頁 https://admission3.nhu.edu.tw/Web/NewsDetail?mid=5367&nid=55823&tid=1541&n=特殊選才",
+   "checkedAt": "2026-10-05"
+  },
+  "國立中央大學": {
+   "school": "國立中央大學",
+   "status": "found",
+   "fee": 800,
+   "stage2Fee": null,
+   "lowIncome": "全免",
+   "lowRate": 0.0,
+   "midLowIncome": "減免60％",
+   "midLowRate": 0.4,
+   "maxDepts": 1,
+   "source": "https://admission.ncu.edu.tw/files/system/files/57151/%E7%89%B9%E6%AE%8A%E9%81%B8%E6%89%8D/116/116%E5%AD%B8%E5%B9%B4%E5%BA%A6%E7%89%B9%E6%AE%8A%E9%81%B8%E6%89%8D%E7%B0%A1%E7%AB%A0.pdf",
+   "quote": "報名費為 800 元，複試不收費。",
+   "note": "每位考生僅限擇一學系報名；複試不收費；資訊工程學系資安組（資安外加）在同一簡章，無另列費用；特殊境遇家庭減免60％、原住民全免",
+   "checkedAt": "2026-10-05"
+  },
+  "國立中山大學": {
+   "school": "國立中山大學",
+   "status": "found",
+   "fee": 800,
+   "stage2Fee": null,
+   "deptFees": [
+    {
+     "dept": "劇場藝術學系（含術科考試）",
+     "fee": 1200
+    }
+   ],
+   "lowIncome": "免繳（限優待報考一學系）",
+   "lowRate": 0.0,
+   "midLowIncome": "免繳（限優待報考一學系）",
+   "midLowRate": 0.0,
+   "discountLimit": 1,
+   "source": "https://oaa.nsysu.edu.tw/static/file/3/1003/attach/36/pta_248407_2218874_40161.pdf",
+   "quote": "一般生 其他學系 800 元；劇場藝術學系（含術科考試） 1,200 元",
+   "note": "海納百川計畫簡章。免繳需於取號截止日中午前選免繳生並傳真附表一；特殊境遇家庭亦免繳。資格不符退費扣處理費400元。",
+   "checkedAt": "2026-10-05"
+  },
+  "國立中正大學": {
+   "school": "國立中正大學",
+   "status": "not_published",
+   "fee": null,
+   "stage2Fee": null,
+   "prevFee": 1200,
+   "prevYear": 115,
+   "source": "https://exams.ccu.edu.tw/var/file/32/1032/img/1149/s22_115history.pdf",
+   "note": "116學年度簡章尚未公告（招生網頁簡章連結仍為 system_closed，預定2026-10-06公告）。僅找到115學年度簡章：報名費新臺幣1,200元（一階段收費，複試不另收費），每位考生限報1學系（組）；低收入戶全免、中低收入戶及特殊境遇家庭減免60%。",
+   "checkedAt": "2026-10-05"
+  },
+  "國立中興大學": {
+   "school": "國立中興大學",
+   "status": "found",
+   "fee": 800,
+   "stage2Fee": null,
+   "lowIncome": "免繳（先繳後退費800元，限優待1系）",
+   "lowRate": 0.0,
+   "midLowIncome": "免繳（先繳後退費800元，限優待1系）",
+   "midLowRate": 0.0,
+   "discountLimit": 1,
+   "source": "https://recruit.nchu.edu.tw/college-exam/special/116/116special_PAPER.pdf",
+   "quote": "(二)報名費：新臺幣800元整。",
+   "note": "每報1系各自報名繳費；資安組（應用數學系資安組）同一簡章同費用。未完成報名或資格不符退費600元。特殊境遇家庭子女同低收待遇。",
+   "checkedAt": "2026-10-05"
+  },
+  "國立嘉義大學": {
+   "school": "國立嘉義大學",
+   "status": "found",
+   "fee": 1000,
+   "stage2Fee": null,
+   "lowIncome": "免繳",
+   "lowRate": 0.0,
+   "midLowIncome": "減免60%",
+   "midLowRate": 0.4,
+   "maxDepts": 1,
+   "source": "https://admissions.ncyu.edu.tw/announce/116_aaar_2026093001.pdf",
+   "quote": "每一學系甄試，報名費新臺幣 1,000 元，",
+   "note": "各學系組僅能擇一報名；資訊工程學系資安組(外加)在同一簡章，費用相同；中低收入戶須先全額繳費再申請退60%",
+   "checkedAt": "2026-10-05"
+  },
+  "國立宜蘭大學": {
+   "school": "國立宜蘭大學",
+   "status": "found",
+   "fee": 800,
+   "stage2Fee": null,
+   "lowIncome": "全免",
+   "lowRate": 0.0,
+   "midLowIncome": "全免",
+   "midLowRate": 0.0,
+   "source": "https://admniu.niu.edu.tw/var/file/54/1054/img/559/247946463.pdf",
+   "quote": "1. 一般生報考每一學系 800 元。",
+   "note": "每一學系分別報名、分別繳費（可報二學系以上）；資安外加（資訊工程學系【資安組】）同簡章800元。簡章未單列願景生報名費，但願景生資格身分（低收、中低收、特殊境遇家庭子女或孫子女）報名費全免；經濟不利生經高中推薦者須先繳800元，審查通過後全額退還，故planFees願景計畫記0為依減免規定推得。",
+   "checkedAt": "2026-10-05"
+  },
+  "國立屏東大學": {
+   "school": "國立屏東大學",
+   "status": "found",
+   "fee": 500,
+   "stage2Fee": null,
+   "deptFees": [
+    {
+     "dept": "中國語文學系",
+     "fee": 1000
+    },
+    {
+     "dept": "視覺藝術學系美術組",
+     "fee": 1000
+    },
+    {
+     "dept": "視覺藝術學系數位媒體設計組",
+     "fee": 1000
+    },
+    {
+     "dept": "音樂學系",
+     "fee": 1200
+    }
+   ],
+   "lowIncome": "報名費全額減免（限1學系）",
+   "lowRate": 0.0,
+   "midLowIncome": "報名費減免60%（限1學系）",
+   "midLowRate": 0.4,
+   "discountLimit": 1,
+   "source": "https://admission.nptu.edu.tw/var/file/5/1005/attach/48/pta_187995_3242597_42970.pdf",
+   "quote": "總成績計算方式 資料審查×1 報名費 500 元",
+   "note": "各學系分則各自訂報名費：幼教、體育、電腦科學與人工智慧學系(資安組)、資訊學院聯招群(一般組/願景組)、理學院聯招群皆500元；有面試的中文、視藝兩組1000元、音樂1200元。fee取多數系所之500元。每報考一系組另取得繳款帳號；退費扣行政業務費200元。",
+   "checkedAt": "2026-10-05"
+  },
+  "國立成功大學": {
+   "school": "國立成功大學",
+   "status": "found",
+   "fee": 800,
+   "stage2Fee": null,
+   "lowIncome": "免繳",
+   "lowRate": 0.0,
+   "midLowIncome": "優待60%",
+   "midLowRate": 0.4,
+   "maxDepts": 1,
+   "source": "https://adms-acad.ncku.edu.tw/var/file/44/1044/img/3876/615194188.pdf",
+   "quote": "報名費：新臺幣800元(不含轉帳或刷卡系統處理費)。",
+   "note": "每位考生限報考一學系(組)；特殊境遇家庭子女同中低收優待60%；退費扣作業處理費100元",
+   "checkedAt": "2026-10-05"
+  },
+  "國立政治大學": {
+   "school": "國立政治大學",
+   "status": "not_published",
+   "fee": null,
+   "stage2Fee": null,
+   "prevFee": 800,
+   "prevYear": 115,
+   "source": "https://www.nccu.edu.tw/p/406-1000-20776,r116.php?Lang=zh-tw",
+   "note": "116學年度簡章尚未公告（預定2026-10-08）。僅找到115學年度簡章：報名費新臺幣800元（每報考一學系另取得繳費帳號），低收入戶全免、中低收入戶減免60%（限一學系組，先繳後退）。",
+   "checkedAt": "2026-10-05"
+  },
+  "國立暨南國際大學": {
+   "school": "國立暨南國際大學",
+   "status": "found",
+   "fee": 800,
+   "stage2Fee": null,
+   "lowIncome": "全免",
+   "lowRate": 0.0,
+   "midLowIncome": "減免60%（每系320元）",
+   "midLowRate": 0.4,
+   "maxDepts": 3,
+   "additionalFee": 400,
+   "source": "https://exam.ncnu.edu.tw/doc/R116/116NCNUspec.pdf",
+   "quote": "第 1 個學系之報名費為 800 元，第 2 個學系以上(含)報名費得調減 50%",
+   "note": "第2系起每系400元，至多報3系（1系800/2系1200/3系1600）。甲組特殊選才、乙組願景計畫組、丙組資安外加組同一簡章同費用。特殊境遇家庭與校方推薦經濟弱勢生減免50%（校推者先繳後退）。公告頁 https://admission.ncnu.edu.tw/p/406-1055-37489,r585.php?Lang=zh-tw",
+   "checkedAt": "2026-10-05"
+  },
+  "國立東華大學": {
+   "school": "國立東華大學",
+   "status": "found",
+   "fee": 900,
+   "stage2Fee": null,
+   "lowIncome": "免繳",
+   "lowRate": 0.0,
+   "midLowIncome": "免繳（但附錄一流程圖寫「中低收入戶考生減免60%」，簡章前後不一）",
+   "source": "https://exam.ndhu.edu.tw/var/file/104/1104/attach/71/pta_156844_2404338_94145.pdf",
+   "quote": "新臺幣 900 元整（參加複試者不另收費）。",
+   "note": "同一簡章含特殊選才、願景計畫（縱谷跨域書院鮭魚組，限低收/中低收/特境家庭報考）、資安外加，未另訂不同費用。減免須於115/10/7–10/14先線上申請。可同時報考多系。資格不符扣200元後退費。",
+   "checkedAt": "2026-10-05"
+  },
+  "國立清華大學": {
+   "school": "國立清華大學",
+   "status": "found",
+   "fee": 1100,
+   "stage2Fee": null,
+   "lowIncome": "免繳",
+   "lowRate": 0.0,
+   "midLowIncome": "免繳",
+   "midLowRate": 0.0,
+   "source": "https://adms.site.nthu.edu.tw/var/file/207/1207/img/2232/287653896.pdf",
+   "quote": "需繳交報名費新臺幣 1,100 元，複試不另收費",
+   "note": "拾穗計畫簡章；每系另計，不限報考系數（藝設系創作組與設計組不得同時報）；資安人才專案(外加)在同一簡章，費用相同；特殊境遇家庭亦免繳",
+   "checkedAt": "2026-10-05"
+  },
+  "國立聯合大學": {
+   "school": "國立聯合大學",
+   "status": "found",
+   "fee": 1100,
+   "stage2Fee": null,
+   "lowIncome": "報名費全免（先繳後退）",
+   "lowRate": 0.0,
+   "midLowIncome": "報名費全免（先繳後退）",
+   "midLowRate": 0.0,
+   "source": "http://enroll.nuu.edu.tw/p/405-1065-82269,c7903.php（116學年度學士班特殊選才招生簡章.pdf）",
+   "quote": "一、報名費：新臺幣 1,100 元整。",
+   "note": "願景組（機械、電機、建築、工設、臺灣語文與傳播學系）同一簡章，未另訂費用；願景組限低收、中低收、特境家庭考生，其中低收/中低收可申請報名費全免退費。已繳費未上傳書審資料者放棄報名扣手續費200元。",
+   "checkedAt": "2026-10-05"
+  },
+  "國立臺中教育大學": {
+   "school": "國立臺中教育大學",
+   "status": "not_published",
+   "fee": null,
+   "stage2Fee": null,
+   "prevFee": 800,
+   "prevYear": 115,
+   "source": "https://as.ntcu.edu.tw/data/1?cate=4",
+   "note": "2026-10-05 查詢時招生資訊網「特殊選才」專區與報名系統僅有115學年度資料，尚無116學年度簡章。115學年度簡章（https://as.ntcu.edu.tw/storage/media/BEnOyPXdIiLTtUlGnDxMu64Yri6WAcT3BXSxWwm7.pdf）報名費新臺幣800元。",
+   "checkedAt": "2026-10-05"
+  },
+  "國立臺北大學": {
+   "school": "國立臺北大學",
+   "status": "not_published",
+   "fee": null,
+   "stage2Fee": null,
+   "prevFee": 800,
+   "prevYear": 115,
+   "source": "https://cms-carrier.ntpu.edu.tw/uploads/115_f1cf3a90ef.pdf",
+   "note": "116學年度簡章尚未公告（教務處特殊選才公告列表僅有115學年度，預定2026-10-16公告）。僅找到115學年度簡章：報名費新台幣800元；低收入戶減免全額、中低收入戶減免60%（各限優待一系所組，採退費方式）。",
+   "checkedAt": "2026-10-05"
+  },
+  "國立臺北教育大學": {
+   "school": "國立臺北教育大學",
+   "status": "found",
+   "fee": 800,
+   "stage2Fee": null,
+   "lowIncome": "減免全額",
+   "lowRate": 0.0,
+   "midLowIncome": "僅收40%",
+   "midLowRate": 0.4,
+   "source": "https://recruit.ntue.edu.tw/EXAM/news_v.html?id=ed01bf8c-eff8-4266-8739-9a3031ed9094（116學年特殊選才招生簡章(修改版).pdf）",
+   "quote": "（一）報名費：新台幣 800 元整。",
+   "note": "可同時報考多系所組；中低收入戶、特殊境遇家庭、身障、原住民等考生報名費僅收40%；退費扣行政處理費200元。",
+   "checkedAt": "2026-10-05"
+  },
+  "國立臺北藝術大學": {
+   "school": "國立臺北藝術大學",
+   "status": "found",
+   "fee": 1000,
+   "stage2Fee": null,
+   "lowIncome": "全額減免",
+   "lowRate": 0.0,
+   "midLowIncome": "減免60%",
+   "midLowRate": 0.4,
+   "maxDepts": 1,
+   "source": "https://admissionex.tnua.edu.tw/wp-content/uploads/2026/09/116_recruit.pdf",
+   "quote": "報名及考試費 … 新臺幣 1,000 元",
+   "note": "稱「報名及考試費」，所有招生學系（傳音、美術、戲劇、劇設、電影、新媒、動畫、音像學程）皆1,000元。每位考生至多報考1學系。證明須於115/10/30前繳交。",
+   "checkedAt": "2026-10-05"
+  },
+  "國立臺南大學": {
+   "school": "國立臺南大學",
+   "status": "found",
+   "fee": 1000,
+   "stage2Fee": null,
+   "deptFees": [
+    {
+     "dept": "視覺藝術與設計學系",
+     "fee": 1300
+    }
+   ],
+   "lowIncome": "免繳",
+   "lowRate": 0.0,
+   "midLowIncome": "免繳",
+   "midLowRate": 0.0,
+   "source": "https://campus.nutn.edu.tw/newsPost3/postFiles/105666_116學年度學士班特殊選才招生簡章.pdf",
+   "quote": "視覺藝術與設計學系 1,300 元 資料審查+術科+面試。",
+   "note": "報名費表：國語文、電機、生科、生態暨環境資源、行政管理學系 1,000 元；視覺藝術與設計學系 1,300 元。願景計畫組限低收/中低收/特殊境遇/經濟不利生報考，這些身分皆得免繳，故填 0（推論，簡章無獨立願景費用欄）。新住民、身障、原住民考生亦免繳。輸入 plans 標『116未招生』但已查到116簡章。",
+   "checkedAt": "2026-10-05"
+  },
+  "國立臺南藝術大學": {
+   "school": "國立臺南藝術大學",
+   "status": "found",
+   "fee": 1400,
+   "stage2Fee": null,
+   "lowIncome": "免繳報名費",
+   "lowRate": 0.0,
+   "midLowIncome": "報名費減免60%（新臺幣560元整）",
+   "midLowRate": 0.4,
+   "maxDepts": 1,
+   "source": "https://acad.tnnua.edu.tw/app/index.php?Action=downloadfile&file=WVhSMFlXTm9MelkxTDNCMFlWODRORE14TUY4MU9UWXlOalUyWHpNNE5qRTFMbkJrWmc9PQ==&fname=WW54RPOKIC4411MPHCLKRKZWQOTWWT14QO3435HGTX25LK40FCNKA054WW54FGOKSSWWDH15A404FCJG14FGTSGGOPB0FHMPQPMPDCTSUWB0GHFGUS54XSFCYWPO5115HCA041XWRKSWDCGC50B0QKGC0135QP44POB4EC01IGOKCDUS44CC21JHDGVW34GDVWXS54NPIGRO40KKNPVX04PKPOMKLKLL14SSKLQKUSWWLPXXWW04WWMORKMO14GCWSJCUSHCGGGDQPEGDCQO45FG00OK50SSROPOUT10JCXWNKMOSTTWA0WSECROLKB14135ML4414NO1111",
+   "quote": "1. 報名費：新臺幣 1,400 元整。",
+   "note": "考生僅可擇一學系報考（材質創作與設計系或應用音樂學系）；簡章寫中低收入戶「減免60%（新臺幣560元整）」，依計算應為實繳560元（減免840元），原文表述有歧義。簡章頁面：https://acad.tnnua.edu.tw/p/404-1003-57198.php?Lang=zh-tw",
+   "checkedAt": "2026-10-05"
+  },
+  "國立臺東大學": {
+   "school": "國立臺東大學",
+   "status": "found",
+   "fee": 1000,
+   "stage2Fee": null,
+   "lowIncome": "全免",
+   "lowRate": 0.0,
+   "midLowIncome": "減免60%",
+   "midLowRate": 0.4,
+   "source": "https://enrl.nttu.edu.tw/p/406-1040-179572,r1246.php?Lang=zh-tw",
+   "quote": "報名費：每一學系新臺幣1,000元。",
+   "note": "source 為公告頁，簡章 PDF「116特殊選才單獨招生簡章.pdf」由該頁下載；每系另計；願景計畫外加名額在同一簡章，未另訂報名費；特殊境遇家庭減免60%",
+   "checkedAt": "2026-10-05"
+  },
+  "國立臺灣大學": {
+   "school": "國立臺灣大學",
+   "status": "found",
+   "fee": 1200,
+   "stage2Fee": null,
+   "lowIncome": "免繳",
+   "lowRate": 0.0,
+   "midLowIncome": "免繳",
+   "midLowRate": 0.0,
+   "maxDepts": 1,
+   "source": "https://exam.aca.ntu.edu.tw/marsApply/116特殊人才入學招生簡章.pdf",
+   "quote": "1.報名費：新臺幣1,200元整。",
+   "note": "資安外加（資訊工程學系資安組5名）同一簡章，未另訂費用；每名考生限推薦1個學系；115年核定低收、中低收入戶考生得申請免繳；未完成報名申請退費扣行政費500元",
+   "checkedAt": "2026-10-05"
+  },
+  "國立臺灣師範大學": {
+   "school": "國立臺灣師範大學",
+   "status": "found",
+   "fee": 1000,
+   "stage2Fee": null,
+   "deptFees": [
+    {
+     "dept": "公民教育與活動領導學系",
+     "fee": 500
+    },
+    {
+     "dept": "科技應用與人力資源發展學系",
+     "fee": 800
+    },
+    {
+     "dept": "電機工程學系",
+     "fee": 800
+    },
+    {
+     "dept": "公民教育與活動領導學系 新住民組",
+     "fee": 500
+    },
+    {
+     "dept": "電機工程學系 新住民組",
+     "fee": 800
+    },
+    {
+     "dept": "體育與運動科學系 新住民組",
+     "fee": 800
+    }
+   ],
+   "lowIncome": "免繳",
+   "lowRate": 0.0,
+   "midLowIncome": "免繳",
+   "midLowRate": 0.0,
+   "source": "https://www.biol.ntnu.edu.tw/wp-content/uploads/2026/09/116學年度特殊選才招生簡章.pdf",
+   "quote": "報名費 新臺幣 1,000 元",
+   "note": "報名費依各學系分則（如社會教育學系「報名費 新臺幣 1,000 元」）；資訊工程學系(資安組)為 1,000 元；每系另計。低收、中低收、特殊境遇家庭「免繳報名費」。簡章 PDF 取自生科系網站（校方完整簡章）。",
+   "checkedAt": "2026-10-05"
+  },
+  "國立臺灣海洋大學": {
+   "school": "國立臺灣海洋大學",
+   "status": "found",
+   "fee": 1000,
+   "stage2Fee": null,
+   "lowIncome": "免繳（限1學系，第2系起減免十分之六）",
+   "lowRate": 0.0,
+   "midLowIncome": "減免十分之六（限2學系）",
+   "midLowRate": 0.4,
+   "discountLimit": 1,
+   "source": "https://admission.ntou.edu.tw/info.aspx?v=2950（附件「116特殊選才招生考試簡章」PDF）",
+   "quote": "1. 繳費金額：1000 元，複試不另收費。",
+   "note": "特殊選才、願景外加、資安組（資訊工程學系資安組3名）同一簡章，未另訂費用；可報多系，每系各自繳費；初試書審、複試面試，複試不另收費；資格不符扣行政費300元退餘額。",
+   "checkedAt": "2026-10-05"
+  },
+  "國立臺灣藝術大學": {
+   "school": "國立臺灣藝術大學",
+   "status": "found",
+   "fee": 1000,
+   "stage2Fee": null,
+   "lowIncome": "免繳",
+   "lowRate": 0.0,
+   "midLowIncome": "減免60%（400元）",
+   "midLowRate": 0.4,
+   "maxDepts": 1,
+   "source": "https://aca.ntua.edu.tw/uploads/files/116%E5%AD%B8%E5%B9%B4%E5%BA%A6%E7%89%B9%E6%AE%8A%E9%81%B8%E6%89%8D%E7%B0%A1%E7%AB%A0(%E5%85%AC%E5%91%8A).pdf",
+   "quote": "報名費：新臺幣 1,000 元（中低收入戶：400 元；低收入戶免繳報名費）。",
+   "note": "限報考 1 學系",
+   "checkedAt": "2026-10-05"
+  },
+  "國立臺灣體育運動大學": {
+   "school": "國立臺灣體育運動大學",
+   "status": "found",
+   "fee": 1000,
+   "stage2Fee": null,
+   "lowIncome": "全額優待退費",
+   "lowRate": 0.0,
+   "midLowIncome": "優待退費60%",
+   "midLowRate": 0.4,
+   "source": "https://admission.ntus.edu.tw/upload/enrol/attachment/ddb8cc0e1ac73a070823e12ff4750f02.pdf",
+   "quote": "（一）報名費：新臺幣 1000 元。",
+   "note": "低收、中低收入戶須先繳全額報名費，報名截止後5天內以附表三申請退費",
+   "checkedAt": "2026-10-05"
+  },
+  "國立金門大學": {
+   "school": "國立金門大學",
+   "status": "found",
+   "fee": 800,
+   "stage2Fee": null,
+   "lowIncome": "免繳",
+   "lowRate": 0.0,
+   "midLowIncome": "免繳",
+   "midLowRate": 0.0,
+   "maxDepts": 2,
+   "source": "https://teach.nqu.edu.tw/p/404-1001-25091.php?Lang=zh-tw",
+   "quote": "報名費：新台幣 800 元整。",
+   "note": "附錄一另載「每個學系組別收取 800 元整」；最多可報考兩個學系；一般組、資安人才組、願景組同一簡章、未分別訂費。優待表列低收、中低收、高中審認經濟不利生免繳；願景組另含特殊境遇家庭子女，表中未列其優待，故 planFees 未填。招生系統 admission.nqu.edu.tw 的附件下載回應 500，簡章 PDF 改由教務處公告頁（source）下載。",
+   "checkedAt": "2026-10-05"
+  },
+  "國立陽明交通大學": {
+   "school": "國立陽明交通大學",
+   "status": "found",
+   "fee": 900,
+   "stage2Fee": 400,
+   "lowIncome": "免繳（初試、複試皆免）",
+   "lowRate": 0.0,
+   "midLowIncome": "減免60%（複試費160元）",
+   "midLowRate": 0.4,
+   "source": "https://exam.nycu.edu.tw/116/116%E5%AD%B8%E5%B9%B4%E5%BA%A6%E7%89%B9%E6%AE%8A%E9%81%B8%E6%89%8D%E7%B0%A1%E7%AB%A0(%E6%B5%AE%E6%B0%B4%E5%8D%B0).pdf",
+   "quote": "(一) 初試報名費：900 元。(二) 複試報名費：400 元。",
+   "note": "同內容亦見輸入之 Google Drive 簡章。資工系資安組同一簡章同費用。資格不符扣審查作業費500元後退還；繳費未上傳資料退費酌收200元。",
+   "checkedAt": "2026-10-05"
+  },
+  "國立體育大學": {
+   "school": "國立體育大學",
+   "status": "found",
+   "fee": 1500,
+   "stage2Fee": null,
+   "lowIncome": "全免（先繳後申請退全額）",
+   "lowRate": 0.0,
+   "midLowIncome": "全免（先繳後申請退全額）",
+   "midLowRate": 0.0,
+   "source": "https://aca.ntsu.edu.tw/app/index.php?Action=downloadfile&file=WVhSMFlXTm9MelUyTDNCMFlWODFOVEU1TTE4MU5EQXpOelUzWHpnNU1Ea3dMbkJrWmc9PQ==&fname=WW54RPOKIC4411MPHCLKRKZWQOTWWT14QO3435HGTX25LK40FCNKA0540054ROEGNOTSTXYX2004ROLOFCB4TSYWSTICLKXWVXVXXWTSROA4CDFGSSSW24FCLO4055ZXDGA054WSVW30HCLKUSB0ZWNPNPGDQPROUWDC45KLWSHGLKQKNOPOHD0550B0B4YWIG30KKWSSTEGCGHCQPXTSSDC14B4JG45SSPOROFCYWKK41IHWW04DHHG&cg=2884",
+   "quote": "一、報名費：新臺幣 1,500 元整。",
+   "note": "簡章公告頁 https://aca.ntsu.edu.tw/p/404-1004-65531.php?Lang=zh-tw 。須另郵寄報名表及書審資料。",
+   "checkedAt": "2026-10-05"
+  },
+  "國立高雄大學": {
+   "school": "國立高雄大學",
+   "status": "found",
+   "fee": 800,
+   "stage2Fee": null,
+   "lowIncome": "免繳",
+   "lowRate": 0.0,
+   "midLowIncome": "減免60%",
+   "midLowRate": 0.4,
+   "source": "https://admissions.nuk.edu.tw/var/file/6/1006/img/598/524472697.pdf",
+   "quote": "1.考試報名費：新台幣捌佰整（不含手續費）。",
+   "note": "不限報考學系數，每系各自繳費。減免需於115/11/9前繳交證明。特殊原因申請退費退還600元。",
+   "checkedAt": "2026-10-05"
+  },
+  "國立高雄師範大學": {
+   "school": "國立高雄師範大學",
+   "status": "found",
+   "fee": 800,
+   "stage2Fee": null,
+   "lowIncome": "全免",
+   "lowRate": 0.0,
+   "midLowIncome": "減免60%",
+   "midLowRate": 0.4,
+   "discountLimit": 1,
+   "source": "https://c.nknu.edu.tw/aca/UploadFile/userfiles/4/files/%E6%8B%9B%E7%94%9F%E7%9B%AE%E9%8C%84/08%E6%AD%B7%E5%B1%86%E7%B0%A1%E7%AB%A0/13%E6%96%B0%E4%BD%8F%E6%B0%91%E5%B0%88%E6%A1%88/116%E7%89%B9%E6%AE%8A%E9%81%B8%E6%89%8D%E6%9A%A8%E6%96%B0%E4%BD%8F%E6%B0%91%E5%B0%88%E6%A1%88%E6%8B%9B%E7%94%9F%E7%B0%A1%E7%AB%A0.pdf",
+   "quote": "報名費：每一學系(組)新臺幣800元，未進入複審或複審缺考者皆不予退費。",
+   "note": "特殊選才暨新住民專案合一簡章，所有學系(含軟工系資安外加)均800元；每系另計；經濟弱勢減免每生限1個學系，第2系起全額；特殊境遇家庭同中低收減免60%",
+   "checkedAt": "2026-10-05"
+  },
+  "大同大學": {
+   "school": "大同大學",
+   "status": "found",
+   "fee": 750,
+   "stage2Fee": null,
+   "lowIncome": "免收報名費",
+   "lowRate": 0.0,
+   "midLowIncome": "免收報名費",
+   "midLowRate": 0.0,
+   "maxDepts": 1,
+   "source": "https://recruit.ttu.edu.tw/var/file/68/1068/attach/85/pta_43523_5027735_52054.pdf",
+   "quote": "1. 報名費：新臺幣 750 元整。各系不受理重覆報名。",
+   "note": "每位學生限報考一學系；原住民考生亦免收報名費；繳費後不退費",
+   "checkedAt": "2026-10-05"
+  },
+  "大葉大學": {
+   "school": "大葉大學",
+   "status": "not_published",
+   "fee": null,
+   "stage2Fee": null,
+   "source": "http://enroll.dyu.edu.tw/index02bc.html?q=ssa",
+   "note": "116學年度簡章尚未公告：招生簡章連結 http://163.23.1.85/exam/ssa/broch_link.php 目前導向空白（預定2026-10-16公告）；系統下載區已有「116學年度 特殊選才」表單（含低收入戶報名費全免優待申請表），但無金額。未找到115學年度簡章金額。",
+   "checkedAt": "2026-10-05"
+  },
+  "實踐大學": {
+   "school": "實踐大學",
+   "status": "found",
+   "fee": 1000,
+   "stage2Fee": null,
+   "deptFees": [
+    {
+     "dept": "媒體傳達設計學系（動畫影像設計組／創意媒體設計組）",
+     "fee": 1200
+    },
+    {
+     "dept": "工業產品設計學系",
+     "fee": 1200
+    },
+    {
+     "dept": "建築設計學系",
+     "fee": 1200
+    }
+   ],
+   "lowIncome": "報名費全數退還（扣匯款手續費30元）",
+   "lowRate": 0.0,
+   "midLowIncome": "減免報名費60%",
+   "midLowRate": 0.4,
+   "source": "https://recruit.usc.edu.tw/wp-content/uploads/filebase/day/college/special/116/116%E7%89%B9%E6%AE%8A%E9%81%B8%E6%89%8D%E6%8B%9B%E7%94%9F%E7%B0%A1%E7%AB%A0%EF%BC%88%E5%85%AC%E5%91%8A%E7%89%88%EF%BC%89.pdf",
+   "quote": "(二)其他學系／學位學程：新臺幣 1,000 元。",
+   "note": "輸入無連結、標示未公布；實踐大學116學年度特殊選才為臺北、高雄兩校區共用一份簡章（已於2026-10-01公告），高雄校區學系（休閒產業管理、應用日文、資訊科技與通訊、資訊管理、金融管理等）皆屬「其他學系」1,000元。與「實踐大學(臺北)」為同一份簡章，請確認此列是否即指高雄校區或重複列。",
+   "checkedAt": "2026-10-05"
+  },
+  "實踐大學(臺北)": {
+   "school": "實踐大學(臺北)",
+   "status": "found",
+   "fee": 1000,
+   "stage2Fee": null,
+   "deptFees": [
+    {
+     "dept": "媒體傳達設計學系（動畫影像設計組／創意媒體設計組）",
+     "fee": 1200
+    },
+    {
+     "dept": "工業產品設計學系",
+     "fee": 1200
+    },
+    {
+     "dept": "建築設計學系",
+     "fee": 1200
+    }
+   ],
+   "lowIncome": "報名費全數退還（扣匯款手續費30元）",
+   "lowRate": 0.0,
+   "midLowIncome": "減免報名費60%",
+   "midLowRate": 0.4,
+   "source": "https://recruit.usc.edu.tw/wp-content/uploads/filebase/day/college/special/116/116%E7%89%B9%E6%AE%8A%E9%81%B8%E6%89%8D%E6%8B%9B%E7%94%9F%E7%B0%A1%E7%AB%A0%EF%BC%88%E5%85%AC%E5%91%8A%E7%89%88%EF%BC%89.pdf",
+   "quote": "(二)其他學系／學位學程：新臺幣 1,000 元。",
+   "note": "同一份簡章涵蓋臺北、高雄兩校區；考生得報考多個學系（服設、媒傳、工設、建築、建築職人學程因考試時間衝突僅得擇一）。簡章內未見資安外加相關學系或另訂費用。資格不符退費扣行政作業費300元。",
+   "checkedAt": "2026-10-05"
+  },
+  "實踐大學(高雄)": {
+   "school": "實踐大學(高雄)",
+   "status": "found",
+   "fee": 1000,
+   "stage2Fee": null,
+   "lowIncome": "全數退還(免)",
+   "lowRate": 0.0,
+   "midLowIncome": "減免60%",
+   "midLowRate": 0.4,
+   "source": "https://recruit.kh.usc.edu.tw/var/file/12/1012/img/783206632.pdf",
+   "quote": "其他學系／學位學程：新臺幣 1,000 元。",
+   "note": "臺北、高雄校區合一簡章；高雄校區5學系（休閒產業管理、應用日文、資訊科技與通訊、資訊管理、金融管理）均適用1,000元；1,200元者（媒體傳達設計、工業產品設計、建築設計）皆在臺北校區。低收/中低收先繳費，審核後退費（扣匯款手續費30元）。同一檔亦見於 recruit.usc.edu.tw。",
+   "checkedAt": "2026-10-05"
+  },
+  "慈濟大學": {
+   "school": "慈濟大學",
+   "status": "found",
+   "fee": 800,
+   "stage2Fee": null,
+   "lowIncome": "全免",
+   "lowRate": 0.0,
+   "midLowIncome": "減免60%（320元）",
+   "midLowRate": 0.4,
+   "source": "https://admissions.tcu.edu.tw/wp-content/uploads/2026/09/116學年度「學士班特殊選才」招生簡章.pdf",
+   "quote": "報名費：一般考生新臺幣 800 元，中低收入戶考生…新臺幣 320 元",
+   "note": "特殊境遇家庭子女/孫子女、新移民及其子女亦為320元；資訊工程學系(資安組)在同一簡章，未另訂費。輸入標「未公布」但已查到116簡章。",
+   "checkedAt": "2026-10-05"
+  },
+  "東吳大學": {
+   "school": "東吳大學",
+   "status": "found",
+   "fee": 1200,
+   "stage2Fee": null,
+   "lowIncome": "免繳報名費(全額減免)",
+   "lowRate": 0.0,
+   "midLowIncome": "免繳報名費(全額減免)",
+   "midLowRate": 0.0,
+   "discountLimit": 1,
+   "source": "https://www.scu.edu.tw/entrance/anounce/116/K/K-book/K-book.pdf",
+   "quote": "(一)報名費：新臺幣 1,200 元整。",
+   "note": "可報考多學系，每系分別繳費；低收／中低收免繳及特殊境遇家庭減免60%（應繳480元）以報名1個學系為限；資格不符等可退半數600元",
+   "checkedAt": "2026-10-05"
+  },
+  "東海大學": {
+   "school": "東海大學",
+   "status": "not_published",
+   "fee": null,
+   "stage2Fee": null,
+   "prevFee": 1000,
+   "prevYear": 114,
+   "source": "https://exam2.thu.edu.tw/EXAM/doc/1234694634_public_001.pdf",
+   "note": "116學年度招生公告寫「簡章公告：115/10/8起」，查詢日(2026-10-05)簡章尚未公告。找到的舊簡章為114學年度：報名費新臺幣1,000元（複試不另收費），https://exam2.thu.edu.tw/EXAM/doc/452825290_public_001.pdf ；115學年度簡章未取得。",
+   "checkedAt": "2026-10-05"
+  },
+  "淡江大學": {
+   "school": "淡江大學",
+   "status": "found",
+   "fee": 1100,
+   "stage2Fee": null,
+   "lowIncome": "報名費全免",
+   "lowRate": 0.0,
+   "midLowIncome": "報名費全免",
+   "midLowRate": 0.0,
+   "maxDepts": 3,
+   "source": "https://adms.tku.edu.tw/File/Userfiles/0000000093/files/116%e7%89%b9%e6%ae%8a%e9%81%b8%e6%89%8d%e6%8b%9b%e7%94%9f%e7%b0%a1%e7%ab%a0(FINAL).pdf",
+   "quote": "四、報名費：新台幣 1,100 元整。",
+   "note": "每報考一個學系(組)產生1張報名表、各有不同繳費帳號，最多可報考3個學系(組)（每系另計）；特殊境遇家庭考生經審核亦報名費全免；退費扣匯費及行政作業費300元",
+   "checkedAt": "2026-10-05"
+  },
+  "玄奘大學": {
+   "school": "玄奘大學",
+   "status": "found",
+   "fee": 500,
+   "stage2Fee": null,
+   "deptFees": [
+    {
+     "dept": "餐旅管理學系",
+     "fee": 800
+    }
+   ],
+   "lowIncome": "報名費全免優待",
+   "lowRate": 0.0,
+   "midLowIncome": "餐旅系320元、視傳系／大傳系200元（即減免60%）",
+   "midLowRate": 0.4,
+   "maxDepts": 1,
+   "source": "https://www.hcu.edu.tw/upload/userfiles/7C38F4ED57614E278365DBC8FA404F1A/files/116%E5%AD%B8%E5%B9%B4%E5%BA%A6%E7%89%B9%E6%AE%8A%E9%81%B8%E6%89%8D%E6%8B%9B%E7%94%9F%E7%B0%A1%E7%AB%A0%281%29.pdf",
+   "quote": "餐旅管理學系 800 元 320 元 … 視覺傳達設計學系 500 元 200 元 … 大眾傳播學系",
+   "note": "費用表中「500元／200元」為視覺傳達設計學系與大眾傳播學系共用的合併儲存格（依版面判讀）；限擇一系組報名；退費郵局劃撥扣手續費15元",
+   "checkedAt": "2026-10-05"
+  },
+  "真理大學": {
+   "school": "真理大學",
+   "status": "not_published",
+   "fee": null,
+   "stage2Fee": null,
+   "prevFee": 0,
+   "prevYear": 115,
+   "source": "https://admissions.au.edu.tw/p/406-1023-116740,r113486.php?Lang=zh-tw",
+   "note": "招生中心特殊選才專區（https://admissions.au.edu.tw/p/403-1023-112930.php）最新僅至115學年度，未見116學年度簡章。115學年度「報名與注意事項」頁寫「繳交報名費：免收」。",
+   "checkedAt": "2026-10-05"
+  },
+  "真理大學(臺北)": {
+   "school": "真理大學(臺北)",
+   "status": "not_published",
+   "fee": null,
+   "stage2Fee": null,
+   "prevFee": 0,
+   "prevYear": 115,
+   "source": "https://admissions.au.edu.tw/p/403-1023-113486.php?Lang=zh-tw",
+   "note": "查詢日(2026-10-05)招生網特殊選才專區仍為115學年度內容，116簡章預定10/12公告；輸入連結 p/404-1023-118510 目前顯示「找不到網頁」。115學年度簡章「繳交報名費：免收」（0元）：https://admissions.au.edu.tw/var/file/23/1023/img/3068/754077445.pdf",
+   "checkedAt": "2026-10-05"
+  },
+  "義守大學": {
+   "school": "義守大學",
+   "status": "found",
+   "fee": 950,
+   "stage2Fee": null,
+   "lowIncome": "全免(免繳)",
+   "lowRate": 0.0,
+   "midLowIncome": "減免60%",
+   "midLowRate": 0.4,
+   "additionalFee": 600,
+   "source": "https://www.isu.edu.tw/storage/files/gS40jthnRuRPcHoLnm1kv4lb50P20qIn1iwVIHwQ.pdf",
+   "quote": "報名費：新台幣950元。",
+   "note": "可同時報考多系，每增加報名一系減免350元（先繳全額，考後退費）；中低收入戶先繳全額後退60%；資訊工程學系(資安外加)在同一簡章，未另訂費。輸入標「未公布」但已查到116簡章（2026-09-30公告）。",
+   "checkedAt": "2026-10-05"
+  },
+  "臺北市立大學": {
+   "school": "臺北市立大學",
+   "status": "found",
+   "fee": 600,
+   "stage2Fee": null,
+   "deptFees": [
+    {
+     "dept": "音樂學系",
+     "fee": 1000
+    }
+   ],
+   "lowIncome": "全額減免報名費",
+   "lowRate": 0.0,
+   "midLowIncome": "減免百分之六十報名費",
+   "midLowRate": 0.4,
+   "source": "https://admission.utaipei.edu.tw/var/file/33/1033/img/1584/516293315.pdf",
+   "quote": "代碼 學系組別 招生名額 報名費（元）… 02 視覺藝術學系 2 600",
+   "note": "簡章「參、招生名額及報名費用」表逐系列費用：音樂學系1,000元，其餘8學系（含資訊工程學系／資安）600元；可報考一個學系以上（每系分別報名繳費）；特殊境遇家庭減免60%",
+   "checkedAt": "2026-10-05"
+  },
+  "臺北醫學大學": {
+   "school": "臺北醫學大學",
+   "status": "found",
+   "fee": 1200,
+   "stage2Fee": null,
+   "lowIncome": "退全額報名費（先繳後退）",
+   "lowRate": 0.0,
+   "midLowIncome": "退全額報名費（先繳後退）",
+   "midLowRate": 0.0,
+   "source": "https://aca.tmu.edu.tw/download.php?dir=news&filename=6e803aa3065ac4a8fb53c9e986cec49c.pdf&title=116%E5%AD%B8%E5%B9%B4%E5%BA%A6%E7%89%B9%E6%AE%8A%E9%81%B8%E6%89%8D%E7%B0%A1%E7%AB%A0",
+   "quote": "1.報名費新臺幣1,200元整。",
+   "note": "特殊境遇家庭亦先繳後退全額。已繳費未完成報名可退半額。公告頁 https://aca.tmu.edu.tw/front/AdmissionDivision/AdmissionDivision_1/news.php?ID=96b21e0d231a038e509460eda04970c3d66cb9119513caff2c933b4a86bbe9e2&Sn=5122",
+   "checkedAt": "2026-10-05"
+  },
+  "輔仁大學": {
+   "school": "輔仁大學",
+   "status": "found",
+   "fee": 900,
+   "stage2Fee": null,
+   "lowIncome": "全數退還（先繳後退）",
+   "lowRate": 0.0,
+   "midLowIncome": "退還540元（減免60%，先繳後退）",
+   "midLowRate": 0.4,
+   "maxDepts": 1,
+   "source": "https://travellerLink.fju.edu.tw/Admission/data/Bulletins/f439a787-6d69-4c5c-91ed-0e9df6ba39f6.pdf（由 https://exam.fju.edu.tw/admission/257 「招生簡章」連結開啟）",
+   "quote": "三、報名費 / 報名費：900元。",
+   "note": "限報考一個學系；資安外加（資工系、醫資學程、人工智慧與資訊安全學程）同一簡章，未另訂費用；特殊境遇家庭同中低收入戶退還540元。",
+   "checkedAt": "2026-10-05"
+  },
+  "逢甲大學": {
+   "school": "逢甲大學",
+   "status": "found",
+   "fee": 1000,
+   "stage2Fee": null,
+   "lowIncome": "免繳（限1學系）",
+   "lowRate": 0.0,
+   "midLowIncome": "減免60%，僅繳400元（限1學系）",
+   "midLowRate": 0.4,
+   "discountLimit": 1,
+   "source": "https://fengchia-my.sharepoint.com/:b:/g/personal/osra_o365_fcu_edu_tw/IQB-OD6NCgcbTLUvSaMbUxeaAfqaU9aLCdcZraHmmEf7vmQ?e=54T0lH（116特殊選才簡章.pdf，連結自 https://www.fcu.edu.tw/recurit_list/college_special/）",
+   "quote": "3.報名費新台幣 1,000 元整。複試不另收費，初試未通過者，亦不退費。",
+   "note": "可同時報考多個學系；簡章寫「一組繳款帳號僅供一人報考一個或多個學系」，但優待條款又稱「報考第2個學系以上者須繳交全額報名費」，是否每系另計需再確認。特殊境遇家庭同中低收入戶減免60%。退費扣審查行政作業費200元。輸入檔的公告日2025-09-24應為舊資料，116簡章已上網。",
+   "checkedAt": "2026-10-05"
+  },
+  "銘傳大學": {
+   "school": "銘傳大學",
+   "status": "found",
+   "fee": 900,
+   "stage2Fee": null,
+   "lowIncome": "全免",
+   "lowRate": 0.0,
+   "midLowIncome": "全免",
+   "midLowRate": 0.0,
+   "source": "https://admission.wp.mcu.edu.tw/wp-content/uploads/2026/10/116%E5%AD%B8%E5%B9%B4%E5%BA%A6%E5%AD%B8%E5%A3%AB%E7%8F%AD%E7%89%B9%E6%AE%8A%E9%81%B8%E6%89%8D%E6%8B%9B%E7%94%9F%E7%B0%A1%E7%AB%A0.pdf",
+   "quote": "審查資料及面試（…各學系）：新臺幣 900 元整。",
+   "note": "臺北、桃園校區各學系共用同一份116學年度簡章（115.10.05公告），所有學系皆900元。特殊境遇家庭子女或孫子女亦全免。資格不符等扣試務費後退50%。招生頁 https://admission.wp.mcu.edu.tw/學士班/特殊選才招生/",
+   "checkedAt": "2026-10-05"
+  },
+  "銘傳大學(桃園)": {
+   "school": "銘傳大學(桃園)",
+   "status": "found",
+   "fee": 900,
+   "stage2Fee": null,
+   "lowIncome": "全免",
+   "lowRate": 0.0,
+   "midLowIncome": "全免",
+   "midLowRate": 0.0,
+   "source": "https://admission.wp.mcu.edu.tw/wp-content/uploads/2026/10/116%E5%AD%B8%E5%B9%B4%E5%BA%A6%E5%AD%B8%E5%A3%AB%E7%8F%AD%E7%89%B9%E6%AE%8A%E9%81%B8%E6%89%8D%E6%8B%9B%E7%94%9F%E7%B0%A1%E7%AB%A0.pdf",
+   "quote": "審查資料及面試（…各學系）：新臺幣 900 元整。",
+   "note": "臺北、桃園校區各學系共用同一份116學年度簡章（115.10.05公告），所有學系皆900元。特殊境遇家庭子女或孫子女亦全免。資格不符等扣試務費後退50%。招生頁 https://admission.wp.mcu.edu.tw/學士班/特殊選才招生/",
+   "checkedAt": "2026-10-05"
+  },
+  "銘傳大學(臺北)": {
+   "school": "銘傳大學(臺北)",
+   "status": "found",
+   "fee": 900,
+   "stage2Fee": null,
+   "lowIncome": "全免優待報名費",
+   "lowRate": 0.0,
+   "midLowIncome": "全免優待報名費",
+   "midLowRate": 0.0,
+   "maxDepts": 1,
+   "source": "https://admission.wp.mcu.edu.tw/wp-content/uploads/2026/10/116%E5%AD%B8%E5%B9%B4%E5%BA%A6%E5%AD%B8%E5%A3%AB%E7%8F%AD%E7%89%B9%E6%AE%8A%E9%81%B8%E6%89%8D%E6%8B%9B%E7%94%9F%E7%B0%A1%E7%AB%A0.pdf",
+   "quote": "…資訊科技應用與管理學士學位學程）：新臺幣 900 元整。",
+   "note": "簡章列出的各學系（審查資料及面試）同為900元；每一考生只限報名一學系；特殊境遇家庭子女或孫子女亦全免",
+   "checkedAt": "2026-10-05"
+  },
+  "長庚大學": {
+   "school": "長庚大學",
+   "status": "not_published",
+   "fee": null,
+   "stage2Fee": null,
+   "prevFee": 800,
+   "prevYear": 115,
+   "source": "https://www.cgu.edu.tw/recruit/Subject?nodeId=233",
+   "note": "查詢日(2026-10-05)學校特殊選才專區最新僅到115學年度，未見116學年度簡章（115學年度簡章於2025/9/30公告）。115學年度報名費新台幣800元：https://www.cgu.edu.tw/recruit/ServerFile/Get/673e81b8-61de-4e0e-b309-5b9384fed800?nodeId=233&sId=71125&isCms=False",
+   "checkedAt": "2026-10-05"
+  },
+  "長榮大學": {
+   "school": "長榮大學",
+   "status": "found",
+   "fee": 800,
+   "stage2Fee": null,
+   "lowIncome": "免繳",
+   "lowRate": 0.0,
+   "midLowIncome": "免繳",
+   "midLowRate": 0.0,
+   "source": "https://admission.cjcu.edu.tw/Home/DownloadFile/04?file_no=11604001",
+   "quote": "報名費：新台幣 800 元。",
+   "note": "特殊境遇家庭子女亦免繳；source 為招生網「簡章/文件下載」之116特殊選才招生簡章。輸入標「未公布」但已查到116簡章。",
+   "checkedAt": "2026-10-05"
+  },
+  "靜宜大學": {
+   "school": "靜宜大學",
+   "status": "found",
+   "fee": 1000,
+   "stage2Fee": null,
+   "lowIncome": "免繳",
+   "lowRate": 0.0,
+   "midLowIncome": "減免60%（400元）",
+   "midLowRate": 0.4,
+   "source": "https://adms.pu.edu.tw/var/file/123/1123/img/299251840.pdf",
+   "quote": "報名費：1000 元。",
+   "note": "晨星計畫簡章，含資管系、AI應用系資安外加組，同費用。報考2個以上學系須分別依各系繳款帳號繳費。資格不符扣行政作業處理費200元後退費。",
+   "checkedAt": "2026-10-05"
+  },
+  "馬偕醫學大學": {
+   "school": "馬偕醫學大學",
+   "status": "found",
+   "fee": 850,
+   "stage2Fee": null,
+   "lowIncome": "免繳",
+   "lowRate": 0.0,
+   "midLowIncome": "減免60%（繳340元）",
+   "midLowRate": 0.4,
+   "source": "https://admissions.mmc.edu.tw/ImgMmcEdu/20260924150138.pdf",
+   "quote": "報名費：每學系（組）850 元（不含轉帳手續費，面試不另收費）。",
+   "note": "每學系(組)另計；簡章由 admissions.mmu.edu.tw 公告頁連至 admissions.mmc.edu.tw 主機",
+   "checkedAt": "2026-10-05"
+  },
+  "高雄醫學大學": {
+   "school": "高雄醫學大學",
+   "status": "not_published",
+   "fee": null,
+   "stage2Fee": null,
+   "prevFee": 850,
+   "prevYear": 114,
+   "source": "https://enr.kmu.edu.tw/qur/qurq001.php?newsid=bae,21",
+   "note": "116學年度簡章公告頁顯示「尚未開放」，預計2026-10-15開放。未找到115學年度簡章；找到的是114學年度簡章（https://sportsmed.kmu.edu.tw/attachments/article/1002/ ），繳費金額850元。",
+   "checkedAt": "2026-10-05"
+  }
+ }
+}

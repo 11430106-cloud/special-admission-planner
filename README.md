@@ -47,6 +47,14 @@ npm test
 3. 憑證 → 建立 OAuth 用戶端 ID → 網頁應用程式；「已授權的 JavaScript 來源」填 `https://masonzeng702550.github.io`。
 4. 把用戶端 ID 填入 repo 變數 `VITE_GOOGLE_CLIENT_ID`，重新執行 workflow。
 
+## 更新報名費
+
+報名費來自各校 116 學年度簡章，存在 `public/data/fees.json`，每日同步不會覆蓋。簡章新公告後，把查證結果（每校含 `source` 與原文 `quote`）整理成 JSON，再執行：
+
+```bash
+python3 scripts/merge-fees.py 查證結果.json
+```
+
 ## 注意
 
 - Repo 為私人，但 GitHub Pages 網站本身是公開的（知道網址即可瀏覽）。網站只含公開招生資訊，個人設定只存在各自瀏覽器的 cookie。

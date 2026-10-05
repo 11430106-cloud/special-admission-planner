@@ -1,7 +1,8 @@
 import { render } from 'preact';
 import { App } from './App';
 import { applySettingsString } from './components/OtherModals';
-import { data, hydrate, loadError, meta, showToast } from './state/store';
+import { data, fees, hydrate, loadError, meta, showToast } from './state/store';
+import type { FeesFile } from './lib/fees';
 import type { Meta, ProgramsFile } from './types';
 import './styles/main.css';
 
@@ -16,6 +17,11 @@ async function load() {
     const file = (await p.json()) as ProgramsFile;
     const metaJson = m.ok ? ((await m.json()) as Meta) : null;
     meta.value = metaJson;
+    // 報名費資料非必要，載入失敗時計算機顯示「未公告」
+    fetch(`${base}data/fees.json`, { cache: 'no-cache' })
+      .then((r) => (r.ok ? (r.json() as Promise<FeesFile>) : null))
+      .then((f) => (fees.value = f))
+      .catch(() => {});
     data.value = file;
     hydrate(metaJson);
 

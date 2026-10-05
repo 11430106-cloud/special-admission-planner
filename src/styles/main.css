@@ -1303,6 +1303,105 @@ h3 {
   text-decoration: none;
 }
 
+/* 報名費計算 */
+.fees {
+  display: grid;
+  gap: 14px;
+}
+.fee-total {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.fee-total div {
+  display: flex;
+  flex-direction: column;
+}
+.fee-total strong {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.fee-unknown {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.fee-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.fee-table th {
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  text-align: left;
+}
+.fee-table td {
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--grid);
+}
+.fee-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.fee-table tr.over .num span {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.fee-src {
+  width: 24px;
+  text-align: center;
+}
+.fee-src a {
+  color: var(--muted);
+}
+.link-like.plain {
+  color: var(--fg);
+  text-decoration: none;
+}
+.link-like.plain:hover {
+  text-decoration: underline;
+}
+.fee-input {
+  width: 96px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.fee-input.empty::placeholder {
+  color: var(--muted);
+  font-size: 12px;
+}
+.warn-tag {
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--alert) 14%, transparent);
+  color: var(--alert);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.est {
+  margin-left: 4px;
+  padding: 0 4px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
 /* 主題選單 */
 .theme-menu {
   position: relative;
@@ -1442,9 +1541,20 @@ h3 {
     font-size: 14px;
   }
   .topbar {
+    --control-h: 34px;
     flex-wrap: wrap;
     gap: 6px;
     padding: 8px;
+  }
+  .today-btn {
+    width: var(--control-h);
+    padding: 0;
+  }
+  .today-btn span {
+    display: none;
+  }
+  .topbar .seg button {
+    padding: 0 10px;
   }
   .search {
     order: 2;

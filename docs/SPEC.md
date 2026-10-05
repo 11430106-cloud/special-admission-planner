@@ -626,6 +626,16 @@ rows     = [...watched, 分隔列「未加入 N」, ...preview]
 - 桌機（≥ 1024px）：側欄在版面內，點頂列按鈕開合，狀態存 cookie `b`。
 - 窄螢幕：側欄為覆蓋式抽屜並有遮罩，預設收合；`touchstart` 位於左緣 28px 內且往右滑 ≥ 60px 開啟，在側欄上往左滑 ≥ 60px 關閉；垂直位移大於水平 0.6 倍時視為捲動不處理。
 
+## 11.3 報名費計算機
+
+- 資料：`public/data/fees.json` → `FeesFile { updatedAt, schools: Record<學校, SchoolFee> }`，欄位見 `src/lib/fees.ts`。由 `scripts/merge-fees.py` 從查證結果（每校含 source 與原文 quote）產生，每日同步不覆蓋。
+- 2026-10-05 查證：63 校中 53 校已有 116 學年度金額，10 校簡章未公告（記錄往年金額 `prevFee`，只作為輸入框提示，不計入）。
+- 金額優先順序：使用者自填（localStorage `sag_fee_override`）＞ `deptFees` ＞ `planFees` ＞ 同校第二系起 `additionalFee` ＞ `fee`。
+- 優待：`lowRate` / `midLowRate` 為依簡章原文換算的應繳比例（免繳 0、減免 60% 為 0.4、「退還 540 元」等依金額換算）。簡章未寫或前後矛盾（如東華中低收入戶）留空，前端以低收 0、中低收 0.4 估算並標「估」。`discountLimit` 之後的系不套優待。
+- 同校多系：依觀察清單加入順序，同校第 n 系套 `additionalFee`；超過 `maxDepts` 的系劃線並不計入合計（另計「超過限報」數）。
+- 不採用推論值：簡章沒有寫明的計畫別費用（例：宜蘭、臺南願景計畫）一律刪除。
+- 身分存 cookie `i:l|m`（一般不寫）。
+
 ## 12. 錯誤處理
 
 | 情境 | 處理 |

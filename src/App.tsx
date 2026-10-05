@@ -1,5 +1,6 @@
 import { useEffect } from 'preact/hooks';
 import { CalendarModal } from './components/CalendarModal';
+import { FeeCalculator } from './components/FeeCalculator';
 import { DetailDrawer } from './components/DetailDrawer';
 import { FilterPanel } from './components/FilterPanel';
 import { Icon } from './components/Icon';
@@ -87,8 +88,9 @@ function TopBar() {
         >
           <Icon name="compact" />
         </button>
-        <button type="button" class="btn" onClick={() => window.dispatchEvent(new Event('sag:today'))}>
-          今天
+        <button type="button" class="btn today-btn" onClick={() => window.dispatchEvent(new Event('sag:today'))} aria-label="今天">
+          <Icon name="today" size={16} />
+          <span>今天</span>
         </button>
         <div class="seg" role="group" aria-label="時間刻度">
           <button type="button" aria-pressed={scale.value === 'week'} onClick={() => (scale.value = 'week')}>
@@ -98,6 +100,9 @@ function TopBar() {
             月
           </button>
         </div>
+        <button type="button" class="icon-btn" onClick={() => (modal.value = 'fees')} aria-label="報名費計算" title="報名費計算">
+          <Icon name="calculator" />
+        </button>
         <button type="button" class="icon-btn" onClick={() => (modal.value = 'calendar')} aria-label="同步行事曆" title="同步行事曆">
           <Icon name="calendar" />
         </button>
@@ -139,6 +144,7 @@ export function App() {
       <DetailDrawer />
       {modal.value === 'calendar' && <CalendarModal />}
       {modal.value === 'settings' && <SettingsModal />}
+      {modal.value === 'fees' && <FeeCalculator />}
       {toast.value && (
         <div class={`toast${toast.value.tone ? ` toast-${toast.value.tone}` : ''}`} role="status">
           {toast.value.text}
