@@ -89,6 +89,15 @@ describe('diff 與 alias', () => {
     expect(changes[0].fields?.[0].field).toBe('放榜日期');
   });
 
+  it('計畫類別改變記為變更，不是一刪一增', () => {
+    const next = structuredClone(programs);
+    next[0].id = 'newid00';
+    next[0].plan = '特殊選才（改）';
+    const changes = diffPrograms(programs, next, '2026-10-05T00:00:00+08:00');
+    expect(changes.map((c) => c.kind)).toEqual(['changed']);
+    expect(changes[0].fields?.some((f) => f.field === '計畫類別')).toBe(true);
+  });
+
   it('計畫類別改變時產生 alias', () => {
     const next = structuredClone(programs);
     next[0].id = 'newid00';

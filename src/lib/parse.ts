@@ -2,28 +2,56 @@ import type { DateValue, Link, LinkCategory } from '../types';
 
 const pad = (n: string) => n.padStart(2, '0');
 
-function parseOneDate(s: string): string | null {
-  const m = /^(\d{4})[/\-.](\d{1,2})[/\-.](\d{1,2})$/.exec(s);
-  if (!m) return null;
-  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+/** 2026/12/05、115/12/05（民國）、12/06（沿用前一個日期的年份） */
+function parseOneDate(s: string, fallbackYear?: number): string | null {
+  let m = /^(\d{3,4})[/\-.](\d{1,2})[/\-.](\d{1,2})$/.exec(s);
+  let y: number;
+  if (m) y = Number(m[1]) < 1000 ? Number(m[1]) + 1911 : Number(m[1]);
+  else {
+    m = /^()(\d{1,2})[/.](\d{1,2})$/.exec(s);
+    if (!m || !fallbackYear) return null;
+    y = fallbackYear;
+  }
+  const [mo, d] = [Number(m[2]), Number(m[3])];
   const dt = new Date(Date.UTC(y, mo - 1, d));
   if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
-  return `${m[1]}-${pad(m[2])}-${pad(m[3])}`;
+  return `${y}-${pad(m[2])}-${pad(m[3])}`;
 }
 
 export function parseDateField(raw: string): DateValue {
   const text = (raw ?? '').trim();
   const tentative = text.includes('★');
-  const s = text.replace(/★/g, '').replace(/\s+/g, '');
-  const parts = s.split(/[~～]/);
-  if (parts.length <= 2 && parts[0]) {
-    const start = parseOneDate(parts[0]);
-    const end = parts.length === 2 ? parseOneDate(parts[1]) : start;
-    if (start && end) {
+  // 「|各學系自訂」之類的附註不影響日期
+  const s = text.replace(/★/g, '').replace(/[|｜].*$/, '').replace(/\s+/g, '');
+  // 區間：~ ～ 或「-」（日期內部的 - 不會出現在年份後兩段之間，故以「日期-日期」判斷）
+  // 多日：2026/12/05、12/06 → 取第一天到最後一天
+  const parts = s.includes('~') || s.includes('～')
+    ? s.split(/[~～]/)
+    : s.includes('、')
+      ? s.split('、')
+      : /^\d{3,4}\/\d{1,2}\/\d{1,2}-\d{1,4}\//.test(s)
+        ? s.split(/(?<=\/\d{1,2})-(?=\d)/)
+        : [s];
+  if (parts.length >= 1 && parts[0]) {
+    const dates: string[] = [];
+    let year: number | undefined;
+    for (const part of parts) {
+      const d = parseOneDate(part, year);
+      if (!d) {
+        dates.length = 0;
+        break;
+      }
+      dates.push(d);
+      year = Number(d.slice(0, 4));
+    }
+    if (dates.length && (parts.length <= 2 || s.includes('、'))) {
+      const start = dates[0];
+      const end = dates[dates.length - 1];
       if (end < start) return { kind: 'invalid', text };
       return { kind: 'date', start, end, tentative };
     }
   }
+  if (/書面審查|不另舉辦|免面試|無考試/.test(s)) return { kind: 'announced', text };
   if (/未(公告|公布)/.test(s) || s === '') return { kind: 'pending', text: text || '未公告' };
   if (/已公告/.test(s)) return { kind: 'announced', text };
   if (/未招生/.test(s)) return { kind: 'not-offered', text };

@@ -175,8 +175,9 @@ const SEC_CORE: [RegExp, string][] = [
 const GROUP_CORE: Record<string, string> = { 數據科學與計算: '數據', 應用數學: '應數' };
 
 export function securityLabel(dept: string): string {
-  const g = /系(.+)組$/.exec(dept);
-  if (g) return `${GROUP_CORE[g[1]] ?? shortenPart(g[1])}組`;
+  // 有組別時連同所屬系一起標：應用數學系數據科學與計算組 → 應數系數據組
+  const g = /^(.+?系)(.+)組$/.exec(dept);
+  if (g) return `${shortenPart(g[1])}系${GROUP_CORE[g[2]] ?? shortenPart(g[2])}組`;
   const kind = /學士學位學程|學位學程|學程$/.test(dept) ? '學程' : /學士班$/.test(dept) ? '班' : '系';
   let core = dept.replace(/(學士學位學程|學位學程|學程|學士班|學系|系)$/, '');
   for (const [re, to] of SEC_CORE) core = core.replace(re, to);

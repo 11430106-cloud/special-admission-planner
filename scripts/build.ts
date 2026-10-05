@@ -66,19 +66,26 @@ export function parseSheetCsv(csv: string): Record<string, string>[] {
 }
 
 /** 試算表中所有欄位都相同的列只保留第一筆 */
-export function dropDuplicateRows(rows: Record<string, string>[]): { rows: Record<string, string>[]; dropped: number[] } {
+export function dropDuplicateRows(rows: Record<string, string>[]): {
+  rows: Record<string, string>[];
+  rowNumbers: number[];
+  dropped: number[];
+} {
   const seen = new Set<string>();
   const out: Record<string, string>[] = [];
+  const rowNumbers: number[] = [];
   const dropped: number[] = [];
   rows.forEach((r, i) => {
     const key = COLUMNS.map((c) => (r[c] ?? '').trim()).join('\u0001');
+    // 試算表列號：第 1 列為表頭
     if (seen.has(key)) dropped.push(i + 2);
     else {
       seen.add(key);
       out.push(r);
+      rowNumbers.push(i + 2);
     }
   });
-  return { rows: out, dropped };
+  return { rows: out, rowNumbers, dropped };
 }
 
 function withExtraClusters(base: string[], extra?: string[]): string[] {
@@ -89,7 +96,7 @@ function withExtraClusters(base: string[], extra?: string[]): string[] {
 
 export function buildPrograms(allRows: Record<string, string>[], moe: MoeRecord[] | null) {
   const warnings: Warning[] = [];
-  const { rows, dropped } = dropDuplicateRows(allRows);
+  const { rows, rowNumbers, dropped } = dropDuplicateRows(allRows);
   for (const row of dropped) warnings.push({ row, field: '整列', value: '與前面某列完全相同，已合併' });
   const seen = new Map<string, number>();
   const moeByKey = new Map<string, MoeRecord>();
@@ -102,7 +109,7 @@ export function buildPrograms(allRows: Record<string, string>[], moe: MoeRecord[
   let moeMatched = 0;
 
   const programs: Program[] = rows.map((r, i) => {
-    const rowNo = i + 2;
+    const rowNo = rowNumbers[i];
     const t = (k: string) => (r[k] ?? '').trim();
     const school = t('學校');
     const dept = t('系所');
@@ -253,9 +260,12 @@ const summarize = (p: Program): Record<string, string> => ({
 export function diffPrograms(prev: Program[], next: Program[], at: string): ChangeEntry[] {
   const before = new Map(prev.map((p) => [p.id, p]));
   const after = new Map(next.map((p) => [p.id, p]));
+  // 計畫類別改變（例：未公布→特殊選才）會換 ID；同校同系一對一時視為同一筆的變更
+  const aliases = computeAliases(prev, next);
+  const renamed = new Map(Object.entries(aliases).map(([o, n]) => [n, before.get(o)!]));
   const out: ChangeEntry[] = [];
   for (const p of next) {
-    const o = before.get(p.id);
+    const o = before.get(p.id) ?? renamed.get(p.id);
     if (!o) {
       out.push({ at, id: p.id, school: p.school, deptDisplay: p.deptDisplay, kind: 'added' });
       continue;
@@ -268,7 +278,7 @@ export function diffPrograms(prev: Program[], next: Program[], at: string): Chan
     if (fields.length) out.push({ at, id: p.id, school: p.school, deptDisplay: p.deptDisplay, kind: 'changed', fields });
   }
   for (const o of prev) {
-    if (!after.has(o.id)) out.push({ at, id: o.id, school: o.school, deptDisplay: o.deptDisplay, kind: 'removed' });
+    if (!after.has(o.id) && !aliases[o.id]) out.push({ at, id: o.id, school: o.school, deptDisplay: o.deptDisplay, kind: 'removed' });
   }
   return out;
 }

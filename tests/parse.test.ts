@@ -84,3 +84,22 @@ describe('系所與學群', () => {
     expect(token('北區')).not.toBe(token('南區'));
   });
 });
+
+describe('試算表新出現的日期寫法', () => {
+  it.each([
+    ['2026/12/05、12/06', { start: '2026-12-05', end: '2026-12-06' }],
+    ['2026/12/04-115/12/06|各學系自訂', { start: '2026-12-04', end: '2026-12-06' }],
+    ['2026/11/06-115/11/13|各學系自訂', { start: '2026-11-06', end: '2026-11-13' }],
+    ['115/10/20 ~ 115/10/27', { start: '2026-10-20', end: '2026-10-27' }],
+  ])('%s', (raw, exp) => {
+    expect(parseDateField(raw)).toMatchObject({ kind: 'date', ...exp });
+  });
+
+  it('採書面審查不是錯誤', () => {
+    expect(parseDateField('採書面審查')).toEqual({ kind: 'announced', text: '採書面審查' });
+  });
+
+  it('起訖顛倒仍視為錯誤', () => {
+    expect(parseDateField('2026/11/14 ~ 2026/11/04').kind).toBe('invalid');
+  });
+});
