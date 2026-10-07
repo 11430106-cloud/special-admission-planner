@@ -43,7 +43,16 @@ const REGIONS = ['北區', '中區', '南區', '東區'];
  */
 export const CLUSTER_EXTRA: Record<string, string[]> = {
   '國立陽明交通大學|百川學士學位學程': ['不分系學群'],
+  '國立中正大學|紫荊科際整合學士學位學程': ['不分系學群'],
 };
+
+/** 系所改名：舊名 → 新名。key：`學校|舊系所名` */
+export const DEPT_RENAMES: Record<string, string> = {
+  '國立中正大學|紫荊不分系學士學位學程': '紫荊科際整合學士學位學程',
+};
+
+/** 只是佔位、沒有實際內容的計畫類別 */
+const PLACEHOLDER_PLANS = new Set(['未公布']);
 
 /** 18 學群的慣用順序，其後為不分系、待查、未填 */
 export const CLUSTER_ORDER = [
@@ -107,12 +116,15 @@ export function buildPrograms(allRows: Record<string, string>[], moe: MoeRecord[
     moeBySchoolDept.set(k, [...(moeBySchoolDept.get(k) ?? []), m]);
   }
   let moeMatched = 0;
+  const renamedFrom = new Map<string, string>();
+  const rowOf = new Map<string, number>();
 
-  const programs: Program[] = rows.map((r, i) => {
+  const all: Program[] = rows.map((r, i) => {
     const rowNo = rowNumbers[i];
     const t = (k: string) => (r[k] ?? '').trim();
     const school = t('學校');
-    const dept = t('系所');
+    const rawDept = t('系所');
+    const dept = DEPT_RENAMES[`${school}|${rawDept}`] ?? rawDept;
     const plan = t('計畫類別');
     if (!REGIONS.includes(t('區域別'))) warnings.push({ row: rowNo, field: '區域別', value: t('區域別') });
     if (!OWNERSHIP.includes(t('立別'))) warnings.push({ row: rowNo, field: '立別', value: t('立別') });
@@ -121,6 +133,9 @@ export function buildPrograms(allRows: Record<string, string>[], moe: MoeRecord[
     const n = (seen.get(baseKey) ?? 0) + 1;
     seen.set(baseKey, n);
     const id = programIdBase(baseKey) + (n > 1 ? `-${n}` : '');
+    // 改名前的 ID，讓舊的觀察清單能對應過來
+    rowOf.set(id, rowNo);
+    if (rawDept !== dept) renamedFrom.set(id, programIdBase(`${school}|${rawDept}|${plan}`));
 
     const phases = {} as Program['phases'];
     for (const p of PHASES) {
@@ -196,13 +211,30 @@ export function buildPrograms(allRows: Record<string, string>[], moe: MoeRecord[
     };
   });
 
+  // 同校同系已有正式計畫時，丟掉「未公布」佔位列（例：改名後舊名的佔位列）
+  const aliases: Record<string, string> = {};
+  const real = new Map<string, Program>();
+  for (const p of all) if (!PLACEHOLDER_PLANS.has(p.plan)) real.set(`${p.school}|${p.dept}`, p);
+  const programs = all.filter((p) => {
+    const keep = real.get(`${p.school}|${p.dept}`);
+    if (PLACEHOLDER_PLANS.has(p.plan) && keep) {
+      aliases[p.id] = keep.id;
+      warnings.push({ row: rowOf.get(p.id) ?? 0, field: '整列', value: `「${p.plan}」佔位列，已併入「${keep.plan}」` });
+      const old = renamedFrom.get(p.id);
+      if (old) aliases[old] = keep.id;
+      return false;
+    }
+    return true;
+  });
+  for (const [id, old] of renamedFrom) if (programs.some((p) => p.id === id)) aliases[old] = id;
+
   const ids = new Set<string>();
   for (const p of programs) {
     if (ids.has(p.id)) throw new Error(`ID 碰撞：${p.id} (${p.school} ${p.dept})`);
     ids.add(p.id);
   }
 
-  return { programs, warnings, moeMatched };
+  return { programs, warnings, moeMatched, aliases };
 }
 
 export function buildOptions(programs: Program[]): Record<Dimension, Option[]> {
@@ -257,11 +289,16 @@ const summarize = (p: Program): Record<string, string> => ({
   ...Object.fromEntries(PHASES.map((k) => [PHASE_COLUMN[k], formatDateValue(p.phases[k])])),
 });
 
-export function diffPrograms(prev: Program[], next: Program[], at: string): ChangeEntry[] {
+export function diffPrograms(
+  prev: Program[],
+  next: Program[],
+  at: string,
+  extraAliases: Record<string, string> = {},
+): ChangeEntry[] {
   const before = new Map(prev.map((p) => [p.id, p]));
   const after = new Map(next.map((p) => [p.id, p]));
   // 計畫類別改變（例：未公布→特殊選才）會換 ID；同校同系一對一時視為同一筆的變更
-  const aliases = computeAliases(prev, next);
+  const aliases = { ...computeAliases(prev, next), ...extraAliases };
   const renamed = new Map(Object.entries(aliases).map(([o, n]) => [n, before.get(o)!]));
   const out: ChangeEntry[] = [];
   for (const p of next) {

@@ -1,9 +1,9 @@
 {
- "checkedAt": "2026-10-05T21:48:58+08:00",
- "changedAt": "2026-10-05T21:48:58+08:00",
- "rowCount": 964,
+ "checkedAt": "2026-10-07T14:21:51+08:00",
+ "changedAt": "2026-10-07T14:21:51+08:00",
+ "rowCount": 963,
  "moeCount": 858,
- "moeFetchedAt": "2026-10-05T21:48:58+08:00",
+ "moeFetchedAt": "2026-10-07T14:21:51+08:00",
  "warnings": [
   {
    "row": 276,
@@ -134,6 +134,11 @@
    "row": 805,
    "field": "報名日期",
    "value": "2026/11/14 ~ 2026/11/04"
+  },
+  {
+   "row": 356,
+   "field": "整列",
+   "value": "「未公布」佔位列，已併入「特殊選才」"
   }
  ],
  "idAliases": {
@@ -179,7 +184,9 @@
   "0x5lqnr": "18qti3y",
   "11twsng": "1t3r95z",
   "1y5ua55": "15w154w",
-  "0yeahdi": "06pyuch"
+  "0yeahdi": "06pyuch",
+  "0ap8rwe": "1w0l6r3",
+  "0jho2vg": "1w0l6r3"
  },
  "changelog": [
   {

@@ -52,7 +52,7 @@ async function main() {
     moeFetchedAt = cache?.fetchedAt ?? prevMeta?.moeFetchedAt ?? null;
   }
 
-  const { programs, warnings, moeMatched } = buildPrograms(rows, moe);
+  const { programs, warnings, moeMatched, aliases } = buildPrograms(rows, moe);
   console.log(`對應到教育部資料 ${moeMatched} 筆；警告 ${warnings.length} 筆`);
   if (warnings.length > rows.length * 0.05) {
     console.error(warnings.slice(0, 20));
@@ -67,7 +67,7 @@ async function main() {
   const file = toFile(programs);
   const changed = !prev || prev.contentHash !== file.contentHash;
   const cutoff = Date.now() - CHANGELOG_DAYS * 864e5;
-  const changes = prev && changed ? diffPrograms(prev.programs, programs, now) : [];
+  const changes = prev && changed ? diffPrograms(prev.programs, programs, now, aliases) : [];
 
   const meta: Meta = {
     checkedAt: now,
@@ -81,6 +81,7 @@ async function main() {
         Object.entries(prevMeta?.idAliases ?? {}).filter(([, v]) => programs.some((p) => p.id === v)),
       ),
       ...(prev ? computeAliases(prev.programs, programs) : {}),
+      ...aliases,
     },
     changelog: [...changes, ...(prevMeta?.changelog ?? [])].filter((c) => Date.parse(c.at) >= cutoff).slice(0, 500),
   };

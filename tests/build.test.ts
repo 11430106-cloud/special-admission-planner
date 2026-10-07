@@ -62,6 +62,19 @@ describe('buildPrograms', () => {
     expect(p.clusters).toContain('工程學群');
   });
 
+  it('改名：舊名的未公布佔位列併入新名，並保留 ID 對應', () => {
+    const base = rows.find((r) => r['學校'] === '國立中正大學')!;
+    const sample = [
+      { ...base, 系所: '紫荊不分系學士學位學程', 計畫類別: '未公布', 學群: '不分系學群' },
+      { ...base, 系所: '紫荊科際整合學士學位學程', 計畫類別: '特殊選才', 學群: '待查' },
+    ];
+    const r = buildPrograms(sample, null);
+    expect(r.programs).toHaveLength(1);
+    expect(r.programs[0].dept).toBe('紫荊科際整合學士學位學程');
+    expect(r.programs[0].clusters).toEqual(['不分系學群']);
+    expect(Object.values(r.aliases)).toContain(r.programs[0].id);
+  });
+
   it('警告數量在容忍範圍內', () => {
     expect(warnings.length).toBeLessThan(rows.length * 0.05);
   });
