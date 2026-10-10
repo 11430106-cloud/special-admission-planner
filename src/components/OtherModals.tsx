@@ -135,6 +135,9 @@ export function SettingsModal() {
 
         <h3>資料來源</h3>
         <p class="small">
+          <a href={`${import.meta.env.BASE_URL}list.html`}>全部校系時程一覽</a>
+        </p>
+        <p class="small">
           <a href={SHEET_URL} target="_blank" rel="noopener noreferrer">
             整理試算表
           </a>

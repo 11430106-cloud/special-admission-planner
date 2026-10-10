@@ -3,10 +3,72 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#ffffff" />
-    <meta name="description" content="116 學年度大學特殊選才、願景計畫、資安外加招生時程甘特圖，每日同步。" />
-    <title>特殊選才時程</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232563eb'/%3E%3Crect x='6' y='8' width='12' height='4' rx='2' fill='white'/%3E%3Crect x='11' y='14' width='14' height='4' rx='2' fill='white'/%3E%3Crect x='8' y='20' width='9' height='4' rx='2' fill='white'/%3E%3C/svg%3E" />
+    <meta name="theme-color" content="#fbfaf8" />
+    <title>116 學年度特殊選才時程｜各校報名、考試、放榜日期甘特圖</title>
+    <meta
+      name="description"
+      content="整理 116 學年度大學特殊選才、資安外加、願景計畫共 63 校近千個校系的簡章公告、報名、考試與放榜日期，以甘特圖呈現並每日自動更新；可依區域、學校、學群、系所篩選，建立觀察清單、計算報名費並匯入行事曆。"
+    />
+    <link rel="canonical" href="https://masonzeng702550.github.io/special-admission-gantt/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_TW" />
+    <meta property="og:site_name" content="特殊選才時程" />
+    <meta property="og:title" content="116 學年度特殊選才時程｜各校報名、考試、放榜日期" />
+    <meta property="og:description" content="63 校近千個特殊選才、資安外加、願景計畫校系的報名、考試、放榜日期甘特圖，每日自動更新。" />
+    <meta property="og:url" content="https://masonzeng702550.github.io/special-admission-gantt/" />
+    <meta property="og:image" content="https://masonzeng702550.github.io/special-admission-gantt/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="116 學年度特殊選才時程甘特圖" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="116 學年度特殊選才時程" />
+    <meta name="twitter:description" content="各校特殊選才報名、考試、放榜日期甘特圖，每日自動更新。" />
+    <meta name="twitter:image" content="https://masonzeng702550.github.io/special-admission-gantt/og.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://masonzeng702550.github.io/special-admission-gantt/#website",
+            "url": "https://masonzeng702550.github.io/special-admission-gantt/",
+            "name": "特殊選才時程",
+            "inLanguage": "zh-Hant-TW"
+          },
+          {
+            "@type": "WebApplication",
+            "name": "116 學年度特殊選才時程甘特圖",
+            "url": "https://masonzeng702550.github.io/special-admission-gantt/",
+            "applicationCategory": "EducationalApplication",
+            "operatingSystem": "Any",
+            "inLanguage": "zh-Hant-TW",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TWD" }
+          },
+          {
+            "@type": "Dataset",
+            "name": "116 學年度大學特殊選才招生時程",
+            "description": "台灣各大學 116 學年度學士班特殊選才（含資安外加、願景計畫）各校系之簡章公告、報名、考試、放榜日期與招生名額，彙整自公開試算表與教育部大學辦理特殊選才招生網站，每日更新。",
+            "url": "https://masonzeng702550.github.io/special-admission-gantt/list.html",
+            "inLanguage": "zh-Hant-TW",
+            "isAccessibleForFree": true,
+            "temporalCoverage": "2026-08/2027-01",
+            "spatialCoverage": { "@type": "Place", "name": "臺灣" },
+            "isBasedOn": ["https://srecruit.moe.edu.tw/"],
+            "distribution": [
+              {
+                "@type": "DataDownload",
+                "encodingFormat": "application/json",
+                "contentUrl": "https://masonzeng702550.github.io/special-admission-gantt/data/programs.json"
+              }
+            ]
+          }
+        ]
+      }
+    </script>
     <script>
       // 先套主題避免閃爍
       (function () {
@@ -20,7 +82,13 @@
     </script>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <main class="seo-intro">
+        <h1>116 學年度特殊選才時程</h1>
+        <p>63 校近千個特殊選才、資安外加、願景計畫校系的簡章公告、報名、考試、放榜日期，每日自動更新。</p>
+        <p><a href="list.html">全部校系時程一覽</a></p>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

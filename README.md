@@ -47,6 +47,12 @@ npm test
 3. 憑證 → 建立 OAuth 用戶端 ID → 網頁應用程式；「已授權的 JavaScript 來源」填 `https://masonzeng702550.github.io`。
 4. 把用戶端 ID 填入 repo 變數 `VITE_GOOGLE_CLIENT_ID`，重新執行 workflow。
 
+## SEO
+
+- 首頁有完整標題、描述、Open Graph／Twitter 分享預覽（`public/og.png`）與 JSON-LD 結構化資料。
+- 建置時 `scripts/seo.ts` 依 `programs.json` 產生純 HTML 的「全部校系時程一覽」（`list.html`）、63 個學校頁（`schools/*.html`）與 `sitemap.xml`，資料每日更新時一併重建。
+- 網站在子路徑下，搜尋引擎不會讀到子路徑的 `robots.txt`；請到 Google Search Console 新增資源並提交 `https://masonzeng702550.github.io/special-admission-gantt/sitemap.xml`。
+
 ## 更新報名費
 
 報名費來自各校 116 學年度簡章，存在 `public/data/fees.json`，每日同步不會覆蓋。簡章新公告後，把查證結果（每校含 `source` 與原文 `quote`）整理成 JSON，再執行：

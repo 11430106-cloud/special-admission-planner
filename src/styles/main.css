@@ -319,6 +319,7 @@ h3 {
   background: var(--surface);
   font-size: 14px;
 }
+.seo-intro,
 .loading,
 .fatal {
   display: grid;

@@ -1,0 +1,193 @@
+/**
+ * 建置後產生給搜尋引擎的靜態頁：
+ * - dist/list.html            全部校系時程一覽
+ * - dist/schools/<學校>.html  各校時程
+ * - dist/sitemap.xml、dist/robots.txt
+ * 內容與主程式同一份 programs.json，純 HTML、不需 JavaScript。
+ */
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { formatUtc8 } from '../src/lib/dates';
+import type { DateValue, Meta, Program, ProgramsFile } from '../src/types';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const DIST = resolve(ROOT, 'dist');
+const SITE = (process.env.SITE_URL ?? 'https://masonzeng702550.github.io/special-admission-gantt/').replace(/\/?$/, '/');
+
+const file = JSON.parse(readFileSync(resolve(DIST, 'data/programs.json'), 'utf8')) as ProgramsFile;
+const meta = JSON.parse(readFileSync(resolve(DIST, 'data/meta.json'), 'utf8')) as Meta;
+const lastmod = meta.changedAt.slice(0, 10);
+const updated = formatUtc8(meta.changedAt);
+
+const esc = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const WEEK = '日一二三四五六';
+const md = (iso: string) => {
+  const d = new Date(`${iso}T00:00:00Z`);
+  return `${d.getUTCMonth() + 1}/${d.getUTCDate()}（${WEEK[d.getUTCDay()]}）`;
+};
+const dateText = (v: DateValue) => {
+  if (v.kind !== 'date') return esc(v.text || '未公告');
+  const body = v.start === v.end ? md(v.start) : `${md(v.start)}～${md(v.end)}`;
+  return v.tentative ? `${body}<small>暫定</small>` : body;
+};
+const schoolPath = (school: string) => `schools/${encodeURIComponent(school)}.html`;
+
+// 依學校分組，學校依「最早報名開始」排序
+const bySchool = new Map<string, Program[]>();
+for (const p of file.programs) bySchool.set(p.school, [...(bySchool.get(p.school) ?? []), p]);
+const firstReg = (list: Program[]) =>
+  list.map((p) => (p.phases.register.kind === 'date' ? p.phases.register.start : '9999')).sort()[0];
+const schools = [...bySchool.entries()].sort(
+  (a, b) => firstReg(a[1]).localeCompare(firstReg(b[1])) || a[0].localeCompare(b[0], 'zh-Hant'),
+);
+
+const css = `
+:root{--bg:#fbfaf8;--fg:#33363b;--muted:#7a7f87;--border:#e6e3de;--surface:#f2f1ee;--accent:#5b7aa8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#1e1f23;--fg:#d7d9dd;--muted:#8c9199;--border:#34373d;--surface:#26282d;--accent:#8ea6c6;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 48px}a{color:var(--accent)}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:32px 0 8px}p{margin:4px 0}.muted{color:var(--muted);font-size:13px}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px;margin:16px 0;font-size:14px}
+.wrap{overflow-x:auto;border:1px solid var(--border);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:720px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{background:var(--surface);font-size:13px;color:var(--muted);font-weight:600}
+td small{margin-left:4px;color:var(--muted);font-size:12px}tr:last-child td{border-bottom:0}
+.cta{display:inline-block;margin-top:8px;padding:8px 14px;border-radius:8px;background:var(--accent);color:var(--bg);text-decoration:none}
+`;
+
+const page = (o: { title: string; description: string; path: string; body: string; jsonld?: unknown }) => `<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(o.title)}</title>
+<meta name="description" content="${esc(o.description)}">
+<link rel="canonical" href="${SITE}${o.path}">
+<link rel="icon" type="image/svg+xml" href="${SITE}favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:site_name" content="特殊選才時程">
+<meta property="og:title" content="${esc(o.title)}">
+<meta property="og:description" content="${esc(o.description)}">
+<meta property="og:url" content="${SITE}${o.path}">
+<meta property="og:image" content="${SITE}og.png">
+<meta name="twitter:card" content="summary_large_image">
+${o.jsonld ? `<script type="application/ld+json">${JSON.stringify(o.jsonld)}</script>` : ''}
+<style>${css}</style>
+</head>
+<body><main>${o.body}</main></body>
+</html>
+`;
+
+const table = (list: Program[]) => `<div class="wrap"><table>
+<thead><tr><th>系所</th><th>計畫類別</th><th>名額</th><th>簡章公告</th><th>報名</th><th>考試</th><th>放榜</th><th>簡章</th></tr></thead>
+<tbody>
+${list
+  .map((p) => {
+    const brochure = p.links.find((l) => l.category === 'brochure') ?? p.links[0];
+    return `<tr><td>${esc(p.deptDisplay)}</td><td>${esc(p.plan)}</td><td>${esc(p.quotaText)}</td><td>${dateText(
+      p.phases.announce,
+    )}</td><td>${dateText(p.phases.register)}</td><td>${dateText(p.phases.exam)}</td><td>${dateText(
+      p.phases.result,
+    )}</td><td>${brochure ? `<a href="${esc(brochure.url)}" rel="nofollow noopener" target="_blank">連結</a>` : ''}</td></tr>`;
+  })
+  .join('\n')}
+</tbody></table></div>`;
+
+const sortDepts = (list: Program[]) =>
+  [...list].sort(
+    (a, b) =>
+      (a.phases.register.kind === 'date' ? a.phases.register.end : '9999').localeCompare(
+        b.phases.register.kind === 'date' ? b.phases.register.end : '9999',
+      ) || a.deptDisplay.localeCompare(b.deptDisplay, 'zh-Hant'),
+  );
+
+const regRange = (list: Program[]) => {
+  const ds = list.flatMap((p) => (p.phases.register.kind === 'date' ? [p.phases.register.start, p.phases.register.end] : []));
+  if (!ds.length) return '報名日期尚未公告';
+  ds.sort();
+  return `報名 ${md(ds[0])}～${md(ds[ds.length - 1])}`;
+};
+
+const crumbs = (items: [string, string][]) => ({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: items.map(([name, url], i) => ({ '@type': 'ListItem', position: i + 1, name, item: url })),
+});
+
+// ── list.html ──
+const total = file.programs.length;
+const listBody = `
+<h1>116 學年度特殊選才各校系時程一覽</h1>
+<p class="muted">共 ${schools.length} 校、${total} 個校系（含資安外加、願景計畫）・資料更新 ${updated}（UTC+8）・日期以各校簡章為準</p>
+<p><a class="cta" href="${SITE}">開啟互動甘特圖</a></p>
+<nav aria-label="學校">${schools.map(([s]) => `<a href="#${encodeURIComponent(s)}">${esc(s)}</a>`).join('')}</nav>
+${schools
+  .map(
+    ([s, list]) => `<section id="${encodeURIComponent(s)}">
+<h2><a href="${schoolPath(s)}">${esc(s)}</a></h2>
+<p class="muted">${esc(list[0].region)}・${esc(list[0].ownership)}・${list.length} 個校系・${regRange(list)}</p>
+${table(sortDepts(list))}
+</section>`,
+  )
+  .join('\n')}
+<p class="muted">資料來源：整理試算表、教育部大學辦理特殊選才招生網站（srecruit.moe.edu.tw），每日自動同步。</p>`;
+
+mkdirSync(resolve(DIST, 'schools'), { recursive: true });
+writeFileSync(
+  resolve(DIST, 'list.html'),
+  page({
+    title: '116 學年度特殊選才各校系時程一覽｜報名、考試、放榜日期',
+    description: `116 學年度大學特殊選才 ${schools.length} 校、${total} 個校系（含資安外加、願景計畫）的簡章公告、報名、考試、放榜日期與招生名額一覽，每日自動更新。`,
+    path: 'list.html',
+    body: listBody,
+    jsonld: crumbs([
+      ['特殊選才時程', SITE],
+      ['全部校系時程一覽', `${SITE}list.html`],
+    ]),
+  }),
+);
+
+// ── schools/*.html ──
+for (const [s, list] of schools) {
+  const sorted = sortDepts(list);
+  const sec = list.filter((p) => p.plan === '資安外加').length;
+  const body = `
+<p class="muted"><a href="${SITE}">特殊選才時程</a> ／ <a href="${SITE}list.html">全部校系</a></p>
+<h1>${esc(s)} 116 學年度特殊選才時程</h1>
+<p class="muted">${esc(list[0].region)}・${esc(list[0].ownership)}・${list.length} 個校系${sec ? `（資安外加 ${sec}）` : ''}・${regRange(list)}・資料更新 ${updated}（UTC+8）</p>
+<p><a class="cta" href="${SITE}">在甘特圖中查看與加入觀察清單</a></p>
+${table(sorted)}
+<p class="muted">日期以${esc(s)}招生簡章為準。</p>`;
+  writeFileSync(
+    resolve(DIST, 'schools', `${s}.html`),
+    page({
+      title: `${s} 116 學年度特殊選才報名日期與時程`,
+      description: `${s} 116 學年度特殊選才共 ${list.length} 個校系${sec ? `（含資安外加 ${sec} 個）` : ''}，${regRange(list)}；各系考試、放榜日期與招生名額，每日自動更新。`,
+      path: schoolPath(s),
+      body,
+      jsonld: crumbs([
+        ['特殊選才時程', SITE],
+        ['全部校系時程一覽', `${SITE}list.html`],
+        [s, `${SITE}${schoolPath(s)}`],
+      ]),
+    }),
+  );
+}
+
+// ── sitemap.xml、robots.txt ──
+const urls = [SITE, `${SITE}list.html`, ...schools.map(([s]) => `${SITE}${schoolPath(s)}`)];
+writeFileSync(
+  resolve(DIST, 'sitemap.xml'),
+  `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map((u) => `  <url><loc>${esc(u)}</loc><lastmod>${lastmod}</lastmod></url>`).join('\n')}
+</urlset>
+`,
+);
+writeFileSync(resolve(DIST, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
+
+console.log(`SEO：list.html、${schools.length} 個學校頁、sitemap（${urls.length} 個網址）`);

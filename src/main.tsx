@@ -38,5 +38,8 @@ async function load() {
   }
 }
 
-render(<App />, document.getElementById('app')!);
+const root = document.getElementById('app')!;
+// 移除給搜尋引擎與未執行 JavaScript 時看的靜態內容
+root.textContent = '';
+render(<App />, root);
 load();
