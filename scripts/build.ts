@@ -49,10 +49,12 @@ export const CLUSTER_EXTRA: Record<string, string[]> = {
 /** 系所改名：舊名 → 新名。key：`學校|舊系所名` */
 export const DEPT_RENAMES: Record<string, string> = {
   '國立中正大學|紫荊不分系學士學位學程': '紫荊科際整合學士學位學程',
+  // 教育部特殊選才網站 116 學年度只列「資訊工程學系」
+  '國立政治大學|資訊科學系': '資訊工程學系',
 };
 
-/** 只是佔位、沒有實際內容的計畫類別 */
-const PLACEHOLDER_PLANS = new Set(['未公布']);
+/** 只是佔位、沒有實際內容的計畫類別（試算表沿用去年、標記待確認的列） */
+const PLACEHOLDER_PLANS = new Set(['未公布', '詳見簡章']);
 
 /** 18 學群的慣用順序，其後為不分系、待查、未填 */
 export const CLUSTER_ORDER = [

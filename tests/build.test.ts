@@ -75,6 +75,17 @@ describe('buildPrograms', () => {
     expect(Object.values(r.aliases)).toContain(r.programs[0].id);
   });
 
+  it('「詳見簡章」佔位列在同系已有正式資料時併入', () => {
+    const base = rows.find((r) => r['學校'] === '長庚大學')!;
+    const sample = [
+      { ...base, 系所: '資訊管理學系', 計畫類別: '特殊選才' },
+      { ...base, 系所: '資訊管理學系', 計畫類別: '詳見簡章' },
+      { ...base, 系所: '某獨立學系', 計畫類別: '詳見簡章' },
+    ];
+    const r = buildPrograms(sample, null);
+    expect(r.programs.map((p) => `${p.dept}|${p.plan}`)).toEqual(['資訊管理學系|特殊選才', '某獨立學系|詳見簡章']);
+  });
+
   it('警告數量在容忍範圍內', () => {
     expect(warnings.length).toBeLessThan(rows.length * 0.05);
   });
