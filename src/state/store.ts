@@ -169,8 +169,8 @@ export function addToWatch(ids: string[]): number {
 
 // ── 主題 ───────────────────────────────────────────
 const THEME_COLOR: Record<Exclude<Theme, 'system'>, string> = {
-  light: '#fbfaf8',
-  dark: '#1e1f23',
+  light: '#f7f5f0',
+  dark: '#171614',
   tea: '#d9431f',
   'lemon-tea': '#f9cd1c',
 };

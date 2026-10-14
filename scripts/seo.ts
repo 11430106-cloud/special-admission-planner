@@ -44,18 +44,20 @@ const schools = [...bySchool.entries()].sort(
 );
 
 const css = `
-:root{--bg:#fbfaf8;--fg:#33363b;--muted:#7a7f87;--border:#e6e3de;--surface:#f2f1ee;--accent:#5b7aa8;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#1e1f23;--fg:#d7d9dd;--muted:#8c9199;--border:#34373d;--surface:#26282d;--accent:#8ea6c6;color-scheme:dark}}
+:root{--bg:#f7f5f0;--fg:#1d1c1a;--muted:#6c675e;--border:#d9d4c8;--surface:#eeebe3;--accent:#1d1c1a;--alert:#c23b22;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#171614;--fg:#e8e4da;--muted:#9b958a;--border:#36342f;--surface:#201f1c;--accent:#e8e4da;--alert:#e2674f;color-scheme:dark}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
-main{max-width:1080px;margin:0 auto;padding:24px 16px 48px}a{color:var(--accent)}
-h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:32px 0 8px}p{margin:4px 0}.muted{color:var(--muted);font-size:13px}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 48px}a{color:var(--fg);text-underline-offset:3px}
+h1,h2{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;font-weight:700;letter-spacing:.02em}
+h1{font-size:26px;margin:0 0 6px;padding-bottom:8px;border-bottom:2px solid var(--fg)}h2{font-size:19px;margin:36px 0 6px}p{margin:4px 0}.muted{color:var(--muted);font-size:13px}
 nav{display:flex;flex-wrap:wrap;gap:6px 14px;margin:16px 0;font-size:14px}
-.wrap{overflow-x:auto;border:1px solid var(--border);border-radius:8px}
+.wrap{overflow-x:auto;border-top:1.5px solid var(--fg);border-bottom:1px solid var(--border)}
 table{width:100%;border-collapse:collapse;font-size:14px;min-width:720px}
 th,td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
-th{background:var(--surface);font-size:13px;color:var(--muted);font-weight:600}
+td:nth-child(n+3){font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;font-variant-numeric:tabular-nums}
+th{font-size:12px;color:var(--muted);font-weight:600}
 td small{margin-left:4px;color:var(--muted);font-size:12px}tr:last-child td{border-bottom:0}
-.cta{display:inline-block;margin-top:8px;padding:8px 14px;border-radius:8px;background:var(--accent);color:var(--bg);text-decoration:none}
+.cta{display:inline-block;margin-top:10px;padding:8px 14px;border-radius:2px;background:var(--accent);color:var(--bg);text-decoration:none;font-weight:600}
 `;
 
 const page = (o: { title: string; description: string; path: string; body: string; jsonld?: unknown }) => `<!doctype html>
@@ -67,6 +69,7 @@ const page = (o: { title: string; description: string; path: string; body: strin
 <meta name="description" content="${esc(o.description)}">
 <link rel="canonical" href="${SITE}${o.path}">
 <link rel="icon" type="image/svg+xml" href="${SITE}favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Noto+Serif+TC:wght@700&display=swap">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="zh_TW">
 <meta property="og:site_name" content="特殊選才時程">

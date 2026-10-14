@@ -147,12 +147,8 @@ const Row = memo(function Row({
             <span class="school-name">{p.school}</span>
             {badge}
           </span>
-          <span class="c-cluster">
-            {p.clusters.map((c) => (
-              <span key={c} class="chip">
-                {c}
-              </span>
-            ))}
+          <span class="c-cluster" title={p.clusters.join('、')}>
+            {p.clusters.join('、')}
           </span>
           <button type="button" class="c-dept" onClick={() => (detailId.value = p.id)} title={full}>
             <span class="dept-name">

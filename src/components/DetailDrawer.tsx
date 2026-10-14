@@ -70,7 +70,7 @@ export function DetailDrawer() {
                 <i class={`mk mk-${k}${p.phases[k].kind === 'date' && (p.phases[k] as any).tentative ? ' tentative' : ''}`} />
               </span>
               <span class="phase-name">{PHASE_LABEL[k]}</span>
-              <span>{formatDateValue(p.phases[k])}</span>
+              <span class="phase-date">{formatDateValue(p.phases[k])}</span>
               {p.suspect?.includes(k) && <span class="badge tone-urgent">疑似年份錯誤</span>}
             </li>
           ))}

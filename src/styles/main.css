@@ -1,45 +1,46 @@
 /* ══ 主題 ══════════════════════════════════════════
+   紙本時刻表：紙色底、墨色、只用一個朱紅標示今天與緊急。
    每個主題定義 9 個基本色，紅茶系另加頂列與今天線顏色，其餘由它們推導。
    階段以「形狀」區分，不靠額外顏色：
-   公告 = 空心圓、報名 = 實心條、考試 = 淺色框條、放榜 = 實心菱形
+   公告 = 空心圓、報名 = 實心條、考試 = 外框條、放榜 = 實心菱形
    ═════════════════════════════════════════════════ */
 :root {
-  --bg: #fbfaf8;
-  --surface: #f2f1ee;
-  --border: #e6e3de;
-  --fg: #33363b;
-  --muted: #7a7f87;
-  --accent: #5b7aa8;
-  --accent-fg: #ffffff;
-  --accent-soft: #e4eaf3;
-  --alert: #c4483f;
+  --bg: #f7f5f0;
+  --surface: #eeebe3;
+  --border: #d9d4c8;
+  --fg: #1d1c1a;
+  --muted: #6c675e;
+  --accent: #1d1c1a;
+  --accent-fg: #f7f5f0;
+  --accent-soft: #f7f5f0;
+  --alert: #c23b22;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    --bg: #1e1f23;
-    --surface: #26282d;
-    --border: #34373d;
-    --fg: #d7d9dd;
-    --muted: #8c9199;
-    --accent: #8ea6c6;
-    --accent-fg: #1e1f23;
-    --accent-soft: #323c4a;
-    --alert: #d97c72;
+    --bg: #171614;
+    --surface: #201f1c;
+    --border: #36342f;
+    --fg: #e8e4da;
+    --muted: #9b958a;
+    --accent: #e8e4da;
+    --accent-fg: #171614;
+    --accent-soft: #171614;
+    --alert: #e2674f;
     color-scheme: dark;
   }
 }
 :root[data-theme='dark'] {
-  --bg: #1e1f23;
-  --surface: #26282d;
-  --border: #34373d;
-  --fg: #d7d9dd;
-  --muted: #8c9199;
-  --accent: #8ea6c6;
-  --accent-fg: #1e1f23;
-  --accent-soft: #323c4a;
-  --alert: #d97c72;
+  --bg: #171614;
+  --surface: #201f1c;
+  --border: #36342f;
+  --fg: #e8e4da;
+  --muted: #9b958a;
+  --accent: #e8e4da;
+  --accent-fg: #171614;
+  --accent-soft: #171614;
+  --alert: #e2674f;
   color-scheme: dark;
 }
 
@@ -57,6 +58,7 @@
   --today: #2f8f3a;
   --head-bg: #d9431f;
   --head-fg: #ffffff;
+  --head-rule: transparent;
   color-scheme: light;
 }
 
@@ -74,6 +76,7 @@
   --today: #2f8f3a;
   --head-bg: #f9cd1c;
   --head-fg: #1d4fa3;
+  --head-rule: transparent;
   color-scheme: light;
 }
 
@@ -84,9 +87,13 @@
   --hover: color-mix(in srgb, var(--fg) 5%, var(--bg));
   --grid: color-mix(in srgb, var(--fg) 7%, var(--bg));
   --weekend: color-mix(in srgb, var(--fg) 3%, transparent);
-  --shadow: 0 10px 30px color-mix(in srgb, var(--fg) 18%, transparent);
-  --radius: 8px;
+  /* 不用柔和大陰影，以細線與小位移的硬陰影分出層次 */
+  --shadow: 3px 3px 0 color-mix(in srgb, var(--fg) 12%, transparent);
+  --radius: 3px;
   --control-h: 36px;
+  --head-rule: var(--fg);
+  --font-serif: 'Noto Serif TC', 'Songti TC', 'PMingLiU', serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 }
 
 /* ══ 基礎 ══════════════════════════════════════════ */
@@ -191,7 +198,7 @@ h3 {
   display: inline-block;
   min-width: 20px;
   padding: 0 6px;
-  border-radius: 999px;
+  border-radius: 2px;
   background: var(--surface);
   font-size: 12px;
   line-height: 20px;
@@ -378,7 +385,7 @@ h3 {
   min-height: 32px;
   padding: 2px 4px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 3px;
   background: none;
   font-size: 13px;
   text-align: left;
@@ -454,7 +461,7 @@ h3 {
 .f-count {
   margin-left: 6px;
   padding: 0 7px;
-  border-radius: 999px;
+  border-radius: 2px;
   background: var(--accent);
   color: var(--accent-fg);
   font-size: 12px;
@@ -839,7 +846,7 @@ h3 {
   height: 26px;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: 3px;
   background: none;
   color: var(--accent);
   cursor: pointer;
@@ -1056,7 +1063,7 @@ h3 {
   position: fixed;
   z-index: 50;
   padding: 4px 8px;
-  border-radius: 6px;
+  border-radius: 3px;
   background: var(--fg);
   color: var(--bg);
   font-size: 12px;
@@ -1083,7 +1090,7 @@ h3 {
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 4px;
   background: var(--bg);
   box-shadow: var(--shadow);
 }
@@ -1104,7 +1111,7 @@ h3 {
 }
 .modal-drawer .modal-box {
   height: 100%;
-  border-radius: 12px 0 0 12px;
+  border-radius: 4px 0 0 12px;
 }
 .modal-head {
   display: flex;
@@ -1253,7 +1260,7 @@ h3 {
   gap: 4px;
   padding: 4px 10px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 2px;
   color: var(--fg);
   font-size: 13px;
   text-decoration: none;
@@ -1391,7 +1398,7 @@ h3 {
   height: 30px;
   padding: 0 8px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 3px;
   background: var(--bg);
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -1430,7 +1437,7 @@ h3 {
   min-width: 200px;
   padding: 6px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 4px;
   background: var(--bg);
   box-shadow: var(--shadow);
 }
@@ -1442,7 +1449,7 @@ h3 {
   height: 40px;
   padding: 0 10px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 3px;
   background: none;
   text-align: left;
   cursor: pointer;
@@ -1485,7 +1492,7 @@ h3 {
   z-index: 100;
   max-width: calc(100vw - 32px);
   padding: 10px 16px;
-  border-radius: 10px;
+  border-radius: 4px;
   background: var(--fg);
   color: var(--bg);
   font-size: 14px;
@@ -1498,6 +1505,179 @@ h3 {
 
 .scrim {
   display: none;
+}
+
+/* ══ 排版：紙本時刻表 ══════════════════════════════
+   標題與月份用明體、數字用等寬字，細線分隔、少圓角，
+   讓畫面像排過版的時刻表，而不是通用元件庫。
+   ═════════════════════════════════════════════════ */
+.title,
+.modal-head h2,
+.filters-head h2,
+.month-label,
+.seo-intro h1 {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.title {
+  font-size: 18px;
+}
+.day,
+.today-flag,
+.c-quota,
+.f-n,
+.fee-table .num,
+.fee-total strong,
+.fee-input,
+.phase-date,
+.pill,
+.f-count {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.fee-total strong {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+/* 頂列：底下一條墨色粗線，像報頭 */
+.topbar {
+  border-bottom: 2px solid var(--head-rule);
+}
+:root[data-theme='tea'] .topbar,
+:root[data-theme='lemon-tea'] .topbar {
+  border-bottom-color: transparent;
+}
+
+/* 圖示按鈕不加框，滑過才出現底色 */
+.icon-btn {
+  border-color: transparent;
+  background: transparent;
+}
+.topbar .icon-btn {
+  border-color: transparent;
+}
+.icon-btn:hover,
+.topbar .icon-btn:hover,
+.icon-btn.on,
+.topbar .icon-btn.on {
+  background: color-mix(in srgb, var(--head-fg) 10%, transparent);
+}
+
+/* 分段切換：選中為墨色反白 */
+.seg button[aria-pressed='true'],
+.topbar .seg button[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+  font-weight: 600;
+}
+:root[data-theme='tea'] .topbar .seg button[aria-pressed='true'],
+:root[data-theme='lemon-tea'] .topbar .seg button[aria-pressed='true'] {
+  background: var(--head-fg);
+  border-color: var(--head-fg);
+  color: var(--head-bg);
+}
+
+/* 搜尋框：只留底線 */
+.search {
+  border-radius: 0;
+  background: transparent;
+  border-bottom: 1px solid color-mix(in srgb, var(--head-fg) 35%, transparent);
+}
+.search:focus-within {
+  outline: none;
+  border-bottom-color: var(--head-fg);
+}
+
+/* 甘特圖表頭：月份明體、日期等寬，粗細線分層 */
+.g-head {
+  border-bottom: 1.5px solid var(--fg);
+}
+.month {
+  border-left-color: var(--fg);
+}
+.today-flag {
+  border-radius: 0;
+  font-weight: 500;
+}
+
+/* 階段標記：直角、墨色 */
+.bar {
+  border-radius: 1px;
+  height: 14px;
+}
+.bar-exam {
+  border-width: 1.5px;
+  background: var(--accent-soft);
+}
+.bar-text {
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+}
+.bar-register.bar-single,
+.bar-exam.bar-single {
+  border-radius: 1px;
+}
+.mk-register,
+.mk-exam {
+  border-radius: 1px;
+}
+
+/* 學群改為純文字 */
+.c-cluster {
+  display: block;
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* 連結：文字加底線，不做成按鈕 */
+.link-btn {
+  border-color: transparent;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.link-btn:hover {
+  border-color: transparent;
+  background: var(--hover);
+}
+
+.today-btn {
+  border-color: transparent;
+  background: transparent;
+}
+.today-btn:hover {
+  background: color-mix(in srgb, var(--head-fg) 10%, transparent);
+}
+
+/* 主要按鈕：墨色實心、直角 */
+.btn.primary {
+  font-weight: 600;
+}
+
+/* 側欄區塊：標題下細線，像目錄 */
+.f-head {
+  font-family: var(--font-serif);
+}
+.f-section {
+  border-top-color: var(--border);
+}
+.filters-head {
+  padding-bottom: 6px;
+  border-bottom: 1.5px solid var(--fg);
+}
+
+/* 對話框標題下粗線 */
+.modal-head {
+  border-bottom: 1.5px solid var(--fg);
+}
+.modal-box {
+  border-color: var(--fg);
 }
 
 /* 手機才顯示的「更多」選單 */
@@ -1661,7 +1841,7 @@ h3 {
     margin: auto 0 0;
   }
   .modal-drawer .modal-box {
-    border-radius: 12px 12px 0 0;
+    border-radius: 4px 12px 0 0;
   }
   .filters {
     width: 100vw;

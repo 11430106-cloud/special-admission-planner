@@ -552,19 +552,21 @@ function toEvents(p: Program): GEvent[]  // 只對 kind === 'date' 的階段產�
 
 ### 9.3 色票（CSS 變數）
 
+設計方向為「紙本時刻表」：紙色底、墨色主色、朱紅只用於今天與緊急；標題與月份用明體（Noto Serif TC），日期與數字用等寬字（IBM Plex Mono）；圓角 3px 以內，以細線與 3px 硬陰影分層，不用柔和大陰影；圖示按鈕無框。
+
 基本 9 色，另有 `--head-bg`、`--head-fg`（頂列）與 `--today`（今天線），預設分別等於 `--bg`、`--fg`、`--alert`：
 
 | 變數 | 淺色 | 深色 | 特上紅茶 | 特上檸檬紅茶 |
 |---|---|---|---|---|
-| `--bg` | #fbfaf8 | #1e1f23 | #fff8f3 | #fffceb |
-| `--surface` | #f2f1ee | #26282d | #fdeae0 | #fff4c2 |
-| `--border` | #e6e3de | #34373d | #f4d4c5 | #f1e19a |
-| `--fg` | #33363b | #d7d9dd | #3a1a10 | #1f2b4a |
-| `--muted` | #7a7f87 | #8c9199 | #84574a | #66654f |
-| `--accent` | #5b7aa8 | #8ea6c6 | #d9431f | #1d4fa3 |
-| `--accent-fg` | #ffffff | #1e1f23 | #ffffff | #ffffff |
-| `--accent-soft` | #e4eaf3 | #323c4a | #fbd2c0 | #fcd940 |
-| `--alert` | #c4483f | #d97c72 | #a8200f | #d6361f |
+| `--bg` | #f7f5f0 | #171614 | #fff8f3 | #fffceb |
+| `--surface` | #eeebe3 | #201f1c | #fdeae0 | #fff4c2 |
+| `--border` | #d9d4c8 | #36342f | #f4d4c5 | #f1e19a |
+| `--fg` | #1d1c1a | #e8e4da | #3a1a10 | #1f2b4a |
+| `--muted` | #6c675e | #9b958a | #84574a | #66654f |
+| `--accent` | #1d1c1a | #e8e4da | #d9431f | #1d4fa3 |
+| `--accent-fg` | #f7f5f0 | #171614 | #ffffff | #ffffff |
+| `--accent-soft` | #f7f5f0 | #171614 | #fbd2c0 | #fcd940 |
+| `--alert` | #c23b22 | #e2674f | #a8200f | #d6361f |
 | `--head-bg` | = bg | = bg | #d9431f | #f9cd1c |
 | `--head-fg` | = fg | = fg | #ffffff | #1d4fa3 |
 | `--today` | = alert | = alert | #2f8f3a | #2f8f3a |
