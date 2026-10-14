@@ -62,6 +62,13 @@ export function setFeeOverride(id: string, value: number | null) {
 
 /** 濃縮模式：資訊欄只留「師大資工＋連結」與即時狀態 */
 export const compact = signal(false);
+/** 使用者是否手動切換過濃縮模式；沒有時手機預設開啟 */
+const compactExplicit = signal(false);
+const isPhone = () => window.matchMedia('(max-width: 639px)').matches;
+export function setCompact(on: boolean) {
+  compact.value = on;
+  compactExplicit.value = true;
+}
 export const today = signal(todayTaipei());
 
 /** 桌機的側欄偏好（存 cookie）；窄螢幕一律預設收合 */
@@ -189,7 +196,8 @@ export function applySettings(s: Settings, m: Meta | null) {
   theme.value = s.theme;
   if (s.scale) scale.value = s.scale;
   calendarId.value = s.calendarId;
-  compact.value = s.compact;
+  compact.value = s.compact ?? isPhone();
+  compactExplicit.value = s.compact !== null;
   identity.value = s.identity;
   if (s.sidebar !== null) {
     sidebarPref.value = s.sidebar;
@@ -213,7 +221,7 @@ export const currentSettings = (): Settings => ({
   scale: scale.value,
   calendarId: calendarId.value,
   sidebar: sidebarPref.value,
-  compact: compact.value,
+  compact: compactExplicit.value ? compact.value : null,
   identity: identity.value,
 });
 

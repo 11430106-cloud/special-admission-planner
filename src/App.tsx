@@ -6,6 +6,7 @@ import { FilterPanel } from './components/FilterPanel';
 import { Icon } from './components/Icon';
 import { LinksModal } from './components/LinksModal';
 import { SettingsModal } from './components/OtherModals';
+import { MoreMenu } from './components/MoreMenu';
 import { ThemeMenu } from './components/ThemeMenu';
 import { Gantt } from './gantt/Gantt';
 import {
@@ -16,6 +17,7 @@ import {
   modal,
   query,
   scale,
+  setCompact,
   setSidebar,
   sidebarOpen,
   toast,
@@ -84,7 +86,7 @@ function TopBar() {
           aria-pressed={compact.value}
           aria-label="濃縮模式"
           title="濃縮模式"
-          onClick={() => (compact.value = !compact.value)}
+          onClick={() => setCompact(!compact.value)}
         >
           <Icon name="compact" />
         </button>
@@ -100,16 +102,19 @@ function TopBar() {
             月
           </button>
         </div>
-        <button type="button" class="icon-btn" onClick={() => (modal.value = 'fees')} aria-label="報名費計算" title="報名費計算">
+        <button type="button" class="icon-btn wide-only" onClick={() => (modal.value = 'fees')} aria-label="報名費計算" title="報名費計算">
           <Icon name="calculator" />
         </button>
-        <button type="button" class="icon-btn" onClick={() => (modal.value = 'calendar')} aria-label="同步行事曆" title="同步行事曆">
+        <button type="button" class="icon-btn wide-only" onClick={() => (modal.value = 'calendar')} aria-label="同步行事曆" title="同步行事曆">
           <Icon name="calendar" />
         </button>
-        <ThemeMenu />
-        <button type="button" class="icon-btn" onClick={() => (modal.value = 'settings')} aria-label="設定" title="設定">
+        <div class="wide-only">
+          <ThemeMenu />
+        </div>
+        <button type="button" class="icon-btn wide-only" onClick={() => (modal.value = 'settings')} aria-label="設定" title="設定">
           <Icon name="gear" />
         </button>
+        <MoreMenu />
       </div>
     </header>
   );

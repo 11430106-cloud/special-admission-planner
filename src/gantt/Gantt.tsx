@@ -123,18 +123,21 @@ const Row = memo(function Row({
       {compactMode ? (
         <div class="g-info" role="rowheader">
           <div class="c-name">
-            <span class="name-line">
+            <div class="name-text">
               <button type="button" class="abbr" onClick={() => (detailId.value = p.id)} title={full}>
                 <AbbrText text={abbrs.value.get(p.id) ?? ''} />
               </button>
+              {badge}
+            </div>
+            {/* 圖示直排在右側，名稱才能用滿寬度 */}
+            <div class="name-icons">
               {watchBtn}
               {p.links.length > 0 && (
                 <button type="button" class="link-icon" onClick={() => (linksId.value = p.id)} aria-label={`${full} 連結`}>
                   <Icon name="link" size={15} />
                 </button>
               )}
-            </span>
-            {badge}
+            </div>
           </div>
         </div>
       ) : (

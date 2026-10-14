@@ -16,7 +16,8 @@ export interface Settings {
   showNotOffered: boolean;
   calendarId: string | null;
   sidebar: boolean | null;
-  compact: boolean;
+  /** null = 未手動設定（手機預設開、其他預設關） */
+  compact: boolean | null;
   identity: 'general' | 'midLow' | 'low';
 }
 
@@ -36,7 +37,7 @@ export const defaultSettings = (): Settings => ({
   showNotOffered: false,
   calendarId: null,
   sidebar: null,
-  compact: false,
+  compact: null,
   identity: 'general',
 });
 
@@ -48,7 +49,7 @@ export function serialize(s: Settings): string {
   if (s.watchlist.length) seg.push(`f:${s.watchlist.join(',')}`);
   seg.push(`t:${THEME_CODE[s.theme]}`);
   if (s.sidebar !== null) seg.push(`b:${s.sidebar ? 1 : 0}`);
-  if (s.compact) seg.push('k:1');
+  if (s.compact !== null) seg.push(`k:${s.compact ? 1 : 0}`);
   if (s.identity !== 'general') seg.push(`i:${s.identity === 'low' ? 'l' : 'm'}`);
   if (s.scale) seg.push(`z:${s.scale === 'week' ? 'w' : 'm'}`);
   seg.push(`n:${s.showNotOffered ? 1 : 0}`);
@@ -69,7 +70,7 @@ export function deserialize(raw: string): Settings {
     if (dim) s.sel[dim] = list(v);
     else if (k === 'f') s.watchlist = list(v);
     else if (k === 'b') s.sidebar = v === '1';
-    else if (k === 'k') s.compact = v === '1';
+    else if (k === 'k') s.compact = v === '1' ? true : v === '0' ? false : null;
     else if (k === 'i') s.identity = v === 'l' ? 'low' : v === 'm' ? 'midLow' : 'general';
     else if (k === 't') s.theme = CODE_THEME[v] ?? 'system';
     else if (k === 'z') s.scale = v === 'w' ? 'week' : v === 'm' ? 'month' : null;

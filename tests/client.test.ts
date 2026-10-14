@@ -94,6 +94,15 @@ describe('cookie 設定', () => {
     expect(v.length).toBeLessThan(3800);
   });
 
+  it('濃縮模式三態：未設定、開、關', () => {
+    const s = defaultSettings();
+    expect(deserialize(serialize(s)).compact).toBeNull();
+    s.compact = false;
+    expect(deserialize(serialize(s)).compact).toBe(false);
+    s.compact = true;
+    expect(deserialize(serialize(s)).compact).toBe(true);
+  });
+
   it('損毀內容不會壞掉', () => {
     expect(deserialize('garbage;;;').theme).toBe('system');
     expect(deserialize('f:ok1,<script>').watchlist).toEqual(['ok1']);
