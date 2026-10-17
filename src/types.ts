@@ -56,6 +56,8 @@ export interface Program {
   links: Link[];
   note: string;
   moe: MoeInfo | null;
+  /** 考試日期已逐份核對簡章 */
+  examSource?: { url: string; checkedAt: string; note?: string };
   /** 日期與同列其他階段差距過大，疑似年份打錯 */
   suspect: PhaseKey[];
 }

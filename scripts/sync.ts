@@ -3,6 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   buildPrograms,
+  type BrochureFile,
   computeAliases,
   diffPrograms,
   parseSheetCsv,
@@ -16,6 +17,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = resolve(ROOT, 'public/data');
 const PROGRAMS = resolve(OUT_DIR, 'programs.json');
 const META = resolve(OUT_DIR, 'meta.json');
+const BROCHURE = resolve(ROOT, 'data/brochure-exam.json');
 const MOE_CACHE = resolve(ROOT, 'data/moe-cache.json');
 
 const SHEET_ID = process.env.SHEET_ID || '1PXb2RoX7flnx85wMASmkSIuaDM67hLGgQRcNvSv98W4';
@@ -52,7 +54,11 @@ async function main() {
     moeFetchedAt = cache?.fetchedAt ?? prevMeta?.moeFetchedAt ?? null;
   }
 
-  const { programs, warnings, moeMatched, aliases } = buildPrograms(rows, moe);
+  const brochure = readJson<BrochureFile>(BROCHURE) ?? {};
+  const { programs, warnings, moeMatched, aliases } = buildPrograms(rows, moe, brochure);
+  const used = new Set(programs.filter((p) => p.examSource).map((p) => `${p.school}|${p.dept}|${p.plan}`));
+  for (const [school, b] of Object.entries(brochure))
+    for (const k of Object.keys(b.depts)) if (!used.has(`${school}|${k}`)) console.warn(`簡章核對資料對不到校系：${school}|${k}`);
   console.log(`對應到教育部資料 ${moeMatched} 筆；警告 ${warnings.length} 筆`);
   if (warnings.length > rows.length * 0.05) {
     console.error(warnings.slice(0, 20));

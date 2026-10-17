@@ -1,0 +1,119 @@
+{
+  "臺北市立大學": {
+    "source": "https://admission.utaipei.edu.tw/var/file/33/1033/img/1584/516293315.pdf",
+    "checkedAt": "2026-10-17",
+    "depts": { "資訊工程學系|資安外加": { "exam": "none" } }
+  },
+  "國立中正大學": {
+    "source": "https://exams.ccu.edu.tw/var/file/32/1032/img/1149/s22_anno116.pdf",
+    "checkedAt": "2026-10-17",
+    "depts": { "紫荊科際整合學士學位學程|特殊選才": { "exam": "2026-12-13" } }
+  },
+  "國立暨南國際大學": {
+    "source": "https://exam.ncnu.edu.tw/doc/R116/116NCNUspec.pdf",
+    "checkedAt": "2026-10-17",
+    "depts": {
+      "資訊工程學系|資安外加": { "exam": "2026-12-04" },
+      "資訊管理學系|資安外加": { "exam": "none" },
+      "科技學院半導體學士班|資安外加": { "exam": "none" }
+    }
+  },
+  "國立嘉義大學": {
+    "source": "https://admissions.ncyu.edu.tw/announce/116_aaar_2026093001.pdf",
+    "checkedAt": "2026-10-17",
+    "depts": { "資訊工程學系|資安外加": { "exam": "2026-12-12" } }
+  },
+  "國立高雄大學": {
+    "source": "https://admissions.nuk.edu.tw/var/file/6/1006/img/598/524472697.pdf",
+    "checkedAt": "2026-10-17",
+    "depts": { "資訊工程學系|特殊選才": { "exam": "2026-11-21" } }
+  },
+  "國立宜蘭大學": {
+    "source": "https://admniu.niu.edu.tw/var/file/54/1054/img/559/247946463.pdf",
+    "checkedAt": "2026-10-17",
+    "depts": { "資訊工程學系|資安外加": { "exam": "2026-12-04" } }
+  },
+  "中原大學": {
+    "source": "https://icare.cycu.edu.tw/news/read/getFile.jsp?10722",
+    "checkedAt": "2026-10-17",
+    "depts": { "電機資訊學院學士班|特殊選才": { "exam": "2026-11-21" } }
+  },
+  "逢甲大學": {
+    "source": "https://fengchia-my.sharepoint.com/:b:/g/personal/osra_o365_fcu_edu_tw/IQB-OD6NCgcbTLUvSaMbUxeaAfqaU9aLCdcZraHmmEf7vmQ?e=54T0lH",
+    "checkedAt": "2026-10-17",
+    "depts": { "資訊工程學系|特殊選才": { "exam": "2026-12-04" } }
+  },
+  "輔仁大學": {
+    "source": "https://travellerlink.fju.edu.tw/Admission/data/Bulletins/f439a787-6d69-4c5c-91ed-0e9df6ba39f6.pdf",
+    "checkedAt": "2026-10-17",
+    "depts": {
+      "人工智慧與資訊安全學士學位學程|資安外加": { "exam": "2026-11-06" },
+      "資訊工程學系|資安外加": { "exam": "2026-11-06" },
+      "醫學資訊與創新應用學士學位學程|資安外加": { "exam": "2026-11-06" }
+    }
+  },
+  "長庚大學": {
+    "source": "https://www.cgu.edu.tw/recruit/ServerFile/Get/26c0d1a7-fb47-4080-b846-28ec1d501512?nodeId=233&sId=84604&isCms=False",
+    "checkedAt": "2026-10-17",
+    "depts": { "人工智慧學系|資安外加": { "exam": "2026-11-13" } }
+  },
+  "元智大學": {
+    "source": "https://www.yzu.edu.tw/admissions/files/ExtraordinaryAdmissionProgram/116/116學年度特殊選才簡章.pdf",
+    "checkedAt": "2026-10-17",
+    "depts": { "資訊工程學系|資安外加": { "exam": "none" } }
+  },
+  "國立臺灣海洋大學": {
+    "source": "https://admission.ntou.edu.tw/info.aspx?v=2950",
+    "checkedAt": "2026-10-17",
+    "depts": { "資訊工程學系|資安外加": { "exam": "2026-12-04" } }
+  },
+  "國立高雄師範大學": {
+    "source": "https://c.nknu.edu.tw/aca/UploadFile/userfiles/4/files/%E6%8B%9B%E7%94%9F%E7%9B%AE%E9%8C%84/08%E6%AD%B7%E5%B1%86%E7%B0%A1%E7%AB%A0/13%E6%96%B0%E4%BD%8F%E6%B0%91%E5%B0%88%E6%A1%88/116%E7%89%B9%E6%AE%8A%E9%81%B8%E6%89%8D%E6%9A%A8%E6%96%B0%E4%BD%8F%E6%B0%91%E5%B0%88%E6%A1%88%E6%8B%9B%E7%94%9F%E7%B0%A1%E7%AB%A0.pdf",
+    "checkedAt": "2026-10-17",
+    "depts": { "軟體工程與管理學系|資安外加": { "exam": "2026-12-04" } }
+  },
+  "國立中山大學": {
+    "source": "https://oaa.nsysu.edu.tw/static/file/3/1003/attach/36/pta_248407_2218874_40161.pdf",
+    "checkedAt": "2026-10-17",
+    "depts": {
+      "人文暨科技跨領域學系|特殊選才": { "exam": "2026-11-20" },
+      "資訊工程學系|特殊選才": { "exam": "2026-11-20" }
+    }
+  },
+  "國立臺中教育大學": {
+    "source": "https://as.ntcu.edu.tw/storage/media/UCpQU0RY6Tiz8LNdxzGeqftyf583Qj4JiDsfyUqq.pdf",
+    "checkedAt": "2026-10-17",
+    "depts": { "資訊工程學系|資安外加": { "exam": "2026-11-27" } }
+  },
+  "國立東華大學": {
+    "source": "https://exam.ndhu.edu.tw/var/file/104/1104/attach/71/pta_156844_2404338_94145.pdf",
+    "checkedAt": "2026-10-17",
+    "depts": { "資訊管理學系|資安外加": { "exam": "2026-12-05", "note": "人數過多時可能加開 12/6" } }
+  },
+  "國立成功大學": {
+    "source": "https://adms-acad.ncku.edu.tw/var/file/44/1044/img/3876/615194188.pdf",
+    "checkedAt": "2026-10-17",
+    "depts": { "全校不分系學士學位學程|特殊選才": { "exam": "2026-11-14" } }
+  },
+  "國立政治大學": {
+    "source": "https://www.nccu.edu.tw/p/406-1000-24055,r116.php?Lang=zh-tw",
+    "checkedAt": "2026-10-17",
+    "depts": { "資訊工程學系|特殊選才": { "exam": "2026-12-12" } }
+  },
+  "國立清華大學": {
+    "source": "https://adms.site.nthu.edu.tw/var/file/207/1207/img/2232/287653896.pdf",
+    "checkedAt": "2026-10-17",
+    "depts": {
+      "資訊工程學系|資安外加": { "exam": "2026-11-29" },
+      "清華學院學士班|特殊選才": { "exam": "2026-12-05~2026-12-06", "note": "兩天擇一日" }
+    }
+  },
+  "國立陽明交通大學": {
+    "source": "https://exam.nycu.edu.tw/116/116%E5%AD%B8%E5%B9%B4%E5%BA%A6%E7%89%B9%E6%AE%8A%E9%81%B8%E6%89%8D%E7%B0%A1%E7%AB%A0(%E6%B5%AE%E6%B0%B4%E5%8D%B0).pdf",
+    "checkedAt": "2026-10-17",
+    "depts": {
+      "百川學士學位學程|特殊選才": { "exam": "2026-12-05" },
+      "資訊工程學系|資安外加": { "exam": "2026-12-22" }
+    }
+  }
+}

@@ -128,3 +128,17 @@ describe('diff 與 alias', () => {
     expect(computeAliases(programs, next)).toEqual({ [programs[0].id]: 'newid00' });
   });
 });
+
+describe('簡章核對的考試日期', () => {
+  it('優先於試算表，none 表示不面試', () => {
+    const p0 = buildPrograms(rows, null).programs[0];
+    const brochure = {
+      [p0.school]: { source: 'https://example.edu.tw/a.pdf', checkedAt: '2026-10-17', depts: { [`${p0.dept}|${p0.plan}`]: { exam: '2026-12-12' } } },
+    };
+    const p = buildPrograms(rows, null, brochure).programs[0];
+    expect(p.phases.exam).toEqual({ kind: 'date', start: '2026-12-12', end: '2026-12-12', tentative: false });
+    expect(p.examSource?.url).toBe('https://example.edu.tw/a.pdf');
+    brochure[p0.school].depts[`${p0.dept}|${p0.plan}`] = { exam: 'none' };
+    expect(buildPrograms(rows, null, brochure).programs[0].phases.exam.kind).toBe('announced');
+  });
+});

@@ -24,6 +24,22 @@ import type {
 import { DIMENSIONS, PHASES } from '../src/types';
 import type { MoeRecord } from './moe';
 
+/**
+ * 人工逐份核對簡章後的考試日期（data/brochure-exam.json），優先於試算表與教育部。
+ * exam：'YYYY-MM-DD'、'YYYY-MM-DD~YYYY-MM-DD'，或 'none'（不面試，只審書面資料）
+ */
+export interface BrochureExam {
+  exam: string;
+  note?: string;
+}
+export type BrochureFile = Record<string, { source: string; checkedAt: string; depts: Record<string, BrochureExam> }>;
+
+export function brochureExamValue(e: BrochureExam): Program['phases']['exam'] {
+  if (e.exam === 'none') return { kind: 'announced', text: '書面審查，不面試' };
+  const [start, end = start] = e.exam.split('~');
+  return { kind: 'date', start, end, tentative: false };
+}
+
 export const COLUMNS = [
   '區域別', '立別', '學校', '系所', '學群', '計畫類別', '系所招生對象', '招生名額',
   '考試項目', '簡章公告', '報名日期', '考試日期', '放榜日期', '相關連結', '備註',
@@ -105,7 +121,7 @@ function withExtraClusters(base: string[], extra?: string[]): string[] {
   return [...new Set([...real, ...extra])];
 }
 
-export function buildPrograms(allRows: Record<string, string>[], moe: MoeRecord[] | null) {
+export function buildPrograms(allRows: Record<string, string>[], moe: MoeRecord[] | null, brochure: BrochureFile = {}) {
   const warnings: Warning[] = [];
   const { rows, rowNumbers, dropped } = dropDuplicateRows(allRows);
   for (const row of dropped) warnings.push({ row, field: '整列', value: '與前面某列完全相同，已合併' });
@@ -192,6 +208,13 @@ export function buildPrograms(allRows: Record<string, string>[], moe: MoeRecord[
       moeInfo = { contact: m.contact, diffs };
     }
 
+    const checked = brochure[school]?.depts[`${dept}|${plan}`];
+    let examSource: Program['examSource'];
+    if (checked) {
+      phases.exam = brochureExamValue(checked);
+      examSource = { url: brochure[school].source, checkedAt: brochure[school].checkedAt, ...(checked.note ? { note: checked.note } : {}) };
+    }
+
     return {
       id,
       region: t('區域別'),
@@ -211,6 +234,7 @@ export function buildPrograms(allRows: Record<string, string>[], moe: MoeRecord[
       links,
       note: t('備註'),
       moe: moeInfo,
+      ...(examSource ? { examSource } : {}),
       suspect,
     };
   });
