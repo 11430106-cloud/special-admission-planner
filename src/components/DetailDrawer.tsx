@@ -18,6 +18,8 @@ const EVENT_LABEL: Record<string, string> = {
 export function DetailDrawer() {
   const p = detailId.value ? byId.value.get(detailId.value) : null;
   if (!p) return null;
+  // 考試日期已核對簡章時，不再列出試算表與教育部的差異
+  const diffs = (p.moe?.diffs ?? []).filter((d) => !(d.phase === 'exam' && p.examSource));
   const listed = watchSet.value.has(p.id);
   const st = statuses.value.get(p.id);
   const events = toEvents(p);
@@ -71,15 +73,21 @@ export function DetailDrawer() {
               </span>
               <span class="phase-name">{PHASE_LABEL[k]}</span>
               <span class="phase-date">{formatDateValue(p.phases[k])}</span>
+              {k === 'exam' && p.examSource && (
+                <a class="phase-src" href={p.examSource.url} target="_blank" rel="noopener noreferrer" title={`${p.examSource.checkedAt} 核對`}>
+                  簡章
+                </a>
+              )}
+              {k === 'exam' && p.examSource?.note && <span class="muted small">{p.examSource.note}</span>}
               {p.suspect?.includes(k) && <span class="badge tone-urgent">疑似年份錯誤</span>}
             </li>
           ))}
         </ul>
-        {p.moe && p.moe.diffs.length > 0 && (
+        {diffs.length > 0 && (
           <div class="notice">
             <strong>試算表與教育部網站日期不同：</strong>
             <ul>
-              {p.moe.diffs.map((d) => (
+              {diffs.map((d) => (
                 <li key={d.phase}>
                   {PHASE_LABEL[d.phase]}：試算表「{d.sheet}」／教育部「{d.moe}」
                 </li>
