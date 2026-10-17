@@ -1,13 +1,16 @@
 import { shortDate } from '../lib/dates';
 import { formatDateValue } from '../lib/parse';
-import { abbrs, byId, clashes, detailId, modal } from '../state/store';
+import { abbrs, byId, clashDaily, clashes, clashView, detailId, modal, openClash } from '../state/store';
 import { Modal } from './Modal';
 
 const WEEK = '日一二三四五六';
 const md = (iso: string) => `${shortDate(iso)}（${WEEK[new Date(`${iso}T00:00:00Z`).getUTCDay()]}）`;
 
 export function ClashModal() {
-  const list = clashes.value.list;
+  const all = clashes.value.list;
+  const { focus, daily } = clashView.value;
+  const hit = focus ? new Set(focus) : null;
+  const list = hit ? all.filter((c) => c.ids.some((id) => hit.has(id))) : all;
   return (
     <Modal title="考試撞期" onClose={() => (modal.value = null)}>
       {list.length === 0 ? (
@@ -25,7 +28,7 @@ export function ClashModal() {
                   const p = byId.value.get(id)!;
                   return (
                     <li key={id}>
-                      <button type="button" class="clash-item" onClick={() => (detailId.value = id)}>
+                      <button type="button" class={`clash-item${hit?.has(id) ? ' new' : ''}`} onClick={() => (detailId.value = id)}>
                         <span class="clash-name" title={`${p.school} ${p.deptDisplay}`}>
                           {abbrs.value.get(id)}
                         </span>
@@ -38,6 +41,21 @@ export function ClashModal() {
             </li>
           ))}
         </ol>
+      )}
+      {(daily || (hit && all.length > list.length)) && (
+        <div class="clash-foot">
+          {daily && (
+            <label class="f-opt f-toggle">
+              <input type="checkbox" checked={!clashDaily.value} onChange={() => (clashDaily.value = !clashDaily.value)} />
+              <span>不再每日通知</span>
+            </label>
+          )}
+          {hit && all.length > list.length && (
+            <button type="button" class="link-like" onClick={() => openClash()}>
+              全部撞期 {all.length} 組
+            </button>
+          )}
+        </div>
       )}
     </Modal>
   );

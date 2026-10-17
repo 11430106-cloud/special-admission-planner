@@ -115,16 +115,40 @@ export const watched = computed(() =>
 /** 觀察清單內考試日期重疊的系所 */
 export const clashes = computed(() => findClashes(watched.value, today.value));
 
-/** 加入觀察清單後若產生撞期就提醒 */
+/** 撞期視窗：all = 全部（每日提醒或手動開啟），否則只列這些系所在的組 */
+export const clashView = signal<{ focus: string[] | null; daily: boolean }>({ focus: null, daily: false });
+export const clashDaily = signal(true);
+
+export function openClash(focus: string[] | null = null, daily = false) {
+  clashView.value = { focus, daily };
+  modal.value = 'clash';
+}
+
+/** 加入觀察清單後若產生撞期就跳出視窗 */
 function notifyClash(added: string[]) {
   queueMicrotask(() => {
     const fresh = newClashes(clashes.peek(), new Set(added));
-    if (!fresh.length) return;
-    if (fresh.length > 1) return showToast(`考試撞期 ${fresh.length} 個系`, 'error', 5000);
-    const c = fresh[0];
-    const name = (id: string) => abbrs.peek().get(id) ?? '';
-    showToast(`${name(c.id)}${c.sure ? '考試撞期' : '考試可能撞期'}：${c.with.map(name).join('、')}`, 'error', 5000);
+    if (fresh.length) openClash(fresh.map((c) => c.id));
   });
+}
+
+// 每天第一次開啟：有撞期就跳出（可在視窗內關閉此提醒）
+const CLASH_SEEN_KEY = 'sag_clash_seen';
+function dailyClashCheck() {
+  if (!clashDaily.value || !clashes.value.list.length || modal.peek()) return;
+  let seen: string | null = null;
+  try {
+    seen = localStorage.getItem(CLASH_SEEN_KEY);
+  } catch {
+    /* 無法讀取時照樣提醒 */
+  }
+  if (seen === today.value) return;
+  try {
+    localStorage.setItem(CLASH_SEEN_KEY, today.value);
+  } catch {
+    /* 無法保存時只在本次有效 */
+  }
+  openClash(null, true);
 }
 
 const cmpName = (a: Program, b: Program) =>
@@ -217,6 +241,7 @@ export function applySettings(s: Settings, m: Meta | null) {
   compact.value = s.compact ?? isPhone();
   compactExplicit.value = s.compact !== null;
   identity.value = s.identity;
+  clashDaily.value = s.clashDaily;
   if (s.sidebar !== null) {
     sidebarPref.value = s.sidebar;
     if (!narrow()) sidebarOpen.value = s.sidebar;
@@ -229,6 +254,7 @@ export function hydrate(m: Meta | null) {
   cookieWarning.value = !cookiesEnabled();
   if (!watchlist.value.length) sidebarOpen.value = true;
   hydrated = true;
+  dailyClashCheck();
 }
 
 export const currentSettings = (): Settings => ({
@@ -241,6 +267,7 @@ export const currentSettings = (): Settings => ({
   sidebar: sidebarPref.value,
   compact: compactExplicit.value ? compact.value : null,
   identity: identity.value,
+  clashDaily: clashDaily.value,
 });
 
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
@@ -256,7 +283,10 @@ effect(() => {
 /** 跨午夜時更新今天 */
 function tick() {
   const t = todayTaipei();
-  if (t !== today.value) today.value = t;
+  if (t !== today.value) {
+    today.value = t;
+    dailyClashCheck();
+  }
 }
 setInterval(tick, 60_000);
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && tick());

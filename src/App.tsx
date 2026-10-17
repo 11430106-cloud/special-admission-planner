@@ -12,6 +12,7 @@ import { ThemeMenu } from './components/ThemeMenu';
 import { Gantt } from './gantt/Gantt';
 import {
   clashes,
+  openClash,
   compact,
   cookieWarning,
   data,
@@ -65,7 +66,7 @@ function ClashButton() {
     <button
       type="button"
       class={`btn clash-btn${sure ? ' sure' : ''}`}
-      onClick={() => (modal.value = 'clash')}
+      onClick={() => openClash()}
       aria-label={`考試撞期 ${list.length} 組`}
       title="考試撞期"
     >

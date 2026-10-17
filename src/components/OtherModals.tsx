@@ -1,6 +1,6 @@
 import { useSignal } from '@preact/signals';
 import { clearCookie, defaultSettings, deserialize, serialize } from '../state/persist';
-import { applySettings, byId, currentSettings, detailId, meta, modal, showToast } from '../state/store';
+import { applySettings, byId, clashDaily, currentSettings, detailId, meta, modal, showToast } from '../state/store';
 import { formatUtc8 } from '../lib/dates';
 import { PHASE_LABEL, PHASES } from '../types';
 import { Modal } from './Modal';
@@ -87,6 +87,12 @@ export function SettingsModal() {
             今天
           </span>
         </div>
+
+        <h3>通知</h3>
+        <label class="f-opt f-toggle">
+          <input type="checkbox" checked={clashDaily.value} onChange={() => (clashDaily.value = !clashDaily.value)} />
+          <span>每日撞期通知</span>
+        </label>
 
         <h3>近 7 天資料異動</h3>
         <Changes />

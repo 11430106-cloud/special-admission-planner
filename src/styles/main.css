@@ -1757,6 +1757,22 @@ h3 {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.clash-item.new .clash-name {
+  font-weight: 700;
+}
+.clash-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.clash-foot .f-toggle {
+  margin: 0;
+}
 .clash-item .phase-date {
   flex: none;
   font-size: 13px;

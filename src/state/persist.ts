@@ -19,6 +19,8 @@ export interface Settings {
   /** null = 未手動設定（手機預設開、其他預設關） */
   compact: boolean | null;
   identity: 'general' | 'midLow' | 'low';
+  /** 每天第一次開啟時跳出撞期視窗 */
+  clashDaily: boolean;
 }
 
 const DIM_KEY: Record<Dimension, string> = {
@@ -39,6 +41,7 @@ export const defaultSettings = (): Settings => ({
   sidebar: null,
   compact: null,
   identity: 'general',
+  clashDaily: true,
 });
 
 export function serialize(s: Settings): string {
@@ -53,6 +56,7 @@ export function serialize(s: Settings): string {
   if (s.identity !== 'general') seg.push(`i:${s.identity === 'low' ? 'l' : 'm'}`);
   if (s.scale) seg.push(`z:${s.scale === 'week' ? 'w' : 'm'}`);
   seg.push(`n:${s.showNotOffered ? 1 : 0}`);
+  if (!s.clashDaily) seg.push('x:0');
   // 日曆 ID 含「.」，需跳脫以免與區段分隔符衝突
   if (s.calendarId) seg.push(`g:${encodeURIComponent(s.calendarId).replace(/\./g, '%2E')}`);
   return seg.join('.');
@@ -75,6 +79,7 @@ export function deserialize(raw: string): Settings {
     else if (k === 't') s.theme = CODE_THEME[v] ?? 'system';
     else if (k === 'z') s.scale = v === 'w' ? 'week' : v === 'm' ? 'month' : null;
     else if (k === 'n') s.showNotOffered = v === '1';
+    else if (k === 'x') s.clashDaily = v !== '0';
     else if (k === 'g') {
       try {
         s.calendarId = decodeURIComponent(v) || null;
