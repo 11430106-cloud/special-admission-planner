@@ -1,5 +1,6 @@
 import { useEffect } from 'preact/hooks';
 import { CalendarModal } from './components/CalendarModal';
+import { ClashModal } from './components/ClashModal';
 import { FeeCalculator } from './components/FeeCalculator';
 import { DetailDrawer } from './components/DetailDrawer';
 import { FilterPanel } from './components/FilterPanel';
@@ -10,6 +11,7 @@ import { MoreMenu } from './components/MoreMenu';
 import { ThemeMenu } from './components/ThemeMenu';
 import { Gantt } from './gantt/Gantt';
 import {
+  clashes,
   compact,
   cookieWarning,
   data,
@@ -55,6 +57,23 @@ function useSidebarSwipe() {
   }, []);
 }
 
+function ClashButton() {
+  const list = clashes.value.list;
+  if (!list.length) return null;
+  const sure = list.some((c) => c.sure);
+  return (
+    <button
+      type="button"
+      class={`btn clash-btn${sure ? ' sure' : ''}`}
+      onClick={() => (modal.value = 'clash')}
+      aria-label={`考試撞期 ${list.length} 組`}
+      title="考試撞期"
+    >
+      撞期 <span class="num">{list.length}</span>
+    </button>
+  );
+}
+
 function TopBar() {
   return (
     <header class="topbar">
@@ -80,6 +99,7 @@ function TopBar() {
         />
       </label>
       <div class="actions">
+        <ClashButton />
         <button
           type="button"
           class={`icon-btn${compact.value ? ' on' : ''}`}
@@ -150,6 +170,7 @@ export function App() {
       {modal.value === 'calendar' && <CalendarModal />}
       {modal.value === 'settings' && <SettingsModal />}
       {modal.value === 'fees' && <FeeCalculator />}
+      {modal.value === 'clash' && <ClashModal />}
       {toast.value && (
         <div class={`toast${toast.value.tone ? ` toast-${toast.value.tone}` : ''}`} role="status">
           {toast.value.text}

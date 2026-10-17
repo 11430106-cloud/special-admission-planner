@@ -1,5 +1,6 @@
 import { computed, effect, signal } from '@preact/signals';
 import { buildAbbrs } from '../lib/abbr';
+import { findClashes, newClashes } from '../lib/clash';
 import type { FeesFile, Identity } from '../lib/fees';
 import { todayTaipei } from '../lib/dates';
 import { computeStatus } from '../gantt/status';
@@ -77,7 +78,7 @@ export const sidebarOpen = signal<boolean>(!narrow());
 
 export const detailId = signal<string | null>(null);
 export const linksId = signal<string | null>(null);
-export const modal = signal<null | 'calendar' | 'settings' | 'fees'>(null);
+export const modal = signal<null | 'calendar' | 'settings' | 'fees' | 'clash'>(null);
 export const toast = signal<{ text: string; tone?: 'error' | 'ok' } | null>(null);
 export const cookieWarning = signal(false);
 
@@ -110,6 +111,21 @@ export const statuses = computed(() => {
 export const watched = computed(() =>
   watchlist.value.map((id) => byId.value.get(id)).filter((p): p is Program => !!p),
 );
+
+/** 觀察清單內考試日期重疊的系所 */
+export const clashes = computed(() => findClashes(watched.value, today.value));
+
+/** 加入觀察清單後若產生撞期就提醒 */
+function notifyClash(added: string[]) {
+  queueMicrotask(() => {
+    const fresh = newClashes(clashes.peek(), new Set(added));
+    if (!fresh.length) return;
+    if (fresh.length > 1) return showToast(`考試撞期 ${fresh.length} 個系`, 'error', 5000);
+    const c = fresh[0];
+    const name = (id: string) => abbrs.peek().get(id) ?? '';
+    showToast(`${name(c.id)}${c.sure ? '考試撞期' : '考試可能撞期'}：${c.with.map(name).join('、')}`, 'error', 5000);
+  });
+}
 
 const cmpName = (a: Program, b: Program) =>
   a.school.localeCompare(b.school, 'zh-Hant') || a.deptDisplay.localeCompare(b.deptDisplay, 'zh-Hant');
@@ -145,6 +161,7 @@ export function toggleWatch(id: string) {
     showToast(`觀察清單最多 ${WATCH_MAX} 個`, 'error');
     return;
   }
+  notifyClash([id]);
   watchlist.value = [...watchlist.value, id];
 }
 
@@ -162,6 +179,7 @@ export function addToWatch(ids: string[]): number {
   const add = ids.filter((id) => !set.has(id));
   const room = WATCH_MAX - set.size;
   const taken = add.slice(0, Math.max(0, room));
+  if (taken.length) notifyClash(taken);
   watchlist.value = [...watchlist.value, ...taken];
   if (taken.length < add.length) showToast(`觀察清單最多 ${WATCH_MAX} 個，已加入 ${taken.length} 個`, 'error');
   return taken.length;

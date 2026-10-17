@@ -180,6 +180,8 @@ export function buildPrograms(allRows: Record<string, string>[], moe: MoeRecord[
         const sv = phases[p];
         if (mv?.kind === 'date' && sv.kind === 'date' && !sameDates(sv, mv)) {
           diffs.push({ phase: p, sheet: formatDateValue(sv), moe: m.phaseText[p] ?? '' });
+          // 試算表標★暫定、教育部已有確定日期 → 採用教育部日期
+          if (sv.tentative && !mv.tentative) phases[p] = mv;
         }
         // 試算表尚未公告但教育部已有日期 → 採用教育部日期
         if (mv?.kind === 'date' && (sv.kind === 'pending' || sv.kind === 'announced')) {

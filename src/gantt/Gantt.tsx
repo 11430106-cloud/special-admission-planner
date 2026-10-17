@@ -5,6 +5,7 @@ import { dayNum, shortDate } from '../lib/dates';
 import { formatDateValue } from '../lib/parse';
 import {
   abbrs,
+  clashes,
   compact,
   data,
   detailId,
@@ -32,12 +33,12 @@ interface Tip {
 }
 const tip = { set: (_t: Tip | null) => {} };
 
-function Bar({ p, k, r, px }: { p: Program; k: PhaseKey; r: Range; px: number }) {
+function Bar({ p, k, r, px, clash }: { p: Program; k: PhaseKey; r: Range; px: number; clash?: string }) {
   const v = p.phases[k];
   if (v.kind !== 'date') return null;
   const x = xOf(v.start, r, px);
   const days = dayNum(v.end) - dayNum(v.start) + 1;
-  const label = `${PHASE_LABEL[k]} ${formatDateValue(v)}`;
+  const label = `${PHASE_LABEL[k]} ${formatDateValue(v)}${clash ? `，${clash}` : ''}`;
   const single = days === 1;
   const w = days * px;
   const show = (e: PointerEvent | FocusEvent) => {
@@ -48,7 +49,7 @@ function Bar({ p, k, r, px }: { p: Program; k: PhaseKey; r: Range; px: number })
   return (
     <button
       type="button"
-      class={`bar bar-${k}${single ? ' bar-single' : ''}${v.tentative ? ' tentative' : ''}`}
+      class={`bar bar-${k}${single ? ' bar-single' : ''}${v.tentative ? ' tentative' : ''}${clash ? ' clash' : ''}`}
       style={single ? { left: `${x + px / 2}px` } : { left: `${x}px`, width: `${w}px` }}
       aria-label={label}
       onPointerEnter={show}
@@ -83,6 +84,7 @@ const Row = memo(function Row({
   compactMode,
   watched,
   preview,
+  clash,
 }: {
   p: Program;
   status: Status;
@@ -92,11 +94,18 @@ const Row = memo(function Row({
   compactMode: boolean;
   watched: boolean;
   preview: boolean;
+  /** 撞期提示，例如「與臺大資安撞期」 */
+  clash?: { text: string; sure: boolean };
 }) {
   const hasDates = PHASES.some((k) => p.phases[k].kind === 'date');
   const notOffered = status.tone === 'none' && status.label === '本年度未招生';
   const full = `${p.school} ${p.deptDisplay}`;
-  const badge = <span class={`badge tone-${status.tone}`}>{status.label}</span>;
+  const badge = (
+    <span class={`badge tone-${status.tone}`}>
+      {status.label}
+      {clash && <span class={`clash-tag${clash.sure ? ' sure' : ''}`}>{clash.sure ? '撞期' : '可能撞期'}</span>}
+    </span>
+  );
   const watchBtn = (
     <button
       type="button"
@@ -168,7 +177,7 @@ const Row = memo(function Row({
       )}
       <div class="g-time">
         {hasDates ? (
-          PHASES.map((k) => <Bar key={k} p={p} k={k} r={r} px={px} />)
+          PHASES.map((k) => <Bar key={k} p={p} k={k} r={r} px={px} clash={k === 'exam' ? clash?.text : undefined} />)
         ) : (
           <span class="g-empty" style={{ left: `${Math.max(todayX + 8, 8)}px` }}>
             {notOffered ? '本年度未招生' : '尚未公告'}
@@ -219,6 +228,16 @@ export function Gantt() {
   const groups = rows.value;
   const st = statuses.value;
   const isCompact = compact.value;
+  const clashBy = clashes.value.byId;
+  const ab = abbrs.value;
+  const clashText = (id: string) => {
+    const m = clashBy.get(id);
+    if (!m) return undefined;
+    const sure = [...m].filter(([, v]) => v).map(([o]) => ab.get(o));
+    const maybe = [...m].filter(([, v]) => !v).map(([o]) => ab.get(o));
+    const text = [sure.length && `與${sure.join('、')}撞期`, maybe.length && `與${maybe.join('、')}可能撞期`].filter(Boolean).join('；');
+    return { text, sure: sure.length > 0 };
+  };
 
   return (
     <div
@@ -275,7 +294,7 @@ export function Gantt() {
       </div>
       <div class="g-body" role="rowgroup">
         {groups.watched.map((p) => (
-          <Row key={p.id} p={p} status={st.get(p.id)!} r={r} px={px} todayX={todayX} compactMode={isCompact} watched preview={false} />
+          <Row key={p.id} p={p} status={st.get(p.id)!} r={r} px={px} todayX={todayX} compactMode={isCompact} watched preview={false} clash={clashText(p.id)} />
         ))}
         {groups.preview.length > 0 && (
           <div class="g-sep" role="row">
