@@ -32,7 +32,16 @@ export interface BrochureExam {
   exam: string;
   note?: string;
 }
-export type BrochureFile = Record<string, { source: string; checkedAt: string; depts: Record<string, BrochureExam> }>;
+export type BrochureFile = Record<
+  string,
+  {
+    source: string;
+    checkedAt: string;
+    /** 簡章重要日程表的全校日期（同格式），套用到 depts 內列出的校系 */
+    schedule?: Partial<Record<'announce' | 'register' | 'result', string>>;
+    depts: Record<string, BrochureExam>;
+  }
+>;
 
 export function brochureExamValue(e: BrochureExam): Program['phases']['exam'] {
   if (e.exam === 'none') return { kind: 'announced', text: '書面審查，不面試' };
@@ -212,6 +221,8 @@ export function buildPrograms(allRows: Record<string, string>[], moe: MoeRecord[
     let examSource: Program['examSource'];
     if (checked) {
       phases.exam = brochureExamValue(checked);
+      for (const [k, v] of Object.entries(brochure[school].schedule ?? {}))
+        phases[k as PhaseKey] = brochureExamValue({ exam: v });
       examSource = { url: brochure[school].source, checkedAt: brochure[school].checkedAt, ...(checked.note ? { note: checked.note } : {}) };
     }
 
