@@ -40,7 +40,6 @@ export interface TodoView {
 
 interface TodoProgram {
   stage1?: string;
-  notice?: string;
   phases: Record<'register' | 'exam' | 'result', { kind: string; start?: string; end?: string }>;
 }
 
@@ -60,8 +59,6 @@ export function todoView(p: TodoProgram, step: number, today: string): TodoView 
   if (reg.kind === 'date' && reg.end && today > reg.end) {
     if (stage1) return { mode: 'waiting', urgent: false, max: TODO_MAX, label: `${md(stage1)}複試名單`, short: md(stage1) };
     const exam = p.phases.exam;
-    if (!stage1 && p.notice && today < p.notice)
-      return { mode: 'waiting', urgent: false, max: TODO_MAX, label: `${md(p.notice)}面試公告`, short: md(p.notice) };
     if (!stage1 && exam.kind === 'date' && exam.start && today <= (exam.end ?? exam.start))
       return { mode: 'waiting', urgent: false, max: TODO_MAX, label: `${md(exam.start)}面試`, short: md(exam.start) };
     if (single && resultDate) return { mode: 'waiting', urgent: false, max: TODO_MAX, label: `${md(resultDate)}放榜`, short: md(resultDate) };
