@@ -92,7 +92,7 @@ export function deserialize(raw: string): Settings {
     else if (k === 'u') s.todoOn = v !== '0';
     else if (k === 'q') {
       for (const item of v.split(',')) {
-        const m = /^([0-9a-z]+)-([1-4])$/.exec(item);
+        const m = /^([0-9a-z]+)-([1-5])$/.exec(item);
         if (m) s.todo[m[1]] = Number(m[2]);
       }
     }

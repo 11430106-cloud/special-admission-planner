@@ -31,6 +31,8 @@ import type { MoeRecord } from './moe';
 export interface BrochureExam {
   exam: string;
   note?: string;
+  /** 一階放榜（第一階段通過名單公告）；none = 單階段 */
+  stage1?: string;
 }
 export type BrochureFile = Record<
   string,
@@ -38,7 +40,7 @@ export type BrochureFile = Record<
     source: string;
     checkedAt: string;
     /** 簡章重要日程表的全校日期（同格式），套用到 depts 內列出的校系 */
-    schedule?: Partial<Record<'announce' | 'register' | 'result', string>>;
+    schedule?: Partial<Record<'announce' | 'register' | 'result' | 'stage1', string>>;
     depts: Record<string, BrochureExam>;
   }
 >;
@@ -219,10 +221,13 @@ export function buildPrograms(allRows: Record<string, string>[], moe: MoeRecord[
 
     const checked = brochure[school]?.depts[`${dept}|${plan}`];
     let examSource: Program['examSource'];
+    let stage1: Program['stage1'];
     if (checked) {
       phases.exam = brochureExamValue(checked);
-      for (const [k, v] of Object.entries(brochure[school].schedule ?? {}))
-        phases[k as PhaseKey] = brochureExamValue({ exam: v });
+      const { stage1: schoolStage1, ...schedule } = brochure[school].schedule ?? {};
+      for (const [k, v] of Object.entries(schedule)) phases[k as PhaseKey] = brochureExamValue({ exam: v });
+      const s1 = checked.stage1 ?? (checked.exam === 'none' ? 'none' : schoolStage1);
+      if (s1) stage1 = s1;
       examSource = { url: brochure[school].source, checkedAt: brochure[school].checkedAt, ...(checked.note ? { note: checked.note } : {}) };
     }
 
@@ -246,6 +251,7 @@ export function buildPrograms(allRows: Record<string, string>[], moe: MoeRecord[
       note: t('備註'),
       moe: moeInfo,
       ...(examSource ? { examSource } : {}),
+      ...(stage1 ? { stage1 } : {}),
       suspect,
     };
   });

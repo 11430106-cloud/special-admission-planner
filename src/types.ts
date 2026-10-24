@@ -58,6 +58,8 @@ export interface Program {
   moe: MoeInfo | null;
   /** 考試日期已逐份核對簡章 */
   examSource?: { url: string; checkedAt: string; note?: string };
+  /** 一階放榜日（YYYY-MM-DD，依簡章）；none = 單階段，沒有一階放榜 */
+  stage1?: string;
   /** 日期與同列其他階段差距過大，疑似年份打錯 */
   suspect: PhaseKey[];
 }

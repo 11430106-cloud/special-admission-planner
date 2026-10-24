@@ -66,7 +66,16 @@ export function DetailDrawer() {
 
         <h3>時程</h3>
         <ul class="phase-list">
-          {PHASES.map((k) => (
+          {PHASES.flatMap((k) => [
+            ...(k === 'exam' && p.stage1 && p.stage1 !== 'none'
+              ? [
+                  <li key="stage1">
+                    <span class="phase-mk" />
+                    <span class="phase-name">複試名單</span>
+                    <span class="phase-date">{p.stage1.replace(/-/g, '/')}</span>
+                  </li>,
+                ]
+              : []),
             <li key={k}>
               <span class="phase-mk">
                 <i class={`mk mk-${k}${p.phases[k].kind === 'date' && (p.phases[k] as any).tentative ? ' tentative' : ''}`} />
@@ -80,8 +89,8 @@ export function DetailDrawer() {
               )}
               {k === 'exam' && p.examSource?.note && <span class="muted small">{p.examSource.note}</span>}
               {p.suspect?.includes(k) && <span class="badge tone-urgent">疑似年份錯誤</span>}
-            </li>
-          ))}
+            </li>,
+          ])}
         </ul>
         {diffs.length > 0 && (
           <div class="notice">

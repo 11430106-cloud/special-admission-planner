@@ -131,9 +131,8 @@ const Row = memo(function Row({
   );
   const link =
     p.links.length > 0 ? (
-      <button type="button" class="link-btn" onClick={() => (linksId.value = p.id)} aria-label={`${full} 連結`}>
+      <button type="button" class="link-btn" onClick={() => (linksId.value = p.id)} aria-label={`${full} 連結`} title="連結">
         <Icon name="link" size={16} />
-        <span class="link-btn-text">連結</span>
       </button>
     ) : (
       <span class="muted">—</span>
