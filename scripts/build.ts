@@ -33,8 +33,6 @@ export interface BrochureExam {
   note?: string;
   /** 一階放榜（第一階段通過名單公告）；none = 單階段 */
   stage1?: string;
-  /** 不篩選的學系公告面試順序、地點的日期 */
-  notice?: string;
 }
 export type BrochureFile = Record<
   string,
@@ -224,14 +222,12 @@ export function buildPrograms(allRows: Record<string, string>[], moe: MoeRecord[
     const checked = brochure[school]?.depts[`${dept}|${plan}`];
     let examSource: Program['examSource'];
     let stage1: Program['stage1'];
-    let notice: Program['notice'];
     if (checked) {
       phases.exam = brochureExamValue(checked);
       const { stage1: schoolStage1, ...schedule } = brochure[school].schedule ?? {};
       for (const [k, v] of Object.entries(schedule)) phases[k as PhaseKey] = brochureExamValue({ exam: v });
       const s1 = checked.stage1 ?? (checked.exam === 'none' ? 'none' : schoolStage1);
       if (s1) stage1 = s1;
-      if (checked.notice) notice = checked.notice;
       examSource = { url: brochure[school].source, checkedAt: brochure[school].checkedAt, ...(checked.note ? { note: checked.note } : {}) };
     }
 
@@ -256,7 +252,6 @@ export function buildPrograms(allRows: Record<string, string>[], moe: MoeRecord[
       moe: moeInfo,
       ...(examSource ? { examSource } : {}),
       ...(stage1 ? { stage1 } : {}),
-      ...(notice ? { notice } : {}),
       suspect,
     };
   });
