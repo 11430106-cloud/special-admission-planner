@@ -60,6 +60,8 @@ export interface Program {
   examSource?: { url: string; checkedAt: string; note?: string };
   /** 一階放榜日（YYYY-MM-DD，依簡章）；none = 單階段，沒有一階放榜 */
   stage1?: string;
+  /** 不篩選、所有考生都面試的學系，公告面試順序與地點的日期 */
+  notice?: string;
   /** 日期與同列其他階段差距過大，疑似年份打錯 */
   suspect: PhaseKey[];
 }

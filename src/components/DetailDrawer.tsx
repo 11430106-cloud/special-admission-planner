@@ -76,6 +76,15 @@ export function DetailDrawer() {
                   </li>,
                 ]
               : []),
+            ...(k === 'exam' && p.notice
+              ? [
+                  <li key="notice">
+                    <span class="phase-mk" />
+                    <span class="phase-name">面試公告</span>
+                    <span class="phase-date">{p.notice.replace(/-/g, '/')}</span>
+                  </li>,
+                ]
+              : []),
             <li key={k}>
               <span class="phase-mk">
                 <i class={`mk mk-${k}${p.phases[k].kind === 'date' && (p.phases[k] as any).tentative ? ' tentative' : ''}`} />

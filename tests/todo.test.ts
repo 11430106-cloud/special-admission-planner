@@ -54,6 +54,11 @@ describe('待辦狀態隨日期變化', () => {
     expect(todoView(q, 4, '2026-11-20')).toMatchObject({ mode: 'waiting', label: '12/4面試' });
     expect(todoView(q, 4, '2026-12-16')).toMatchObject({ mode: 'result', label: '放榜' });
   });
+  it('不篩選但有面試公告日：先顯示面試公告', () => {
+    const q = { ...p, stage1: 'none', notice: '2026-11-20' };
+    expect(todoView(q, 4, '2026-11-18')).toMatchObject({ mode: 'waiting', label: '11/20面試公告' });
+    expect(todoView(q, 4, '2026-11-20')).toMatchObject({ mode: 'waiting', label: '12/4面試' });
+  });
   it('單階段（不面試）以放榜日為準', () => {
     const q = { ...p, stage1: 'none', phases: { ...p.phases, exam: { kind: 'announced' } } };
     expect(todoView(q, 0, '2026-11-20')).toMatchObject({ mode: 'waiting', label: '12/16放榜' });
