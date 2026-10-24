@@ -61,6 +61,40 @@ export function setFeeOverride(id: string, value: number | null) {
   }
 }
 
+/** 待辦進度（cookie）與待辦欄開關 */
+export const todo = signal<Record<string, number>>({});
+export const todoOn = signal(true);
+export function setTodoStep(id: string, step: number) {
+  const next = { ...todo.value };
+  if (step > 0) next[id] = step;
+  else delete next[id];
+  todo.value = next;
+}
+
+// 備審連結：網址太長放不進 cookie，存 localStorage
+const PORTFOLIO_KEY = 'sag_portfolio';
+function loadPortfolio(): Record<string, string> {
+  try {
+    const v = JSON.parse(localStorage.getItem(PORTFOLIO_KEY) ?? '{}');
+    return v && typeof v === 'object' ? v : {};
+  } catch {
+    return {};
+  }
+}
+export const portfolio = signal<Record<string, string>>(loadPortfolio());
+export const portfolioId = signal<string | null>(null);
+export function setPortfolio(id: string, url: string | null) {
+  const next = { ...portfolio.value };
+  if (url) next[id] = url;
+  else delete next[id];
+  portfolio.value = next;
+  try {
+    localStorage.setItem(PORTFOLIO_KEY, JSON.stringify(next));
+  } catch {
+    showToast('無法保存備審連結', 'error');
+  }
+}
+
 /** 濃縮模式：資訊欄只留「師大資工＋連結」與即時狀態 */
 export const compact = signal(false);
 /** 使用者是否手動切換過濃縮模式；沒有時手機預設開啟 */
@@ -235,6 +269,13 @@ export function applySettings(s: Settings, m: Meta | null) {
   const sel = data.value ? sanitizeSelection(s.sel, data.value.options) : s.sel;
   filters.value = { sel, showNotOffered: s.showNotOffered };
   watchlist.value = migrateIds(s.watchlist, aliases, valid).favorites;
+  todo.value = Object.fromEntries(
+    Object.entries(s.todo).flatMap(([id, n]) => {
+      const to = migrateIds([id], aliases, valid).favorites[0];
+      return to ? [[to, n]] : [];
+    }),
+  );
+  todoOn.value = s.todoOn;
   theme.value = s.theme;
   if (s.scale) scale.value = s.scale;
   calendarId.value = s.calendarId;
@@ -268,6 +309,8 @@ export const currentSettings = (): Settings => ({
   compact: compactExplicit.value ? compact.value : null,
   identity: identity.value,
   clashDaily: clashDaily.value,
+  todoOn: todoOn.value,
+  todo: todo.value,
 });
 
 let saveTimer: ReturnType<typeof setTimeout> | undefined;

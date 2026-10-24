@@ -21,6 +21,10 @@ export interface Settings {
   identity: 'general' | 'midLow' | 'low';
   /** 每天第一次開啟時跳出撞期視窗 */
   clashDaily: boolean;
+  /** 待辦欄是否顯示 */
+  todoOn: boolean;
+  /** 各系待辦進度（只存 1 以上） */
+  todo: Record<string, number>;
 }
 
 const DIM_KEY: Record<Dimension, string> = {
@@ -42,6 +46,8 @@ export const defaultSettings = (): Settings => ({
   compact: null,
   identity: 'general',
   clashDaily: true,
+  todoOn: true,
+  todo: {},
 });
 
 export function serialize(s: Settings): string {
@@ -57,6 +63,9 @@ export function serialize(s: Settings): string {
   if (s.scale) seg.push(`z:${s.scale === 'week' ? 'w' : 'm'}`);
   seg.push(`n:${s.showNotOffered ? 1 : 0}`);
   if (!s.clashDaily) seg.push('x:0');
+  if (!s.todoOn) seg.push('u:0');
+  const todo = Object.entries(s.todo).filter(([, n]) => n > 0);
+  if (todo.length) seg.push(`q:${todo.map(([id, n]) => `${id}-${n}`).join(',')}`);
   // 日曆 ID 含「.」，需跳脫以免與區段分隔符衝突
   if (s.calendarId) seg.push(`g:${encodeURIComponent(s.calendarId).replace(/\./g, '%2E')}`);
   return seg.join('.');
@@ -80,6 +89,13 @@ export function deserialize(raw: string): Settings {
     else if (k === 'z') s.scale = v === 'w' ? 'week' : v === 'm' ? 'month' : null;
     else if (k === 'n') s.showNotOffered = v === '1';
     else if (k === 'x') s.clashDaily = v !== '0';
+    else if (k === 'u') s.todoOn = v !== '0';
+    else if (k === 'q') {
+      for (const item of v.split(',')) {
+        const m = /^([0-9a-z]+)-([1-4])$/.exec(item);
+        if (m) s.todo[m[1]] = Number(m[2]);
+      }
+    }
     else if (k === 'g') {
       try {
         s.calendarId = decodeURIComponent(v) || null;

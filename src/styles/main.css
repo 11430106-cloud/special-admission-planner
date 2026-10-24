@@ -591,9 +591,15 @@ h3 {
 }
 /* ══ 甘特圖 ════════════════════════════════════════ */
 .gantt {
-  --info-w: 720px;
+  --info-base: 720px;
   --row-h: 48px;
   --info-cols: 32px 176px 200px minmax(0, 1fr) 40px 72px;
+  /* 資訊欄右側：待辦（側欄收合時）與備審連結 */
+  --todo-w: 92px;
+  --port-w: 56px;
+  --extra-cols: var(--port-w);
+  --extra-w: calc(var(--port-w) + 8px);
+  --info-w: calc(var(--info-base) + var(--extra-w));
   position: relative;
   flex: 1;
   min-height: 0;
@@ -618,7 +624,7 @@ h3 {
   left: 0;
   flex: none;
   display: grid;
-  grid-template-columns: var(--info-cols);
+  grid-template-columns: var(--info-cols) var(--extra-cols);
   align-items: center;
   gap: 8px;
   width: var(--info-w);
@@ -786,7 +792,7 @@ h3 {
 
 /* 濃縮模式：簡稱＋連結圖示，下一行即時狀態 */
 .gantt.compact {
-  --info-w: 172px;
+  --info-base: 172px;
   --info-cols: minmax(0, 1fr);
 }
 .gantt.compact .g-head-info,
@@ -1784,6 +1790,107 @@ h3 {
   font-size: 13px;
 }
 
+/* 待辦與備審連結 */
+.gantt.with-todo {
+  --extra-cols: var(--todo-w) var(--port-w);
+  --extra-w: calc(var(--todo-w) + var(--port-w) + 16px);
+}
+.c-todo,
+.c-port {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.c-port {
+  gap: 2px;
+}
+.todo-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.todo-btn:hover,
+.todo-btn[aria-expanded='true'] {
+  border-color: var(--fg);
+}
+.todo-btn:not(.step-0) {
+  color: var(--fg);
+}
+.todo-btn.step-4 {
+  border-color: var(--fg);
+}
+.todo-label {
+  white-space: nowrap;
+}
+.todo-bars {
+  display: flex;
+  gap: 2px;
+  width: 100%;
+}
+.todo-bars i {
+  flex: 1;
+  height: 3px;
+  background: var(--border);
+}
+.todo-bars i.on {
+  background: var(--fg);
+}
+.todo-menu {
+  position: fixed;
+  right: auto;
+  z-index: 40;
+  min-width: 160px;
+}
+.todo-menu .menu-item:disabled {
+  color: var(--muted);
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.port-open,
+.port-edit,
+.port-add {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.port-open {
+  color: var(--fg);
+}
+.port-open:hover,
+.port-edit:hover,
+.port-add:hover {
+  background: var(--surface);
+  color: var(--fg);
+}
+.port-error {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--alert);
+}
+.port-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+
 /* 手機才顯示的「更多」選單 */
 .phone-only {
   display: none !important;
@@ -1824,20 +1931,58 @@ h3 {
   }
 }
 
-/* ══ 資訊欄：依圖表區寬度（不是視窗寬度）══════════ */
+/* ══ 資訊欄：依圖表區寬度（不是視窗寬度）══════════
+ * 待辦欄開啟時多佔約 170px，提早切換到較窄的版型 */
+@container chart (max-width: 1279px) {
+  .gantt.with-todo:not(.compact) {
+    --info-base: 540px;
+    --info-cols: 32px 168px minmax(0, 1fr) 40px 72px;
+  }
+  .with-todo .g-info .c-cluster,
+  .with-todo .g-head-info .c-cluster {
+    display: none;
+  }
+}
 @container chart (max-width: 1099px) {
   .gantt {
-    --info-w: 540px;
+    --info-base: 540px;
     --info-cols: 32px 168px minmax(0, 1fr) 40px 72px;
   }
   .g-info .c-cluster,
   .g-head-info .c-cluster {
     display: none;
   }
+  .gantt.with-todo:not(.compact) {
+    --info-base: 290px;
+    --info-cols: 32px minmax(0, 1fr) 40px;
+  }
+  .with-todo .g-info .c-school,
+  .with-todo .g-info .c-quota,
+  .with-todo .g-head-info .c-school,
+  .with-todo .g-head-info .c-quota {
+    display: none;
+  }
+  .with-todo .dept-sub {
+    display: flex;
+    align-items: center;
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .with-todo .link-btn {
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+  }
+  .with-todo .link-btn-text {
+    display: none;
+  }
 }
 @container chart (max-width: 859px) {
   .gantt {
-    --info-w: 290px;
+    --info-base: 290px;
     --info-cols: 32px minmax(0, 1fr) 40px;
   }
   .g-info .c-school,
@@ -1899,12 +2044,35 @@ h3 {
     gap: 4px;
   }
   .gantt {
-    --info-w: min(52vw, 220px);
+    --info-base: min(52vw, 220px);
     --row-h: 60px;
     --info-cols: 28px minmax(0, 1fr) 36px;
   }
   .gantt.compact {
-    --info-w: 160px;
+    --info-base: 160px;
+  }
+  .gantt {
+    --todo-w: 40px;
+    --port-w: 30px;
+  }
+  .gantt.compact.with-todo {
+    --info-base: 136px;
+  }
+  .todo-label,
+  .c-port .port-open {
+    display: none;
+  }
+  .c-port .port-edit {
+    color: var(--fg);
+  }
+  .todo-btn {
+    padding: 6px 4px;
+  }
+  .todo-bars {
+    flex-direction: column-reverse;
+  }
+  .todo-bars i {
+    height: 4px;
   }
   .gantt.compact .c-name .badge {
     font-size: 11px;

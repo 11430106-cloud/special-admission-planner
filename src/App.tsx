@@ -9,8 +9,10 @@ import { LinksModal } from './components/LinksModal';
 import { SettingsModal } from './components/OtherModals';
 import { MoreMenu } from './components/MoreMenu';
 import { ThemeMenu } from './components/ThemeMenu';
+import { PortfolioModal } from './components/TodoCells';
 import { Gantt } from './gantt/Gantt';
 import {
+  todoOn,
   clashes,
   openClash,
   compact,
@@ -101,6 +103,18 @@ function TopBar() {
       </label>
       <div class="actions">
         <ClashButton />
+        {!sidebarOpen.value && (
+          <button
+            type="button"
+            class={`icon-btn${todoOn.value ? ' on' : ''}`}
+            aria-pressed={todoOn.value}
+            aria-label="待辦事項"
+            title="待辦事項"
+            onClick={() => (todoOn.value = !todoOn.value)}
+          >
+            <Icon name="todo" />
+          </button>
+        )}
         <button
           type="button"
           class={`icon-btn${compact.value ? ' on' : ''}`}
@@ -167,6 +181,7 @@ export function App() {
         </div>
       </div>
       <LinksModal />
+      <PortfolioModal />
       <DetailDrawer />
       {modal.value === 'calendar' && <CalendarModal />}
       {modal.value === 'settings' && <SettingsModal />}

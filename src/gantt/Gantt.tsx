@@ -5,6 +5,8 @@ import { dayNum, shortDate } from '../lib/dates';
 import { formatDateValue } from '../lib/parse';
 import {
   abbrs,
+  sidebarOpen,
+  todoOn,
   clashes,
   compact,
   data,
@@ -21,6 +23,7 @@ import {
 import type { PhaseKey, Program } from '../types';
 import { PHASE_LABEL, PHASES } from '../types';
 import { Icon } from '../components/Icon';
+import { PortfolioCell, TodoCell } from '../components/TodoCells';
 import { computeRange, dayTicks, monthTicks, PX_PER_DAY, xOf, type Range } from './scale';
 import type { Status } from './status';
 
@@ -85,6 +88,7 @@ const Row = memo(function Row({
   watched,
   preview,
   clash,
+  showTodo,
 }: {
   p: Program;
   status: Status;
@@ -96,10 +100,17 @@ const Row = memo(function Row({
   preview: boolean;
   /** 撞期提示，例如「與臺大資安撞期」 */
   clash?: { text: string; sure: boolean };
+  showTodo: boolean;
 }) {
   const hasDates = PHASES.some((k) => p.phases[k].kind === 'date');
-  const notOffered = status.tone === 'none' && status.label === '本年度未招生';
   const full = `${p.school} ${p.deptDisplay}`;
+  const extra = (
+    <>
+      {showTodo && (watched ? <TodoCell id={p.id} name={full} /> : <span class="c-todo" />)}
+      {watched ? <PortfolioCell id={p.id} name={full} /> : <span class="c-port" />}
+    </>
+  );
+  const notOffered = status.tone === 'none' && status.label === '本年度未招生';
   const badge = (
     <span class={`badge tone-${status.tone}`}>
       {status.label}
@@ -148,6 +159,7 @@ const Row = memo(function Row({
               )}
             </div>
           </div>
+          {extra}
         </div>
       ) : (
         <div class="g-info" role="rowheader">
@@ -173,6 +185,7 @@ const Row = memo(function Row({
             {p.quota ?? <span class="muted">{p.quotaText}</span>}
           </span>
           <span class="c-link">{link}</span>
+          {extra}
         </div>
       )}
       <div class="g-time">
@@ -228,6 +241,7 @@ export function Gantt() {
   const groups = rows.value;
   const st = statuses.value;
   const isCompact = compact.value;
+  const showTodo = todoOn.value && !sidebarOpen.value;
   const clashBy = clashes.value.byId;
   const ab = abbrs.value;
   const clashText = (id: string) => {
@@ -241,7 +255,7 @@ export function Gantt() {
 
   return (
     <div
-      class={`gantt${isCompact ? ' compact' : ''}`}
+      class={`gantt${isCompact ? ' compact' : ''}${showTodo ? ' with-todo' : ''}`}
       ref={scroller}
       role="table"
       aria-label="招生時程甘特圖"
@@ -256,7 +270,11 @@ export function Gantt() {
       <div class="g-head" role="row">
         <div class="g-head-info" role="columnheader">
           {isCompact ? (
-            <span class="c-name">系所</span>
+            <>
+              <span class="c-name">系所</span>
+              {showTodo && <span class="c-todo">待辦</span>}
+              <span class="c-port">備審</span>
+            </>
           ) : (
             <>
               <span aria-hidden="true" />
@@ -265,6 +283,8 @@ export function Gantt() {
               <span class="c-dept">系所</span>
               <span class="c-quota">名額</span>
               <span class="c-link">連結</span>
+              {showTodo && <span class="c-todo">待辦</span>}
+              <span class="c-port">備審</span>
             </>
           )}
         </div>
@@ -294,7 +314,7 @@ export function Gantt() {
       </div>
       <div class="g-body" role="rowgroup">
         {groups.watched.map((p) => (
-          <Row key={p.id} p={p} status={st.get(p.id)!} r={r} px={px} todayX={todayX} compactMode={isCompact} watched preview={false} clash={clashText(p.id)} />
+          <Row key={p.id} p={p} status={st.get(p.id)!} r={r} px={px} todayX={todayX} compactMode={isCompact} watched preview={false} clash={clashText(p.id)} showTodo={showTodo} />
         ))}
         {groups.preview.length > 0 && (
           <div class="g-sep" role="row">
@@ -302,7 +322,7 @@ export function Gantt() {
           </div>
         )}
         {groups.preview.map((p) => (
-          <Row key={p.id} p={p} status={st.get(p.id)!} r={r} px={px} todayX={todayX} compactMode={isCompact} watched={false} preview />
+          <Row key={p.id} p={p} status={st.get(p.id)!} r={r} px={px} todayX={todayX} compactMode={isCompact} watched={false} preview showTodo={showTodo} />
         ))}
         {list.length === 0 && <div class="g-none">{watchlist.value.length ? '沒有符合的系所' : '尚未加入任何系所'}</div>}
       </div>
