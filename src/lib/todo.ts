@@ -40,7 +40,7 @@ export interface TodoView {
 
 interface TodoProgram {
   stage1?: string;
-  phases: Record<'register' | 'exam' | 'result', { kind: string; start?: string; end?: string }>;
+  phases: Record<'register' | 'exam' | 'result', { kind: string; start?: string; end?: string; tentative?: boolean }>;
 }
 
 const days = (a: string, b: string) => (Date.parse(`${a}T00:00:00Z`) - Date.parse(`${b}T00:00:00Z`)) / 864e5;
@@ -56,7 +56,9 @@ export function todoView(p: TodoProgram, step: number, today: string): TodoView 
   if (stage1 && today >= stage1) return { mode: 'result', urgent: false, max: TODO_MAX, label: '複試名單公布', passed: '進入複試', short: '名單' };
   if (!stage1 && single && resultDate && today >= resultDate) return { mode: 'result', urgent: false, max: TODO_MAX, label: '放榜', passed: '錄取', short: '放榜' };
 
-  if (reg.kind === 'date' && reg.end && today > reg.end) {
+  // 報名日期暫定時不鎖：不限制報名前只能到備審，截止後也不自動完成
+  const sure = reg.kind === 'date' && !reg.tentative;
+  if (sure && reg.end && today > reg.end) {
     if (stage1) return { mode: 'waiting', urgent: false, max: TODO_MAX, label: `${md(stage1)}複試名單`, short: md(stage1) };
     const exam = p.phases.exam;
     if (!stage1 && exam.kind === 'date' && exam.start && today <= (exam.end ?? exam.start))
@@ -66,7 +68,7 @@ export function todoView(p: TodoProgram, step: number, today: string): TodoView 
   }
 
   const left = reg.kind === 'date' && reg.end ? days(reg.end, today) : null;
-  const before = reg.kind === 'date' && reg.start ? today < reg.start : false;
+  const before = sure && reg.start ? today < reg.start : false;
   return {
     mode: 'steps',
     urgent: step < TODO_MAX && left !== null && left >= 0 && left <= 3,

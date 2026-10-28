@@ -40,6 +40,11 @@ describe('待辦狀態隨日期變化', () => {
     expect(todoView(p, 0, '2026-10-20').max).toBe(1);
     expect(todoView(p, 1, '2026-10-21').max).toBe(4);
   });
+  it('報名日期暫定時照一般待辦，不限制也不自動完成', () => {
+    const q = { ...p, phases: { ...p.phases, register: { ...p.phases.register, tentative: true } } };
+    expect(todoView(q, 0, '2026-10-20')).toMatchObject({ mode: 'steps', max: 4 });
+    expect(todoView(q, 2, '2026-11-18')).toMatchObject({ mode: 'steps', max: 4 });
+  });
   it('截止前三天內未完成變紅，完成則不紅', () => {
     expect(todoView(p, 2, '2026-11-14').urgent).toBe(true);
     expect(todoView(p, 2, '2026-11-13').urgent).toBe(false);
