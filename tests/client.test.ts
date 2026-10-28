@@ -83,7 +83,7 @@ describe('cookie 設定', () => {
     s.scale = 'month';
     s.calendarId = 'xyz@group.calendar.google.com';
     s.todoOn = false;
-    s.todo = { abc1234: 2, '0ksl4r8': 4 };
+    s.todo = { abc1234: 2, '0ksl4r8': 14 };
     expect(deserialize(serialize(s))).toEqual(s);
   });
 

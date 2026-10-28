@@ -1,3 +1,4 @@
+import { isTodoValue } from '../lib/todo';
 import type { Dimension } from '../types';
 import { emptySelection, type Selection } from './filter';
 
@@ -92,8 +93,8 @@ export function deserialize(raw: string): Settings {
     else if (k === 'u') s.todoOn = v !== '0';
     else if (k === 'q') {
       for (const item of v.split(',')) {
-        const m = /^([0-9a-z]+)-([1-5])$/.exec(item);
-        if (m) s.todo[m[1]] = Number(m[2]);
+        const m = /^([0-9a-z]+)-(\d{1,2})$/.exec(item);
+        if (m && isTodoValue(Number(m[2]))) s.todo[m[1]] = Number(m[2]);
       }
     }
     else if (k === 'g') {

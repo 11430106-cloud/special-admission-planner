@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canMoveTo, normalizeUrl, todoView } from '../src/lib/todo';
+import { canMoveTo, encodeTodo, normalizeUrl, todoView } from '../src/lib/todo';
 
 describe('待辦進度', () => {
   it('往前一次一格，往回可跳多格', () => {
@@ -44,6 +44,13 @@ describe('待辦狀態隨日期變化', () => {
     const q = { ...p, phases: { ...p.phases, register: { ...p.phases.register, tentative: true } } };
     expect(todoView(q, 0, '2026-10-20')).toMatchObject({ mode: 'steps', max: 4 });
     expect(todoView(q, 2, '2026-11-18')).toMatchObject({ mode: 'steps', max: 4 });
+  });
+  it('報名前完成備審：備審排第一；報名期間：照原順序', () => {
+    expect(todoView(p, 0, '2026-10-20').steps[0]).toBe('備審完成');
+    expect(todoView(p, encodeTodo(1, true), '2026-10-25')).toMatchObject({ label: '備審完成', early: true });
+    expect(todoView(p, encodeTodo(2, true), '2026-10-25').label).toBe('報名');
+    expect(todoView(p, 0, '2026-10-25').steps[0]).toBe('報名');
+    expect(todoView(p, 3, '2026-10-25')).toMatchObject({ label: '備審完成', early: false });
   });
   it('截止前三天內未完成變紅，完成則不紅', () => {
     expect(todoView(p, 2, '2026-11-14').urgent).toBe(true);

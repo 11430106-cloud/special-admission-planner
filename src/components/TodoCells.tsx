@@ -1,7 +1,7 @@
 import { useSignal } from '@preact/signals';
 import { createPortal } from 'preact/compat';
 import { useEffect, useRef } from 'preact/hooks';
-import { canMoveTo, normalizeUrl, TODO_MAX, TODO_PASSED, TODO_STEPS, todoView } from '../lib/todo';
+import { canMoveTo, decodeTodo, encodeTodo, normalizeUrl, TODO_MAX, TODO_ORDER, TODO_PASSED, todoView } from '../lib/todo';
 import {
   abbrs,
   byId,
@@ -25,8 +25,10 @@ import { Modal } from './Modal';
  */
 export function TodoCell({ id, name }: { id: string; name: string }) {
   const p = byId.value.get(id)!;
-  const step = todo.value[id] ?? 0;
-  const view = todoView(p, step, today.value);
+  const raw = todo.value[id] ?? 0;
+  const { step } = decodeTodo(raw);
+  const view = todoView(p, raw, today.value);
+  const save = (to: number) => setTodoStep(id, encodeTodo(to, view.early));
   const pos = useSignal<{ top: number; left: number } | null>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -54,7 +56,7 @@ export function TodoCell({ id, name }: { id: string; name: string }) {
   const items: { label: string; checked: boolean; disabled: boolean; run: () => void }[] =
     view.mode === 'result'
       ? [
-          { label: '通過', checked: step === TODO_PASSED, disabled: step === TODO_PASSED, run: () => setTodoStep(id, TODO_PASSED) },
+          { label: '通過', checked: step === TODO_PASSED, disabled: step === TODO_PASSED, run: () => save(TODO_PASSED) },
           {
             label: '刪除',
             checked: false,
@@ -66,11 +68,11 @@ export function TodoCell({ id, name }: { id: string; name: string }) {
             },
           },
         ]
-      : ['未開始', ...TODO_STEPS].map((label, to) => ({
+      : ['未開始', ...view.steps].map((label, to) => ({
           label,
           checked: to === Math.min(step, TODO_MAX),
           disabled: !canMoveTo(Math.min(step, TODO_MAX), to, view.max),
-          run: () => setTodoStep(id, to),
+          run: () => save(to),
         }));
 
   const toggle = () => {
@@ -96,7 +98,7 @@ export function TodoCell({ id, name }: { id: string; name: string }) {
           <span class="todo-label">{label}</span>
           {short && <span class="todo-short">{short}</span>}
           <span class="todo-bars" aria-hidden="true">
-            {TODO_STEPS.map((_, i) => (
+            {TODO_ORDER.map((_, i) => (
               <i key={i} class="on" />
             ))}
           </span>
@@ -121,7 +123,7 @@ export function TodoCell({ id, name }: { id: string; name: string }) {
         {short && <span class="todo-short">{short}</span>}
         {view.mode === 'steps' && (
           <span class="todo-bars" aria-hidden="true">
-            {TODO_STEPS.map((_, i) => (
+            {TODO_ORDER.map((_, i) => (
               <i key={i} class={i < filled ? 'on' : ''} />
             ))}
           </span>
