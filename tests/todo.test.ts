@@ -24,6 +24,8 @@ describe('待辦進度', () => {
     expect(normalizeUrl('http://a.tw/x')).toBe('http://a.tw/x');
     expect(normalizeUrl('javascript:alert(1)')).toBeNull();
     expect(normalizeUrl('')).toBeNull();
+    expect(normalizeUrl('bad url here')).toBeNull();
+    expect(normalizeUrl('notaurl')).toBeNull();
   });
 });
 

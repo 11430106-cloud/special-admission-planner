@@ -1908,6 +1908,36 @@ h3 {
   background: var(--surface);
   color: var(--fg);
 }
+.port-many {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  width: auto;
+  padding: 0 3px;
+}
+.port-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.port-menu {
+  min-width: 200px;
+  max-width: 320px;
+}
+.port-menu .menu-item {
+  text-decoration: none;
+  color: var(--fg);
+}
+.port-menu-text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.port-row + .port-row {
+  margin-top: 8px;
+}
+.port-more {
+  margin-right: auto;
+}
 .port-error {
   margin: 6px 0 0;
   font-size: 13px;

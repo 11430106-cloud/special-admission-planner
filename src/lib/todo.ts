@@ -18,10 +18,11 @@ export const canMoveTo = (from: number, to: number, max: number = TODO_MAX) =>
 /** 備審連結只接受 http(s) */
 export function normalizeUrl(raw: string): string | null {
   const s = raw.trim();
-  if (!s) return null;
+  if (!s || /\s/.test(s)) return null;
   try {
     const u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(s) ? s : `https://${s}`);
-    return u.protocol === 'http:' || u.protocol === 'https:' ? u.href : null;
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
+    return /^[^.]+(\.[^.]+)+$/.test(u.hostname) ? u.href : null;
   } catch {
     return null;
   }

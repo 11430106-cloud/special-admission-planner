@@ -71,21 +71,29 @@ export function setTodoStep(id: string, step: number) {
   todo.value = next;
 }
 
-// 備審連結：網址太長放不進 cookie，存 localStorage
+// 備審連結：網址太長放不進 cookie，存 localStorage；每個系最多 5 個
 const PORTFOLIO_KEY = 'sag_portfolio';
-function loadPortfolio(): Record<string, string> {
+export const PORTFOLIO_MAX = 5;
+function loadPortfolio(): Record<string, string[]> {
   try {
     const v = JSON.parse(localStorage.getItem(PORTFOLIO_KEY) ?? '{}');
-    return v && typeof v === 'object' ? v : {};
+    if (!v || typeof v !== 'object') return {};
+    // 舊版只存一個字串
+    return Object.fromEntries(
+      Object.entries(v as Record<string, unknown>).flatMap(([id, x]) => {
+        const list = (Array.isArray(x) ? x : [x]).filter((u): u is string => typeof u === 'string' && !!u);
+        return list.length ? [[id, list.slice(0, PORTFOLIO_MAX)]] : [];
+      }),
+    );
   } catch {
     return {};
   }
 }
-export const portfolio = signal<Record<string, string>>(loadPortfolio());
+export const portfolio = signal<Record<string, string[]>>(loadPortfolio());
 export const portfolioId = signal<string | null>(null);
-export function setPortfolio(id: string, url: string | null) {
+export function setPortfolio(id: string, urls: string[]) {
   const next = { ...portfolio.value };
-  if (url) next[id] = url;
+  if (urls.length) next[id] = urls.slice(0, PORTFOLIO_MAX);
   else delete next[id];
   portfolio.value = next;
   try {
