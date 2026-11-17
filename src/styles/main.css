@@ -1908,6 +1908,32 @@ h3 {
   background: var(--surface);
   color: var(--fg);
 }
+.dropped-tag {
+  margin-left: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.fee-undrop {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-left: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--muted);
+  vertical-align: middle;
+  cursor: pointer;
+}
+.fee-undrop:hover {
+  background: var(--surface);
+  color: var(--fg);
+}
+.fee-table tr.dropped .link-like {
+  color: var(--muted);
+}
 .port-many {
   display: inline-flex;
   align-items: center;

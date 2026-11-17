@@ -1,6 +1,6 @@
 import { computeFees, formatNtd, sumFees, type Identity } from '../lib/fees';
 import type { Program } from '../types';
-import { abbrs, detailId, feeOverrides, fees, identity, modal, setFeeOverride, watched } from '../state/store';
+import { abbrs, detailId, droppedPrograms, feeOverrides, fees, identity, modal, setFeeOverride, undrop, watched } from '../state/store';
 import { Icon } from './Icon';
 import { Modal } from './Modal';
 
@@ -14,12 +14,18 @@ const STATUS_TEXT = { not_published: '未公告', not_found: '查無', missing: 
 
 export function FeeCalculator() {
   // 同校的系排在一起（依加入順序），第二系起的價格與限報系數才看得清楚
+  // 沒進入複試而移出清單的系也列入，只算第一階段
+  const watchIds = new Set(watched.value.map((p) => p.id));
+  const out = new Set(droppedPrograms.value.filter((p) => !watchIds.has(p.id)).map((p) => p.id));
+  const all = [...watched.value, ...droppedPrograms.value.filter((p) => out.has(p.id))];
   const order = new Map<string, number>();
-  watched.value.forEach((p) => order.has(p.school) || order.set(p.school, order.size));
-  const list: Program[] = [...watched.value].sort((a, b) => order.get(a.school)! - order.get(b.school)!);
+  all.forEach((p) => order.has(p.school) || order.set(p.school, order.size));
+  const list: Program[] = [...all].sort((a, b) => order.get(a.school)! - order.get(b.school)!);
   const ov = feeOverrides.value;
-  const computed = computeFees(list, fees.value, identity.value, ov);
-  const rows = list.map((p, i) => ({ p, f: computed[i] }));
+  const computed = computeFees(list, fees.value, identity.value, ov).map((f) =>
+    out.has(f.id) ? { ...f, stage2: null, payableStage2: null } : f,
+  );
+  const rows = list.map((p, i) => ({ p, f: computed[i], out: out.has(p.id) }));
   const total = sumFees(rows.map((r) => r.f));
   const hasStage2 = total.withStage2 !== total.stage1;
 
@@ -68,8 +74,8 @@ export function FeeCalculator() {
               </tr>
             </thead>
             <tbody>
-              {rows.map(({ p, f }) => (
-                <tr key={p.id} class={f.overLimit ? 'over' : undefined}>
+              {rows.map(({ p, f, out: isOut }) => (
+                <tr key={p.id} class={[f.overLimit && 'over', isOut && 'dropped'].filter(Boolean).join(' ') || undefined}>
                   <td>
                     <button
                       type="button"
@@ -83,6 +89,20 @@ export function FeeCalculator() {
                       {abbrs.value.get(p.id)}
                     </button>
                     {f.overLimit && <span class="warn-tag">限報 {f.maxDepts} 系</span>}
+                    {isOut && (
+                      <>
+                        <span class="dropped-tag">未進入複試</span>
+                        <button
+                          type="button"
+                          class="fee-undrop"
+                          onClick={() => undrop(p.id)}
+                          aria-label={`從報名費計算移除 ${p.school} ${p.deptDisplay}`}
+                          title="從計算移除"
+                        >
+                          <Icon name="close" size={14} />
+                        </button>
+                      </>
+                    )}
                   </td>
                   <td class="num">
                     {f.payable !== null && !f.overridden ? (

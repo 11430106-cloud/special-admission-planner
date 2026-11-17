@@ -8,7 +8,7 @@ import {
   portfolio,
   portfolioId,
   PORTFOLIO_MAX,
-  removeFromWatch,
+  dropFromWatch,
   setPortfolio,
   setTodoStep,
   showToast,
@@ -75,7 +75,7 @@ export function TodoCell({ id, name }: { id: string; name: string }) {
             checked: false,
             disabled: false,
             run: () => {
-              removeFromWatch([id]);
+              dropFromWatch(id);
               setTodoStep(id, 0);
               showToast(`已將 ${abbrs.value.get(id) ?? name} 移出觀察清單`, 'ok');
             },

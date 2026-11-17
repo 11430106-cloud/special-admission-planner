@@ -218,6 +218,19 @@ export const rows = computed(() => {
 
 export const visible = computed(() => [...rows.value.watched, ...rows.value.preview]);
 
+/** 沒進入複試（或未錄取）而移出觀察清單的系：報名費計算仍列入，只算第一階段 */
+export const dropped = signal<string[]>([]);
+export const droppedPrograms = computed(() =>
+  dropped.value.map((id) => byId.value.get(id)).filter((p): p is Program => !!p),
+);
+export function dropFromWatch(id: string) {
+  removeFromWatch([id]);
+  if (!dropped.value.includes(id)) dropped.value = [...dropped.value, id];
+}
+export function undrop(id: string) {
+  dropped.value = dropped.value.filter((x) => x !== id);
+}
+
 export function toggleWatch(id: string) {
   if (watchSet.value.has(id)) {
     watchlist.value = watchlist.value.filter((x) => x !== id);
@@ -228,6 +241,7 @@ export function toggleWatch(id: string) {
     return;
   }
   notifyClash([id]);
+  undrop(id);
   watchlist.value = [...watchlist.value, id];
 }
 
@@ -246,6 +260,7 @@ export function addToWatch(ids: string[]): number {
   const room = WATCH_MAX - set.size;
   const taken = add.slice(0, Math.max(0, room));
   if (taken.length) notifyClash(taken);
+  if (taken.some((id) => dropped.value.includes(id))) dropped.value = dropped.value.filter((id) => !taken.includes(id));
   watchlist.value = [...watchlist.value, ...taken];
   if (taken.length < add.length) showToast(`觀察清單最多 ${WATCH_MAX} 個，已加入 ${taken.length} 個`, 'error');
   return taken.length;
@@ -284,6 +299,7 @@ export function applySettings(s: Settings, m: Meta | null) {
     }),
   );
   todoOn.value = s.todoOn;
+  dropped.value = migrateIds(s.dropped, aliases, valid).favorites;
   theme.value = s.theme;
   if (s.scale) scale.value = s.scale;
   calendarId.value = s.calendarId;
@@ -319,6 +335,7 @@ export const currentSettings = (): Settings => ({
   clashDaily: clashDaily.value,
   todoOn: todoOn.value,
   todo: todo.value,
+  dropped: dropped.value,
 });
 
 let saveTimer: ReturnType<typeof setTimeout> | undefined;

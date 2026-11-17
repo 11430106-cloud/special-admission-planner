@@ -84,6 +84,7 @@ describe('cookie 設定', () => {
     s.calendarId = 'xyz@group.calendar.google.com';
     s.todoOn = false;
     s.todo = { abc1234: 2, '0ksl4r8': 14 };
+    s.dropped = ['abc1234'];
     expect(deserialize(serialize(s))).toEqual(s);
   });
 

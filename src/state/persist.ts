@@ -26,6 +26,8 @@ export interface Settings {
   todoOn: boolean;
   /** 各系待辦進度（只存 1 以上） */
   todo: Record<string, number>;
+  /** 沒進入複試（或未錄取）而移出觀察清單的系，報名費仍要算第一階段 */
+  dropped: string[];
 }
 
 const DIM_KEY: Record<Dimension, string> = {
@@ -49,6 +51,7 @@ export const defaultSettings = (): Settings => ({
   clashDaily: true,
   todoOn: true,
   todo: {},
+  dropped: [],
 });
 
 export function serialize(s: Settings): string {
@@ -65,6 +68,7 @@ export function serialize(s: Settings): string {
   seg.push(`n:${s.showNotOffered ? 1 : 0}`);
   if (!s.clashDaily) seg.push('x:0');
   if (!s.todoOn) seg.push('u:0');
+  if (s.dropped.length) seg.push(`v:${s.dropped.join(',')}`);
   const todo = Object.entries(s.todo).filter(([, n]) => n > 0);
   if (todo.length) seg.push(`q:${todo.map(([id, n]) => `${id}-${n}`).join(',')}`);
   // 日曆 ID 含「.」，需跳脫以免與區段分隔符衝突
@@ -91,6 +95,7 @@ export function deserialize(raw: string): Settings {
     else if (k === 'n') s.showNotOffered = v === '1';
     else if (k === 'x') s.clashDaily = v !== '0';
     else if (k === 'u') s.todoOn = v !== '0';
+    else if (k === 'v') s.dropped = list(v);
     else if (k === 'q') {
       for (const item of v.split(',')) {
         const m = /^([0-9a-z]+)-(\d{1,2})$/.exec(item);
