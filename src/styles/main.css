@@ -326,6 +326,161 @@ h3 {
   /* 資訊欄依圖表區實際寬度切換（側欄開關都會影響），見檔尾 @container */
   container: chart / inline-size;
 }
+.chart-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.chart-view-controls {
+  order: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.chart-tools .legend {
+  gap: 6px 10px;
+  font-size: 12px;
+}
+.chart-columns-toggle {
+  display: none;
+}
+.schedule-content {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+.schedule-empty {
+  position: absolute;
+  inset: 52px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  overflow: auto;
+  padding: clamp(32px, 8vh, 80px) 20px 24px;
+  background: var(--bg);
+  text-align: center;
+}
+.schedule-empty h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+.schedule-empty p {
+  max-width: 34ch;
+  margin: 0;
+  color: var(--muted);
+}
+.empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.empty-actions .btn {
+  min-height: 44px;
+}
+.list-view .schedule-empty {
+  top: 0;
+}
+.schedule-list {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 0 20px 24px;
+}
+.schedule-list > section {
+  max-width: 880px;
+  margin: 0 auto;
+}
+.schedule-group-title {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 14px;
+  font-weight: 600;
+}
+.schedule-item {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.schedule-item-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.schedule-item-name {
+  min-width: 0;
+}
+.schedule-school {
+  font-size: 13px;
+  color: var(--muted);
+}
+.schedule-item h3 {
+  margin: 2px 0 4px;
+  font-size: 16px;
+}
+.schedule-name {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.schedule-name:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.schedule-item .watch-btn {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  color: var(--fg);
+}
+.schedule-dates {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.schedule-dates > div {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 12px;
+}
+.schedule-dates dt {
+  color: var(--muted);
+}
+.schedule-dates dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.schedule-item-extras {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+.schedule-item-extras .c-todo {
+  flex: 1;
+  max-width: 240px;
+}
 .banner {
   display: flex;
   flex-wrap: wrap;
@@ -713,22 +868,6 @@ h3 {
 .g-row.not-offered {
   opacity: 0.5;
 }
-/* 篩選到但未加入：半透明，只供對照時間 */
-.g-row.preview .g-time > *,
-.g-row.preview .c-school,
-.g-row.preview .c-cluster,
-.g-row.preview .c-dept,
-.g-row.preview .c-quota,
-.g-row.preview .c-link,
-.g-row.preview .abbr,
-.g-row.preview .c-name .badge,
-.g-row.preview .link-icon {
-  opacity: 0.4;
-}
-.g-row.preview:hover .g-time > *,
-.g-row.preview:hover .g-info > * {
-  opacity: 0.75;
-}
 .g-sep {
   display: flex;
   align-items: center;
@@ -777,14 +916,6 @@ h3 {
     var(--week-w) 100%;
   background-position-x: 0, var(--monday-x);
   background-repeat: no-repeat, repeat;
-}
-.g-none {
-  position: sticky;
-  left: 0;
-  width: min(100%, 100vw);
-  padding: 40px 16px;
-  text-align: center;
-  color: var(--muted);
 }
 .g-empty {
   position: absolute;
@@ -2110,20 +2241,60 @@ h3 {
   .actions {
     gap: 4px;
   }
+  .chart-tools {
+    gap: 10px;
+  }
+  .chart-view-controls {
+    order: 0;
+    width: 100%;
+  }
+  .chart-columns-toggle {
+    display: inline-flex;
+    margin-left: auto;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  .chart-view-controls .seg button {
+    padding: 0 10px;
+  }
+  .chart-view-controls .btn,
+  .chart-view-controls .seg button {
+    height: 44px;
+  }
+  .chart-tools .legend {
+    width: 100%;
+  }
+  .schedule-list {
+    padding: 0 16px 24px;
+  }
+  .schedule-list:not(.extras-open) .schedule-item-extras {
+    display: none;
+  }
+  .schedule-dates > div {
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 8px;
+  }
   .gantt {
-    --info-base: min(52vw, 220px);
     --row-h: 60px;
-    --info-cols: 28px minmax(0, 1fr) 36px;
+    --todo-w: 44px;
+    --port-w: 36px;
   }
-  .gantt.compact {
-    --info-base: 160px;
+  .gantt:not(.compact),
+  .gantt.with-todo:not(.compact) {
+    --info-base: min(48vw, 180px);
+    --info-cols: 28px minmax(0, 1fr) 28px;
   }
-  .gantt {
-    --todo-w: 40px;
-    --port-w: 30px;
-  }
+  .gantt.compact,
   .gantt.compact.with-todo {
-    --info-base: 136px;
+    --info-base: clamp(140px, 42vw, 164px);
+  }
+  .gantt:not(.extras-open) {
+    --extra-cols: ;
+    --extra-w: 0px;
+  }
+  .gantt:not(.extras-open) .c-todo,
+  .gantt:not(.extras-open) .c-port {
+    display: none;
   }
   .todo-label,
   .c-port .port-open {

@@ -17,8 +17,6 @@ import {
   statuses,
   rows,
   today,
-  visible,
-  watchlist,
 } from '../state/store';
 import type { PhaseKey, Program } from '../types';
 import { PHASE_LABEL, PHASES } from '../types';
@@ -98,7 +96,7 @@ const Row = memo(function Row({
   compactMode: boolean;
   watched: boolean;
   preview: boolean;
-  /** 撞期提示，例如「與臺大資安撞期」 */
+  /** 考試日期重疊提示 */
   clash?: { text: string; sure: boolean };
   showTodo: boolean;
 }) {
@@ -114,7 +112,7 @@ const Row = memo(function Row({
   const badge = (
     <span class={`badge tone-${status.tone}`}>
       {status.label}
-      {clash && <span class={`clash-tag${clash.sure ? ' sure' : ''}`}>{clash.sure ? '撞期' : '可能撞期'}</span>}
+      {clash && <span class={`clash-tag${clash.sure ? ' sure' : ''}`}>{clash.sure ? '同日考試' : '日期可能重疊'}</span>}
     </span>
   );
   const watchBtn = (
@@ -200,7 +198,7 @@ const Row = memo(function Row({
   );
 });
 
-export function Gantt() {
+export function Gantt({ extrasOpen = false }: { extrasOpen?: boolean }) {
   const scroller = useRef<HTMLDivElement>(null);
   const tipState = useSignal<Tip | null>(null);
   tip.set = (t) => (tipState.value = t);
@@ -223,7 +221,7 @@ export function Gantt() {
     el.scrollTo({ left: Math.max(0, left), behavior: smooth ? 'smooth' : 'auto' });
   };
 
-  useLayoutEffect(() => scrollToToday(false), [px, r.start, compact.value]);
+  useLayoutEffect(() => scrollToToday(false), [px, r.start, compact.value, extrasOpen, sidebarOpen.value]);
   useEffect(() => {
     const h = () => scrollToToday(true);
     window.addEventListener('sag:today', h);
@@ -236,7 +234,6 @@ export function Gantt() {
     return () => el?.removeEventListener('scroll', hide);
   }, []);
 
-  const list = visible.value;
   const groups = rows.value;
   const st = statuses.value;
   const isCompact = compact.value;
@@ -248,13 +245,13 @@ export function Gantt() {
     if (!m) return undefined;
     const sure = [...m].filter(([, v]) => v).map(([o]) => ab.get(o));
     const maybe = [...m].filter(([, v]) => !v).map(([o]) => ab.get(o));
-    const text = [sure.length && `與${sure.join('、')}撞期`, maybe.length && `與${maybe.join('、')}可能撞期`].filter(Boolean).join('；');
+    const text = [sure.length && `與${sure.join('、')}同日考試`, maybe.length && `與${maybe.join('、')}考試日期可能重疊`].filter(Boolean).join('；');
     return { text, sure: sure.length > 0 };
   };
 
   return (
     <div
-      class={`gantt${isCompact ? ' compact' : ''}${showTodo ? ' with-todo' : ''}`}
+      class={`gantt${isCompact ? ' compact' : ''}${showTodo ? ' with-todo' : ''}${extrasOpen ? ' extras-open' : ''}`}
       ref={scroller}
       role="table"
       aria-label="招生時程甘特圖"
@@ -317,13 +314,12 @@ export function Gantt() {
         ))}
         {groups.preview.length > 0 && (
           <div class="g-sep" role="row">
-            <span>未加入 {groups.preview.length}</span>
+            <span>尚未加入觀察清單（{groups.preview.length}）</span>
           </div>
         )}
         {groups.preview.map((p) => (
           <Row key={p.id} p={p} status={st.get(p.id)!} r={r} px={px} todayX={todayX} compactMode={isCompact} watched={false} preview showTodo={showTodo} />
         ))}
-        {list.length === 0 && <div class="g-none">{watchlist.value.length ? '沒有符合的系所' : '尚未加入任何系所'}</div>}
       </div>
       {tipState.value && (
         <div class="tooltip" role="tooltip" style={{ left: `${tipState.value.x}px`, top: `${tipState.value.y}px` }}>

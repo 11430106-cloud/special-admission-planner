@@ -7,14 +7,14 @@ export const CLASH_MAX_DAYS = 7;
 export interface Clash {
   start: string;
   end: string;
-  /** 至少兩個系的考試都是確定單日 */
+  /** 組內至少一對校系的正式考試日期為同一天 */
   sure: boolean;
   ids: string[];
 }
 
 export interface ClashResult {
   list: Clash[];
-  /** 每個系撞期的對象；true = 確定撞期 */
+  /** 每個系日期重疊的對象，true 表示雙方均為正式單日日期 */
   byId: Map<string, Map<string, boolean>>;
 }
 
@@ -33,7 +33,7 @@ function windows(programs: Program[], today: number): Window[] {
     const s = dayNum(v.start);
     const e = dayNum(v.end);
     if (e < today || e - s + 1 > CLASH_MAX_DAYS) continue;
-    out.push({ id: p.id, s, e, single: s === e });
+    out.push({ id: p.id, s, e, single: s === e && !v.tentative });
   }
   return out;
 }

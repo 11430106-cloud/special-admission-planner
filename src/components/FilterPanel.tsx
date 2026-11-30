@@ -1,6 +1,7 @@
 import { useComputed, useSignal } from '@preact/signals';
+import { useEffect, useRef } from 'preact/hooks';
 import { emptySelection, facetCounts, fuzzy, hasAnyFilter, normalizeQuery } from '../state/filter';
-import { addToWatch, data, filtered, filters, removeFromWatch, setSidebar, showToast, sidebarOpen, watchSet } from '../state/store';
+import { addToWatch, data, filtered, filters, query, removeFromWatch, showToast, sidebarOpen, watchSet } from '../state/store';
 import type { Dimension } from '../types';
 import { DIMENSION_LABEL } from '../types';
 import { Icon } from './Icon';
@@ -22,7 +23,7 @@ function toggle(d: Dimension, t: string) {
 function Section({ d }: { d: Dimension }) {
   const q = useSignal('');
   const open = useSignal(d !== 'plan');
-  const counts = useComputed(() => facetCounts(data.value!.programs, filters.value, d));
+  const counts = useComputed(() => facetCounts(data.value!.programs, filters.value, d, query.value));
   const sel = filters.value.sel[d];
   const nq = normalizeQuery(q.value);
   // 已勾選的永遠列在最前面，不受搜尋與筆數影響，確保看得到也取消得了
@@ -77,17 +78,33 @@ function Section({ d }: { d: Dimension }) {
   );
 }
 
-export function FilterPanel() {
+export function FilterPanel({ onClose }: { onClose: () => void }) {
+  const closeButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (sidebarOpen.value && window.matchMedia('(max-width: 1023px)').matches) closeButton.current?.focus();
+  }, [sidebarOpen.value]);
   if (!data.value) return null;
   const f = filters.value;
   const ws = watchSet.value;
   const newCount = filtered.value.filter((p) => !ws.has(p.id)).length;
   const inCount = filtered.value.length - newCount;
   return (
-    <aside class={`filters${sidebarOpen.value ? ' open' : ''}`} aria-label="篩選" aria-hidden={!sidebarOpen.value}>
+    <aside
+      id="filter-panel"
+      class={`filters${sidebarOpen.value ? ' open' : ''}`}
+      aria-label="篩選"
+      aria-hidden={!sidebarOpen.value}
+      inert={!sidebarOpen.value}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          onClose();
+        }
+      }}
+    >
       <div class="filters-head">
         <h2>篩選</h2>
-        <button type="button" class="icon-btn" onClick={() => setSidebar(false)} aria-label="收合側欄">
+        <button ref={closeButton} type="button" class="icon-btn" onClick={onClose} aria-label="收合側欄">
           <Icon name="close" />
         </button>
       </div>
@@ -123,7 +140,7 @@ export function FilterPanel() {
             disabled={newCount === 0}
             onClick={() => {
               const n = addToWatch(filtered.value.map((p) => p.id));
-              if (n) showToast(`已加入 ${n} 個到觀察清單`, 'ok');
+              if (n && n === newCount) showToast(`已加入 ${n} 個到觀察清單`, 'ok');
             }}
           >
             加入觀察清單（{newCount}）

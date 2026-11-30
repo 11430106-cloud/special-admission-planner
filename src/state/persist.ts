@@ -3,6 +3,7 @@ import type { Dimension } from '../types';
 import { emptySelection, type Selection } from './filter';
 
 export const COOKIE = 'sag_v1';
+export const SETTINGS_KEY = 'sag_settings_v1';
 export const MAX_COOKIE = 3800;
 
 export type Theme = 'system' | 'light' | 'dark' | 'tea' | 'lemon-tea';
@@ -90,7 +91,7 @@ export function deserialize(raw: string): Settings {
     else if (k === 'b') s.sidebar = v === '1';
     else if (k === 'k') s.compact = v === '1' ? true : v === '0' ? false : null;
     else if (k === 'i') s.identity = v === 'l' ? 'low' : v === 'm' ? 'midLow' : 'general';
-    else if (k === 't') s.theme = CODE_THEME[v] ?? 'system';
+    else if (k === 't') s.theme = Object.hasOwn(CODE_THEME, v) ? CODE_THEME[v] : 'system';
     else if (k === 'z') s.scale = v === 'w' ? 'week' : v === 'm' ? 'month' : null;
     else if (k === 'n') s.showNotOffered = v === '1';
     else if (k === 'x') s.clashDaily = v !== '0';
@@ -98,7 +99,7 @@ export function deserialize(raw: string): Settings {
     else if (k === 'v') s.dropped = list(v);
     else if (k === 'q') {
       for (const item of v.split(',')) {
-        const m = /^([0-9a-z]+)-(\d{1,2})$/.exec(item);
+        const m = /^([0-9a-z-]+)-(\d{1,2})$/.exec(item);
         if (m && isTodoValue(Number(m[2]))) s.todo[m[1]] = Number(m[2]);
       }
     }
@@ -120,10 +121,14 @@ export function readCookie(name = COOKIE): string | null {
 
 export function writeCookie(value: string, name = COOKIE): boolean {
   if (value.length > MAX_COOKIE) return false;
-  const path = import.meta.env.BASE_URL || '/';
-  const secure = location.protocol === 'https:' ? '; Secure' : '';
-  document.cookie = `${name}=${value}; Max-Age=31536000; Path=${path}; SameSite=Lax${secure}`;
-  return true;
+  try {
+    const path = import.meta.env.BASE_URL || '/';
+    const secure = location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = `${name}=${value}; Max-Age=31536000; Path=${path}; SameSite=Lax${secure}`;
+    return readCookie(name) === value;
+  } catch {
+    return false;
+  }
 }
 
 export function clearCookie(name = COOKIE) {

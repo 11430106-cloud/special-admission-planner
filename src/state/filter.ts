@@ -62,11 +62,13 @@ export function applyFilters(programs: Program[], f: Filters, q = ''): Program[]
 }
 
 /** 每個維度的可選數量：套用「其他」維度後的計數 */
-export function facetCounts(programs: Program[], f: Filters, dim: Dimension): Map<string, number> {
+export function facetCounts(programs: Program[], f: Filters, dim: Dimension, q = ''): Map<string, number> {
   const sets = Object.fromEntries(DIMENSIONS.map((d) => [d, new Set(f.sel[d])])) as Record<Dimension, Set<string>>;
+  const nq = normalizeQuery(q);
   const out = new Map<string, number>();
   for (const p of programs) {
     if (!f.showNotOffered && p.plan === NOT_OFFERED) continue;
+    if (nq && !fuzzy(`${p.school}${p.deptDisplay}`, nq)) continue;
     if (!DIMENSIONS.every((d) => d === dim || dimMatch(p, d, sets[d]))) continue;
     for (const v of new Set(dimValues[dim](p))) {
       const t = tok(v);

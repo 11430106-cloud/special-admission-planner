@@ -16,31 +16,34 @@ export function ClashModal() {
       {list.length === 0 ? (
         <p class="muted">沒有撞期</p>
       ) : (
-        <ol class="clash-list">
-          {list.map((c) => (
-            <li key={`${c.start}|${c.ids.join()}`} class={c.sure ? 'sure' : ''}>
-              <div class="clash-day">
-                <span class="phase-date">{c.start === c.end ? md(c.start) : `${md(c.start)}～${md(c.end)}`}</span>
-                <span class="clash-kind">{c.sure ? '撞期' : '可能撞期'}</span>
-              </div>
-              <ul>
-                {c.ids.map((id) => {
-                  const p = byId.value.get(id)!;
-                  return (
-                    <li key={id}>
-                      <button type="button" class={`clash-item${hit?.has(id) ? ' new' : ''}`} onClick={() => (detailId.value = id)}>
-                        <span class="clash-name" title={`${p.school} ${p.deptDisplay}`}>
-                          {abbrs.value.get(id)}
-                        </span>
-                        <span class="phase-date muted">{formatDateValue(p.phases.exam)}</span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </li>
-          ))}
-        </ol>
+        <>
+          <p class="muted small">請確認各校的報到及面試時間。</p>
+          <ol class="clash-list">
+            {list.map((c) => (
+              <li key={`${c.start}|${c.ids.join()}`} class={c.sure ? 'sure' : ''}>
+                <div class="clash-day">
+                  <span class="phase-date">{c.start === c.end ? md(c.start) : `${md(c.start)}～${md(c.end)}`}</span>
+                  <span class="clash-kind">{c.sure ? '含同日考試' : '日期可能重疊'}</span>
+                </div>
+                <ul>
+                  {c.ids.map((id) => {
+                    const p = byId.value.get(id)!;
+                    return (
+                      <li key={id}>
+                        <button type="button" class={`clash-item${hit?.has(id) ? ' new' : ''}`} onClick={() => (detailId.value = id)}>
+                          <span class="clash-name" title={`${p.school} ${p.deptDisplay}`}>
+                            {abbrs.value.get(id)}
+                          </span>
+                          <span class="phase-date muted">{formatDateValue(p.phases.exam)}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </li>
+            ))}
+          </ol>
+        </>
       )}
       {(daily || (hit && all.length > list.length)) && (
         <div class="clash-foot">

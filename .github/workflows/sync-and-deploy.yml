@@ -35,11 +35,10 @@ jobs:
           SHEET_ID: ${{ vars.SHEET_ID }}
           SHEET_GID: ${{ vars.SHEET_GID }}
       - id: commit
-        name: 有變更才提交
+        name: 保存資料與核對時間
         run: |
-          if git diff --quiet -- public/data/programs.json; then
+          if git diff --quiet -- public/data data; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            git checkout -- public/data data
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

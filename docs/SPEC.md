@@ -384,15 +384,15 @@ r:ab12cd,ef34gh.o:xx11yy.s:.d:k9a8b7.c:.p:.f:0a1b2c3,0z9y8x7-2.v:f.t:s.z:m.n:0
 | n | showNotOffered：`0` / `1` |
 
 - token = `base36(fnv1a32(label)).slice(0,6)`，由 sync 腳本產出並放入 `options`。
-- 大小估算：200 個關注 × 8 字元 ≈ 1.6KB；全部 63 校 × 7 ≈ 0.45KB，總計遠低於 4KB。寫入前檢查長度 > 3800 則拒絕新增關注並提示。
+- 完整設定保存在 localStorage `sag_settings_v1`，含備審連結、自訂費用及精簡設定字串。cookie 為相容備份，超過 3800 字元時由 localStorage 保存，觀察清單上限維持 400 個。
 - 屬性：`Max-Age=31536000; Path=<vite base>; SameSite=Lax; Secure`。
 - 讀取或匯入時以 `sanitizeSelection` 對照目前 `options` 丟掉不存在的 token 並去重（資料或分組規則改變後，舊 cookie 不會留下取消不掉的條件）；觀察清單 ID 先經 `idAliases` 轉換，找不到的丟棄。
 - 篩選面板中已勾選的選項永遠列在該區最前面，不受區內搜尋與筆數影響。
-- 寫入：狀態變更後 debounce 300ms。
+- 寫入：狀態變更後 debounce 300ms，頁面隱藏或離開時立即保存。載入時優先讀取完整設定，舊版 cookie、`sag_portfolio` 與 `sag_fee_override` 會一起遷移。
 
 ### 6.4 匯出 / 匯入
 
-匯出：`location.origin + base + '#s=' + cookieValue`。開啟帶 `#s=` 的網址時詢問「要用這組設定覆蓋目前設定嗎？」，確認後寫入 cookie 並清除 hash。
+匯出連結使用 `#s=` 加上經百分比編碼的版本 1 JSON，包含精簡設定、備審連結與自訂報名費。匯入先驗證整份內容並確認可保存，再套用設定。舊版精簡連結仍可使用。開啟設定網址時會先詢問是否覆蓋設定，無效內容顯示匯入失敗。清除所有設定會一併移除舊版儲存資料並重設顯示偏好。
 
 ## 7. 甘特圖
 
@@ -470,10 +470,10 @@ r:ab12cd,ef34gh.o:xx11yy.s:.d:k9a8b7.c:.p:.f:0a1b2c3,0z9y8x7-2.v:f.t:s.z:m.n:0
 ### 7.5-1 考試撞期（`lib/clash.ts`）
 
 - 對象：觀察清單內、考試為日期且尚未考完的系所。考試期間超過 7 天（各系自訂的長區間）不判斷。
-- 兩系考試日期重疊即撞期；兩者皆為單日 → 「撞期」，含區間 → 「可能撞期」。
+- 兩系考試日期重疊時提醒。兩者皆為正式單日日期 → 「同日考試」，含區間或暫定日期 → 「日期可能重疊」。
 - 互相重疊的系串成一組，依考試日期排序。
-- 頂列在有撞期時顯示「撞期 N」（N = 組數，有確定撞期時為朱紅），點開列出各組與各系考試日期。
-- 甘特圖：狀態後加「撞期／可能撞期」，考試標記加朱紅框，提示文字列出撞到的系。
+- 頂列在日期重疊時顯示「撞期 N」（N = 組數，含正式同日考試時為朱紅），點開列出各組與各系考試日期。
+- 甘特圖：狀態後加「同日考試／日期可能重疊」，考試標記加朱紅框，提示文字列出日期重疊的系。
 - 跳出撞期視窗的時機：
   - 每天第一次開啟且有撞期（最後提醒日期存 localStorage `sag_clash_seen`）；視窗可勾「不再每日通知」，設定中可再開啟（cookie `x:0`）。
   - 每次加入觀察清單造成撞期：只列與新加入系所相關的組，新加入的粗體，另可切換看全部。
@@ -630,10 +630,10 @@ Main:   Sidebar「篩選」（可收合，底部「加入觀察清單」） | Ga
 ### 11.1 觀察清單與預覽
 
 ```ts
-filtered = applyFilters(programs, filters)
+filtered = applyFilters(programs, filters, query)
 watched  = sortByUrgency(search(watchlist.map(byId), query))      // 正常顯示
 preview  = (hasAnyFilter || query)
-         ? sortByUrgency(search(filtered, query).filter(p => !watchSet.has(p.id)))   // 半透明
+         ? sortByUrgency(filtered.filter(p => !watchSet.has(p.id)))   // 半透明
          : []
 rows     = [...watched, 分隔列「未加入 N」, ...preview]
 ```
@@ -653,7 +653,7 @@ rows     = [...watched, 分隔列「未加入 N」, ...preview]
   - 報名截止後：四格自動完成，顯示「月/日複試名單」；沒有複試名單但要面試的顯示「月/日面試」；不面試的顯示「月/日放榜」。
   - 複試名單公布日（或不分階段者的放榜日）起：綠色「複試名單公布」（「放榜」），選單可選「通過」（顯示進入複試／錄取，存為進度 5）或「刪除」（移出觀察清單，記入 cookie `v:` 的未進入複試清單；報名費計算仍列入，只算第一階段，可在計算機內移除；再加回觀察清單則取消此標記）。
 - 複試名單公布日來自簡章（`data/brochure-exam.json` 的 `schedule.stage1` 或各系 `stage1`）：優先用初試合格／面試名單公告日；不篩選的學校用簡章寫明的面試順序、面試通知或准考證公布日；簡章只寫「面試前 N 天公告」的，依面試日往前推算。不面試或簡章沒寫任何日期的記為 `none`，報名截止後顯示面試日。
-- 待辦進度存 cookie `q:<id>-<1..5 或 11..15>,...`，待辦欄開關存 `u:0`；備審連結存 localStorage `sag_portfolio`（網址太長不放 cookie），每系最多 5 個（`{id: string[]}`，舊版單一字串自動轉成陣列），只接受 http(s) 且網域含「.」、不含空白，沒寫協定時補 https。一個連結時點圖示直接開啟，多個時顯示數量並列出選單。
+- 待辦進度格式為 `q:<id>-<1..5 或 11..15>,...`，待辦欄開關為 `u:0`。完整設定與備審連結保存在 localStorage `sag_settings_v1`，每系最多 5 個（`{id: string[]}`，舊版單一字串自動轉成陣列），只接受 http(s) 且網域含「.」、不含空白，沒寫協定時補 https。一個連結時點圖示直接開啟，多個時顯示數量並列出選單。校系 ID 更新時會一起遷移。
 - 版面：資訊欄寬 = 原寬 + 額外欄寬（`--extra-w`）；待辦欄開啟時，container query 提早一級切到較窄版型（≤1279 去學群欄，≤1099 平板版型）。手機待辦欄只顯示進度條，備審欄只顯示一個按鈕。
 
 ### 11.2 側欄開合
@@ -665,7 +665,7 @@ rows     = [...watched, 分隔列「未加入 N」, ...preview]
 
 - 資料：`public/data/fees.json` → `FeesFile { updatedAt, schools: Record<學校, SchoolFee> }`，欄位見 `src/lib/fees.ts`。由 `scripts/merge-fees.py` 從查證結果（每校含 source 與原文 quote）產生，每日同步不覆蓋。
 - 2026-10-05 查證：63 校中 53 校已有 116 學年度金額，10 校簡章未公告（記錄往年金額 `prevFee`，只作為輸入框提示，不計入）。
-- 金額優先順序：使用者自填（localStorage `sag_fee_override`）＞ `deptFees` ＞ `planFees` ＞ 同校第二系起 `additionalFee` ＞ `fee`。
+- 金額優先順序：使用者自填（完整設定中的 `feeOverrides`，舊版 `sag_fee_override` 自動遷移）＞ `deptFees` ＞ `planFees` ＞ 同校第二系起 `additionalFee` ＞ `fee`。
 - 優待：`lowRate` / `midLowRate` 為依簡章原文換算的應繳比例（免繳 0、減免 60% 為 0.4、「退還 540 元」等依金額換算）。簡章未寫或前後矛盾（如東華中低收入戶）留空，前端以低收 0、中低收 0.4 估算並標「估」。`discountLimit` 之後的系不套優待。
 - 同校多系：依觀察清單加入順序，同校第 n 系套 `additionalFee`；超過 `maxDepts` 的系劃線並不計入合計（另計「超過限報」數）。
 - 不採用推論值：簡章沒有寫明的計畫別費用（例：宜蘭、臺南願景計畫）一律刪除。
@@ -676,7 +676,7 @@ rows     = [...watched, 分隔列「未加入 N」, ...preview]
 | 情境 | 處理 |
 |---|---|
 | `programs.json` 載入失敗 | 全頁錯誤狀態 + 重試按鈕 |
-| cookie 被停用 | 功能照常，頂部提示「設定無法保存」 |
+| cookie 被停用 | 透過 localStorage 保存完整設定；兩者皆無法保存時顯示備份提示 |
 | cookie 內容損毀 | 忽略並重設，console.warn |
 | GIS 載入失敗（被擋廣告外掛擋掉等） | 隱藏同步按鈕的 OAuth 選項，保留 .ics |
 | 使用者拒絕授權 / popup 被擋 | toast 說明並提供 .ics |

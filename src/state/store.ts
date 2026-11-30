@@ -1,23 +1,26 @@
-import { computed, effect, signal } from '@preact/signals';
+import { batch, computed, effect, signal } from '@preact/signals';
 import { buildAbbrs } from '../lib/abbr';
 import { findClashes, newClashes } from '../lib/clash';
 import type { FeesFile, Identity } from '../lib/fees';
 import { todayTaipei } from '../lib/dates';
+import { normalizeUrl } from '../lib/todo';
 import { computeStatus } from '../gantt/status';
 import type { Meta, Program, ProgramsFile } from '../types';
 import { applyFilters, emptySelection, hasAnyFilter, sanitizeSelection, type Filters } from './filter';
 import {
-  cookiesEnabled,
+  clearCookie,
   defaultSettings,
   deserialize,
   migrateIds,
   readCookie,
   serialize,
+  SETTINGS_KEY,
   writeCookie,
   type Scale,
   type Settings,
   type Theme,
 } from './persist';
+import { parseTransfer, serializeTransfer, type PersonalData } from './transfer';
 
 const narrow = () => window.matchMedia('(max-width: 1023px)').matches;
 
@@ -31,6 +34,7 @@ export const query = signal('');
 export const watchlist = signal<string[]>([]);
 export const WATCH_MAX = 400;
 export const scale = signal<Scale>(window.matchMedia('(max-width: 639px)').matches ? 'month' : 'week');
+export const scheduleView = signal<'timeline' | 'list'>('timeline');
 export const theme = signal<Theme>('system');
 export const calendarId = signal<string | null>(null);
 /** 各校報名費（public/data/fees.json） */
@@ -38,12 +42,15 @@ export const fees = signal<FeesFile | null>(null);
 /** 報名費優待身分，存 cookie */
 export const identity = signal<Identity>('general');
 
-// 使用者自行輸入的報名費：每個瀏覽器自己的便利設定，存 localStorage
+// 使用者自行輸入的報名費，與其他個人設定一起保存在 localStorage。
 const FEE_KEY = 'sag_fee_override';
 function loadOverrides(): Record<string, number> {
   try {
     const v = JSON.parse(localStorage.getItem(FEE_KEY) ?? '{}');
-    return v && typeof v === 'object' ? v : {};
+    return Object.fromEntries(Object.entries(v ?? {}).filter((entry): entry is [string, number] => {
+      const [id, fee] = entry;
+      return /^[0-9a-z-]+$/.test(id) && typeof fee === 'number' && Number.isSafeInteger(fee) && fee >= 0;
+    }));
   } catch {
     return {};
   }
@@ -51,14 +58,9 @@ function loadOverrides(): Record<string, number> {
 export const feeOverrides = signal<Record<string, number>>(loadOverrides());
 export function setFeeOverride(id: string, value: number | null) {
   const next = { ...feeOverrides.value };
-  if (value === null || Number.isNaN(value)) delete next[id];
-  else next[id] = Math.max(0, Math.round(value));
+  if (value === null || !Number.isFinite(value)) delete next[id];
+  else next[id] = Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.round(value)));
   feeOverrides.value = next;
-  try {
-    localStorage.setItem(FEE_KEY, JSON.stringify(next));
-  } catch {
-    /* 無法保存時只在本次有效 */
-  }
 }
 
 /** 待辦進度（cookie）與待辦欄開關 */
@@ -71,7 +73,7 @@ export function setTodoStep(id: string, step: number) {
   todo.value = next;
 }
 
-// 備審連結：網址太長放不進 cookie，存 localStorage；每個系最多 5 個
+// 舊版備審連結由此讀取，再遷移到完整設定。每個系最多 5 個。
 const PORTFOLIO_KEY = 'sag_portfolio';
 export const PORTFOLIO_MAX = 5;
 function loadPortfolio(): Record<string, string[]> {
@@ -81,8 +83,10 @@ function loadPortfolio(): Record<string, string[]> {
     // 舊版只存一個字串
     return Object.fromEntries(
       Object.entries(v as Record<string, unknown>).flatMap(([id, x]) => {
-        const list = (Array.isArray(x) ? x : [x]).filter((u): u is string => typeof u === 'string' && !!u);
-        return list.length ? [[id, list.slice(0, PORTFOLIO_MAX)]] : [];
+        const list = (Array.isArray(x) ? x : [x])
+          .map((u) => typeof u === 'string' ? normalizeUrl(u) : null)
+          .filter((u): u is string => !!u);
+        return list.length ? [[id, [...new Set(list)].slice(0, PORTFOLIO_MAX)]] : [];
       }),
     );
   } catch {
@@ -96,11 +100,6 @@ export function setPortfolio(id: string, urls: string[]) {
   if (urls.length) next[id] = urls.slice(0, PORTFOLIO_MAX);
   else delete next[id];
   portfolio.value = next;
-  try {
-    localStorage.setItem(PORTFOLIO_KEY, JSON.stringify(next));
-  } catch {
-    showToast('無法保存備審連結', 'error');
-  }
 }
 
 /** 濃縮模式：資訊欄只留「師大資工＋連結」與即時狀態 */
@@ -142,8 +141,8 @@ export const abbrs = computed(() => buildAbbrs(data.value?.programs ?? []));
 export const byId = computed(() => new Map((data.value?.programs ?? []).map((p) => [p.id, p])));
 export const watchSet = computed(() => new Set(watchlist.value));
 
-/** 篩選結果 */
-export const filtered = computed(() => (data.value ? applyFilters(data.value.programs, filters.value) : []));
+/** 同時套用側欄條件與頂端搜尋，供預覽及批次操作共用 */
+export const filtered = computed(() => (data.value ? applyFilters(data.value.programs, filters.value, query.value) : []));
 export const statuses = computed(() => {
   const t = today.value;
   return new Map((data.value?.programs ?? []).map((p) => [p.id, computeStatus(p, t)]));
@@ -212,7 +211,7 @@ export const rows = computed(() => {
   const ws = watchSet.value;
   const watchedRows = byUrgency(searchHit(watched.value, q));
   const filtering = hasAnyFilter(filters.value) || !!q;
-  const preview = filtering ? byUrgency(searchHit(filtered.value, q).filter((p) => !ws.has(p.id))) : [];
+  const preview = filtering ? byUrgency(filtered.value.filter((p) => !ws.has(p.id))) : [];
   return { watched: watchedRows, preview };
 });
 
@@ -232,6 +231,7 @@ export function undrop(id: string) {
 }
 
 export function toggleWatch(id: string) {
+  if (!byId.value.has(id)) return;
   if (watchSet.value.has(id)) {
     watchlist.value = watchlist.value.filter((x) => x !== id);
     return;
@@ -256,7 +256,7 @@ export function removeFromWatch(ids: string[]): number {
 /** 把多個系所一次加入觀察清單，回傳實際新增數 */
 export function addToWatch(ids: string[]): number {
   const set = new Set(watchlist.value);
-  const add = ids.filter((id) => !set.has(id));
+  const add = [...new Set(ids)].filter((id) => byId.value.has(id) && !set.has(id));
   const room = WATCH_MAX - set.size;
   const taken = add.slice(0, Math.max(0, room));
   if (taken.length) notifyClash(taken);
@@ -291,7 +291,7 @@ export function applySettings(s: Settings, m: Meta | null) {
   const aliases = m?.idAliases ?? meta.value?.idAliases ?? {};
   const sel = data.value ? sanitizeSelection(s.sel, data.value.options) : s.sel;
   filters.value = { sel, showNotOffered: s.showNotOffered };
-  watchlist.value = migrateIds(s.watchlist, aliases, valid).favorites;
+  watchlist.value = migrateIds(s.watchlist, aliases, valid).favorites.slice(0, WATCH_MAX);
   todo.value = Object.fromEntries(
     Object.entries(s.todo).flatMap(([id, n]) => {
       const to = migrateIds([id], aliases, valid).favorites[0];
@@ -301,25 +301,98 @@ export function applySettings(s: Settings, m: Meta | null) {
   todoOn.value = s.todoOn;
   dropped.value = migrateIds(s.dropped, aliases, valid).favorites;
   theme.value = s.theme;
-  if (s.scale) scale.value = s.scale;
+  scale.value = s.scale ?? (isPhone() ? 'month' : 'week');
   calendarId.value = s.calendarId;
   compact.value = s.compact ?? isPhone();
   compactExplicit.value = s.compact !== null;
   identity.value = s.identity;
   clashDaily.value = s.clashDaily;
-  if (s.sidebar !== null) {
-    sidebarPref.value = s.sidebar;
-    if (!narrow()) sidebarOpen.value = s.sidebar;
-  }
+  sidebarPref.value = s.sidebar ?? true;
+  sidebarOpen.value = !narrow() && sidebarPref.value;
 }
 
 export function hydrate(m: Meta | null) {
-  const raw = readCookie();
-  applySettings(raw ? deserialize(raw) : defaultSettings(), m);
-  cookieWarning.value = !cookiesEnabled();
-  if (!watchlist.value.length) sidebarOpen.value = true;
+  let restored = false;
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (raw) {
+      const transfer = parseTransfer(raw);
+      applySettings(transfer.settings, m);
+      applyPersonalData(transfer.personal ?? { portfolio: portfolio.value, feeOverrides: feeOverrides.value }, m);
+      restored = true;
+    }
+  } catch {
+    /* 本機完整設定無法讀取時，繼續讀取舊版資料。 */
+  }
+  if (!restored) {
+    let raw: string | null = null;
+    try { raw = readCookie(); } catch { /* cookie 無法讀取 */ }
+    applySettings(raw ? deserialize(raw) : defaultSettings(), m);
+    applyPersonalData({ portfolio: portfolio.value, feeOverrides: feeOverrides.value }, m);
+  }
+  if (!watchlist.value.length) sidebarOpen.value = !narrow();
   hydrated = true;
+  saveSettingsNow();
   dailyClashCheck();
+}
+
+function applyPersonalData(personal: PersonalData, m: Meta | null = meta.value) {
+  const aliases = m?.idAliases ?? {};
+  const valid = new Set(byId.value.keys());
+  const nextPortfolio: Record<string, string[]> = {};
+  for (const [id, urls] of Object.entries(personal.portfolio)) {
+    const to = migrateIds([id], aliases, valid).favorites[0];
+    if (to) nextPortfolio[to] = [...new Set([...(nextPortfolio[to] ?? []), ...urls])].slice(0, PORTFOLIO_MAX);
+  }
+  portfolio.value = nextPortfolio;
+  feeOverrides.value = Object.fromEntries(Object.entries(personal.feeOverrides).flatMap(([id, fee]) => {
+    const to = migrateIds([id], aliases, valid).favorites[0];
+    return to ? [[to, fee]] : [];
+  }));
+}
+
+export const exportSettings = () => serializeTransfer(currentSettings(), {
+  portfolio: portfolio.value,
+  feeOverrides: feeOverrides.value,
+});
+
+/** 先驗證整份內容及保存能力，再套用匯入的設定。 */
+export function importSettings(input: string) {
+  const transfer = parseTransfer(input);
+  const personal = transfer.personal ?? { portfolio: portfolio.value, feeOverrides: feeOverrides.value };
+  try {
+    localStorage.setItem(SETTINGS_KEY, serializeTransfer(transfer.settings, personal));
+  } catch (error) {
+    if (transfer.personal || Object.keys(personal.portfolio).length || Object.keys(personal.feeOverrides).length) throw error;
+    let stored: string | null = null;
+    try { stored = localStorage.getItem(SETTINGS_KEY); } catch { /* 僅使用 cookie。 */ }
+    if (stored || !writeCookie(serialize(transfer.settings))) throw error;
+  }
+  batch(() => {
+    applySettings(transfer.settings, null);
+    applyPersonalData(personal);
+    query.value = '';
+  });
+  saveSettingsNow();
+}
+
+export function resetSettings(): boolean {
+  let removed = true;
+  for (const key of [SETTINGS_KEY, FEE_KEY, PORTFOLIO_KEY, CLASH_SEEN_KEY]) {
+    try { localStorage.removeItem(key); } catch { removed = false; }
+  }
+  try { clearCookie(); } catch { removed = false; }
+  batch(() => {
+    applySettings(defaultSettings(), null);
+    portfolio.value = {};
+    feeOverrides.value = {};
+    query.value = '';
+    detailId.value = null;
+    portfolioId.value = null;
+    linksId.value = null;
+    sidebarOpen.value = true;
+  });
+  return saveSettingsNow() && removed;
 }
 
 export const currentSettings = (): Settings => ({
@@ -339,14 +412,33 @@ export const currentSettings = (): Settings => ({
 });
 
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
+function saveSettingsNow(): boolean {
+  clearTimeout(saveTimer);
+  let saved = false;
+  try {
+    localStorage.setItem(SETTINGS_KEY, exportSettings());
+    saved = true;
+  } catch { /* 繼續嘗試 cookie。 */ }
+  const cookieSaved = writeCookie(serialize(currentSettings()));
+  let staleLocalSettings = false;
+  if (!saved) {
+    try { staleLocalSettings = !!localStorage.getItem(SETTINGS_KEY); } catch { /* 下次載入時改讀 cookie。 */ }
+  }
+  const complete = saved || (cookieSaved && !staleLocalSettings && !Object.keys(portfolio.value).length && !Object.keys(feeOverrides.value).length);
+  cookieWarning.value = !complete;
+  return complete;
+}
+
 effect(() => {
-  const value = serialize(currentSettings());
+  exportSettings();
   if (!hydrated) return;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    if (!writeCookie(value)) showToast('設定過大，無法存入 cookie，請減少觀察清單', 'error');
+    if (!saveSettingsNow()) showToast('無法保存完整設定，請複製設定連結備份。', 'error');
   }, 300);
 });
+
+window.addEventListener('pagehide', () => { if (hydrated) saveSettingsNow(); });
 
 /** 跨午夜時更新今天 */
 function tick() {
@@ -357,4 +449,7 @@ function tick() {
   }
 }
 setInterval(tick, 60_000);
-document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && tick());
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') tick();
+  else if (hydrated) saveSettingsNow();
+});

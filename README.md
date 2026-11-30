@@ -12,7 +12,7 @@
 | [整理試算表](https://docs.google.com/spreadsheets/d/1PXb2RoX7flnx85wMASmkSIuaDM67hLGgQRcNvSv98W4/edit?gid=118750433#gid=118750433) | 主要資料：系所、學群、名額、四個階段日期 |
 | [教育部大學辦理特殊選才招生網站](https://srecruit.moe.edu.tw/) | 參考：補報名系統、學系網址等連結與聯絡人，交叉比對日期 |
 
-GitHub Actions 每天台北時間 03:07 抓取兩個來源，資料有變才提交並重新部署。
+GitHub Actions 每天台北時間 03:07 抓取兩個來源，保存最近核對時間並重新部署。招生資料有異動時才更新校系資料與異動時間。
 
 ## 開發
 
@@ -63,5 +63,5 @@ python3 scripts/merge-fees.py 查證結果.json
 
 ## 注意
 
-- Repo 為私人，但 GitHub Pages 網站本身是公開的（知道網址即可瀏覽）。網站只含公開招生資訊，個人設定只存在各自瀏覽器的 cookie。
+- Repo 為私人，GitHub Pages 網站公開。個人設定保存在各自瀏覽器的 localStorage，並保留精簡 cookie 作為相容備份。設定連結包含觀察清單、待辦進度、備審連結與自訂報名費，可用於換裝置。
 - 日期以各校招生簡章為準。

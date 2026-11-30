@@ -1,9 +1,8 @@
 import { useSignal } from '@preact/signals';
-import { clearCookie, defaultSettings, deserialize, serialize } from '../state/persist';
-import { applySettings, byId, clashDaily, currentSettings, detailId, meta, modal, showToast } from '../state/store';
+import { byId, clashDaily, detailId, exportSettings, importSettings, meta, modal, resetSettings, showToast } from '../state/store';
 import { formatUtc8 } from '../lib/dates';
-import { PHASE_LABEL, PHASES } from '../types';
 import { Modal } from './Modal';
+import { PhaseLegend } from './PhaseLegend';
 
 const SHEET_URL =
   'https://docs.google.com/spreadsheets/d/1PXb2RoX7flnx85wMASmkSIuaDM67hLGgQRcNvSv98W4/edit?gid=118750433#gid=118750433';
@@ -11,7 +10,7 @@ const SHEET_URL =
 export const fmtTime = (iso: string) => `${formatUtc8(iso)}（UTC+8）`;
 
 export function applySettingsString(raw: string) {
-  applySettings(deserialize(raw), null);
+  importSettings(raw);
 }
 
 function Changes() {
@@ -58,7 +57,7 @@ function Changes() {
 export function SettingsModal() {
   const code = useSignal('');
   const m = meta.value;
-  const url = `${location.origin}${import.meta.env.BASE_URL}#s=${serialize(currentSettings())}`;
+  const url = `${location.origin}${import.meta.env.BASE_URL}#s=${encodeURIComponent(exportSettings())}`;
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(url);
@@ -71,22 +70,7 @@ export function SettingsModal() {
     <Modal title="設定與資訊" onClose={() => (modal.value = null)}>
       <div class="settings">
         <h3>圖例</h3>
-        <div class="legend">
-          {PHASES.map((k) => (
-            <span key={k} class="legend-item">
-              <i class={`mk mk-${k}`} />
-              {PHASE_LABEL[k]}
-            </span>
-          ))}
-          <span class="legend-item">
-            <i class="mk mk-register tentative" />
-            暫定
-          </span>
-          <span class="legend-item">
-            <i class="mk mk-today" />
-            今天
-          </span>
-        </div>
+        <PhaseLegend />
 
         <h3>通知</h3>
         <label class="f-opt f-toggle">
@@ -98,8 +82,9 @@ export function SettingsModal() {
         <Changes />
 
         <h3>換裝置</h3>
+        <p class="small muted">設定連結包含觀察清單、待辦進度、備審連結及自訂報名費。</p>
         <div class="copy-row">
-          <input type="text" readOnly value={url} onFocus={(e) => (e.target as HTMLInputElement).select()} />
+          <input type="text" aria-label="設定連結" readOnly value={url} onFocus={(e) => (e.target as HTMLInputElement).select()} />
           <button type="button" class="btn" onClick={copy}>
             複製
           </button>
@@ -116,10 +101,13 @@ export function SettingsModal() {
             class="btn"
             disabled={!code.value.trim()}
             onClick={() => {
-              const raw = code.value.includes('#s=') ? code.value.split('#s=')[1] : code.value;
-              applySettingsString(decodeURIComponent(raw.trim()));
-              showToast('已匯入設定', 'ok');
-              modal.value = null;
+              try {
+                applySettingsString(code.value);
+                showToast('已匯入設定', 'ok');
+                modal.value = null;
+              } catch {
+                showToast('匯入失敗，請確認設定連結完整且瀏覽器允許儲存。', 'error');
+              }
             }}
           >
             匯入
@@ -129,10 +117,9 @@ export function SettingsModal() {
           type="button"
           class="btn danger"
           onClick={() => {
-            if (!confirm('確定清除所有條件、個別調整與主題設定？')) return;
-            clearCookie();
-            applySettings(defaultSettings(), null);
-            showToast('已清除設定', 'ok');
+            if (!confirm('確定清除觀察清單、待辦進度、備審連結、自訂報名費與顯示設定？')) return;
+            const cleared = resetSettings();
+            showToast(cleared ? '已清除設定' : '部分設定無法清除，請確認瀏覽器的儲存權限。', cleared ? 'ok' : 'error');
             modal.value = null;
           }}
         >
@@ -155,7 +142,9 @@ export function SettingsModal() {
           {m && (
             <>
               <br />
-              <span class="muted">最後更新 {fmtTime(m.changedAt)}</span>
+              <span class="muted">最近核對 {fmtTime(m.checkedAt)}</span>
+              <br />
+              <span class="muted">資料異動 {fmtTime(m.changedAt)}</span>
             </>
           )}
         </p>

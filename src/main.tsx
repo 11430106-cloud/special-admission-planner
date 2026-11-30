@@ -11,11 +11,13 @@ async function load() {
   try {
     const [p, m] = await Promise.all([
       fetch(`${base}data/programs.json`, { cache: 'no-cache' }),
-      fetch(`${base}data/meta.json`, { cache: 'no-cache' }),
+      fetch(`${base}data/meta.json`, { cache: 'no-cache' })
+        .then((r) => r.ok ? r.json() as Promise<Meta> : null)
+        .catch(() => null),
     ]);
     if (!p.ok) throw new Error(`programs.json HTTP ${p.status}`);
     const file = (await p.json()) as ProgramsFile;
-    const metaJson = m.ok ? ((await m.json()) as Meta) : null;
+    const metaJson = m;
     meta.value = metaJson;
     // 報名費資料非必要，載入失敗時計算機顯示「未公告」
     fetch(`${base}data/fees.json`, { cache: 'no-cache' })
@@ -29,8 +31,12 @@ async function load() {
     if (hash.startsWith('#s=')) {
       history.replaceState(null, '', location.pathname + location.search);
       if (confirm('要用連結中的設定覆蓋目前的設定嗎？')) {
-        applySettingsString(decodeURIComponent(hash.slice(3)));
-        showToast('已套用設定', 'ok');
+        try {
+          applySettingsString(hash);
+          showToast('已套用設定', 'ok');
+        } catch {
+          showToast('匯入失敗，請確認設定連結完整且瀏覽器允許儲存。', 'error');
+        }
       }
     }
   } catch (e) {

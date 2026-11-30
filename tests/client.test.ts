@@ -58,6 +58,18 @@ describe('篩選', () => {
     expect(c.get(tok('南區'))).toBeGreaterThan(0);
   });
 
+  it('facet 計數跟隨頂端搜尋，仍保留同維度的其他選項', () => {
+    const selection = f({ region: [tok('北區')] });
+    const q = '資工';
+    const matches = applyFilters(programs, f(), q);
+    expect(matches.length).toBeGreaterThan(0);
+    const counts = facetCounts(programs, selection, 'region', q);
+    for (const region of ['北區', '中區', '南區', '東區']) {
+      expect(counts.get(tok(region)) ?? 0).toBe(matches.filter((p) => p.region === region).length);
+    }
+    expect(facetCounts(programs, selection, 'school', '查無這間學校').size).toBe(0);
+  });
+
   it('丟掉不存在的選項與重複', () => {
     const { options } = toFile(programs);
     const sel = { ...emptySelection(), dept: ['zzzzzz', tok('資安外加'), tok('資安外加')], cluster: [tok('資訊學群')] };
@@ -108,6 +120,7 @@ describe('cookie 設定', () => {
 
   it('損毀內容不會壞掉', () => {
     expect(deserialize('garbage;;;').theme).toBe('system');
+    expect(deserialize('t:constructor').theme).toBe('system');
     expect(deserialize('f:ok1,<script>').watchlist).toEqual(['ok1']);
   });
 

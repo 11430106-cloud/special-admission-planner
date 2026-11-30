@@ -10,7 +10,7 @@ import { SettingsModal } from './components/OtherModals';
 import { MoreMenu } from './components/MoreMenu';
 import { ThemeMenu } from './components/ThemeMenu';
 import { PortfolioModal } from './components/TodoCells';
-import { Gantt } from './gantt/Gantt';
+import { ScheduleView } from './components/ScheduleView';
 import {
   todoOn,
   clashes,
@@ -22,12 +22,18 @@ import {
   modal,
   query,
   scale,
+  scheduleView,
   setCompact,
   setSidebar,
   sidebarOpen,
   toast,
   visible,
 } from './state/store';
+
+function closeSidebar() {
+  setSidebar(false);
+  document.getElementById('filter-toggle')?.focus();
+}
 
 /** 觸控滑動開關側欄：從左緣往右滑開啟，在側欄上往左滑關閉 */
 function useSidebarSwipe() {
@@ -49,7 +55,7 @@ function useSidebarSwipe() {
       const dy = Math.abs(t.clientY - y0);
       if (Math.abs(dx) < 60 || dy > Math.abs(dx) * 0.6) return;
       if (dx > 0 && fromEdge && !sidebarOpen.value) setSidebar(true);
-      else if (dx < 0 && onPanel && sidebarOpen.value) setSidebar(false);
+      else if (dx < 0 && onPanel && sidebarOpen.value) closeSidebar();
     };
     document.addEventListener('touchstart', start, { passive: true });
     document.addEventListener('touchend', end, { passive: true });
@@ -82,10 +88,12 @@ function TopBar() {
     <header class="topbar">
       <button
         type="button"
+        id="filter-toggle"
         class={`icon-btn${sidebarOpen.value ? ' on' : ''}`}
         onClick={() => setSidebar(!sidebarOpen.value)}
         aria-label={sidebarOpen.value ? '收合篩選側欄' : '開啟篩選側欄'}
         aria-expanded={sidebarOpen.value}
+        aria-controls="filter-panel"
         title="篩選"
       >
         <Icon name="sidebar" />
@@ -94,6 +102,7 @@ function TopBar() {
       <label class="search">
         <Icon name="search" size={16} />
         <input
+          id="program-search"
           type="search"
           placeholder="搜尋學校或系所"
           value={query.value}
@@ -115,28 +124,32 @@ function TopBar() {
             <Icon name="todo" />
           </button>
         )}
-        <button
-          type="button"
-          class={`icon-btn${compact.value ? ' on' : ''}`}
-          aria-pressed={compact.value}
-          aria-label="濃縮模式"
-          title="濃縮模式"
-          onClick={() => setCompact(!compact.value)}
-        >
-          <Icon name="compact" />
-        </button>
-        <button type="button" class="btn today-btn" onClick={() => window.dispatchEvent(new Event('sag:today'))} aria-label="今天">
-          <Icon name="today" size={16} />
-          <span>今天</span>
-        </button>
-        <div class="seg" role="group" aria-label="時間刻度">
-          <button type="button" aria-pressed={scale.value === 'week'} onClick={() => (scale.value = 'week')}>
-            週
-          </button>
-          <button type="button" aria-pressed={scale.value === 'month'} onClick={() => (scale.value = 'month')}>
-            月
-          </button>
-        </div>
+        {scheduleView.value === 'timeline' && (
+          <>
+            <button
+              type="button"
+              class={`icon-btn${compact.value ? ' on' : ''}`}
+              aria-pressed={compact.value}
+              aria-label="濃縮模式"
+              title="濃縮模式"
+              onClick={() => setCompact(!compact.value)}
+            >
+              <Icon name="compact" />
+            </button>
+            <button type="button" class="btn today-btn" onClick={() => window.dispatchEvent(new Event('sag:today'))} aria-label="今天">
+              <Icon name="today" size={16} />
+              <span>今天</span>
+            </button>
+            <div class="seg" role="group" aria-label="時間刻度">
+              <button type="button" aria-pressed={scale.value === 'week'} onClick={() => (scale.value = 'week')}>
+                週
+              </button>
+              <button type="button" aria-pressed={scale.value === 'month'} onClick={() => (scale.value = 'month')}>
+                月
+              </button>
+            </div>
+          </>
+        )}
         <button type="button" class="icon-btn wide-only" onClick={() => (modal.value = 'fees')} aria-label="報名費計算" title="報名費計算">
           <Icon name="calculator" />
         </button>
@@ -172,12 +185,12 @@ export function App() {
   return (
     <div class="app">
       <TopBar />
-      {cookieWarning.value && <div class="banner">瀏覽器停用了 cookie，設定將無法保存。</div>}
+      {cookieWarning.value && <div class="banner">瀏覽器無法保存完整設定，請複製設定連結備份。</div>}
       <div class="main">
-        <FilterPanel />
-        {sidebarOpen.value && <div class="scrim" onClick={() => setSidebar(false)} />}
+        <FilterPanel onClose={closeSidebar} />
+        {sidebarOpen.value && <div class="scrim" onClick={closeSidebar} />}
         <div class="chart" aria-label={`共 ${visible.value.length} 個系所`}>
-          <Gantt />
+          <ScheduleView />
         </div>
       </div>
       <LinksModal />
