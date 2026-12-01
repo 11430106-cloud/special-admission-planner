@@ -44,8 +44,7 @@ export function CalendarModal() {
         </p>
         {tooMany && <p class="notice">超過 {LIMIT} 個系所</p>}
 
-        <section class="cal-opt">
-          <h3>Google 日曆</h3>
+        <section class="cal-opt" aria-label="Google 日曆">
           {hasClient ? (
             <button type="button" class="btn primary" disabled={busy.value || tooMany || !events.length} onClick={run}>
               <Icon name="calendar" />
@@ -56,7 +55,7 @@ export function CalendarModal() {
                 : '同步到 Google 日曆'}
             </button>
           ) : (
-            <p class="muted small">尚未啟用</p>
+            <p class="muted small">Google日曆尚未啟用</p>
           )}
           {result.value && (
             <p class="small">
@@ -70,8 +69,7 @@ export function CalendarModal() {
           {error.value && <p class="notice error small">同步失敗：{error.value}</p>}
         </section>
 
-        <section class="cal-opt">
-          <h3>下載 .ics 檔</h3>
+        <section class="cal-opt" aria-label="下載行事曆檔案">
           <button type="button" class="btn" disabled={!events.length || tooMany} onClick={() => downloadIcs(events)}>
             <Icon name="download" /> 下載 .ics
           </button>

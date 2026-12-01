@@ -314,7 +314,7 @@ export function Gantt({ extrasOpen = false }: { extrasOpen?: boolean }) {
         ))}
         {groups.preview.length > 0 && (
           <div class="g-sep" role="row">
-            <span>尚未加入觀察清單（{groups.preview.length}）</span>
+            <span>未加入（{groups.preview.length}）</span>
           </div>
         )}
         {groups.preview.map((p) => (

@@ -2,7 +2,6 @@ import { useSignal } from '@preact/signals';
 import { byId, clashDaily, detailId, exportSettings, importSettings, meta, modal, resetSettings, showToast } from '../state/store';
 import { formatUtc8 } from '../lib/dates';
 import { Modal } from './Modal';
-import { PhaseLegend } from './PhaseLegend';
 
 const SHEET_URL =
   'https://docs.google.com/spreadsheets/d/1PXb2RoX7flnx85wMASmkSIuaDM67hLGgQRcNvSv98W4/edit?gid=118750433#gid=118750433';
@@ -67,12 +66,8 @@ export function SettingsModal() {
     }
   };
   return (
-    <Modal title="設定與資訊" onClose={() => (modal.value = null)}>
+    <Modal title="設定" onClose={() => (modal.value = null)}>
       <div class="settings">
-        <h3>圖例</h3>
-        <PhaseLegend />
-
-        <h3>通知</h3>
         <label class="f-opt f-toggle">
           <input type="checkbox" checked={clashDaily.value} onChange={() => (clashDaily.value = !clashDaily.value)} />
           <span>每日撞期通知</span>

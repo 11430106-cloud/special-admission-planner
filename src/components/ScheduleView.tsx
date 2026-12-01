@@ -99,11 +99,12 @@ export function ScheduleView() {
           {watchlist.value.length > 0 && (
             <button
               type="button"
-              class="btn chart-columns-toggle"
+              class={`btn chart-columns-toggle${extrasOpen.value ? ' active' : ''}`}
               aria-pressed={extrasOpen.value}
+              aria-label={extrasOpen.value ? '收起待辦與備審' : '顯示待辦與備審'}
               onClick={() => (extrasOpen.value = !extrasOpen.value)}
             >
-              {extrasOpen.value ? '收起待辦與備審' : '顯示待辦與備審'}
+              待辦與備審
             </button>
           )}
         </div>
@@ -122,7 +123,7 @@ export function ScheduleView() {
             )}
             {groups.preview.length > 0 && (
               <section aria-label="尚未加入觀察清單的校系">
-                <h2 class="schedule-group-title">尚未加入觀察清單（{groups.preview.length}）</h2>
+                <h2 class="schedule-group-title">未加入（{groups.preview.length}）</h2>
                 {groups.preview.map((p) => <ProgramDates key={p.id} program={p} watched={false} />)}
               </section>
             )}
@@ -130,8 +131,7 @@ export function ScheduleView() {
         )}
         {empty && (
           <section class="schedule-empty" role="status">
-            <h2>{firstUse ? '還沒有加入觀察清單' : '找不到符合條件的校系'}</h2>
-            <p>{firstUse ? '先搜尋或篩選校系，再按書籤加入觀察清單' : '試試其他關鍵字，或清除搜尋與篩選條件'}</p>
+            <h2>{firstUse ? '尚未加入校系' : '沒有符合的校系'}</h2>
             <div class="empty-actions">
               {firstUse ? (
                 <button type="button" class="btn primary" onClick={() => document.getElementById('program-search')?.focus()}>
@@ -140,7 +140,7 @@ export function ScheduleView() {
               ) : (
                 <button type="button" class="btn primary" onClick={clearSearch}>清除搜尋與篩選</button>
               )}
-              <button type="button" class="btn" onClick={() => setSidebar(true)}>開啟篩選</button>
+              <button type="button" class="btn" onClick={() => setSidebar(true)}>篩選校系</button>
             </div>
           </section>
         )}

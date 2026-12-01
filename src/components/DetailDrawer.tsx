@@ -64,8 +64,7 @@ export function DetailDrawer() {
           <dd>{feeText}</dd>
         </dl>
 
-        <h3>時程</h3>
-        <ul class="phase-list">
+        <ul class="phase-list" aria-label="招生時程">
           {PHASES.flatMap((k) => [
             ...(k === 'exam' && p.stage1 && p.stage1 !== 'none'
               ? [
@@ -108,7 +107,7 @@ export function DetailDrawer() {
 
         {events.length > 0 && (
           <>
-            <h3>加到 Google 日曆（單筆）</h3>
+            <h3>加入Google日曆</h3>
             <div class="chip-row">
               {events.map((e) => (
                 <a key={e.key} class="chip-link" href={templateUrl(e)} target="_blank" rel="noopener noreferrer">
@@ -119,7 +118,6 @@ export function DetailDrawer() {
           </>
         )}
 
-        <h3>連結</h3>
         <LinkList links={p.links} />
 
         {p.target && (
@@ -142,7 +140,7 @@ export function DetailDrawer() {
         )}
         {p.moe?.contact && (
           <>
-            <h3>聯絡資訊（教育部網站）</h3>
+            <h3>聯絡資訊</h3>
             <p class="pre">{p.moe.contact}</p>
           </>
         )}
