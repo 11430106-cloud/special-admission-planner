@@ -2378,3 +2378,5 @@ h3 {
     scroll-behavior: auto !important;
   }
 }
+
+.prep-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}.prep-row strong{flex:1 1 160px}.prep-form{display:grid;gap:16px;margin-top:24px}.prep-form label{display:grid;gap:6px}.prep-form input,.prep-form select,.prep-form textarea{width:100%;max-width:100%;padding:8px;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--border)}.prep-form textarea{min-height:80px}.prep-schools{display:flex;flex-wrap:wrap;gap:8px}.prep-choice{display:block;padding:6px}.prep-compare article{padding:12px 0;overflow-wrap:anywhere}.prep-compare article div{margin:8px 0}.chart-tools{flex-wrap:wrap}

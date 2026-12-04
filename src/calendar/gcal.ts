@@ -1,6 +1,6 @@
 import { COLOR_ID, type CalEvent } from './events';
 
-export const CALENDAR_NAME = '特殊選才時程 116';
+export const CALENDAR_NAME = '特殊選才申請規劃 116';
 const API = 'https://www.googleapis.com/calendar/v3';
 const SCOPES = [
   'https://www.googleapis.com/auth/calendar.app.created',
@@ -85,20 +85,20 @@ async function api<T>(method: string, path: string, body?: unknown, retry = 0): 
 async function ensureCalendar(knownId: string | null): Promise<string> {
   if (knownId) {
     try {
-      await api('GET', `/calendars/${encodeURIComponent(knownId)}`);
-      return knownId;
+      const c = await api<{summary:string;description?:string}>('GET', `/calendars/${encodeURIComponent(knownId)}`);
+      if(c.summary === CALENDAR_NAME && c.description === 'special-admission-planner:116' && c.description === 'special-admission-planner:116') return knownId;
     } catch (e) {
       if (!(e instanceof HttpError) || (e.status !== 404 && e.status !== 403)) throw e;
     }
   }
   try {
-    const list = await api<{ items: { id: string; summary: string }[] }>('GET', '/users/me/calendarList?maxResults=250');
-    const found = list.items.find((c) => c.summary === CALENDAR_NAME);
+    const list = await api<{ items: { id: string; summary: string; description?: string }[] }>('GET', '/users/me/calendarList?maxResults=250');
+    const found = list.items.find((c) => c.summary === CALENDAR_NAME && c.description === 'special-admission-planner:116');
     if (found) return found.id;
   } catch {
     /* 沒有 calendarList 權限時直接建新的 */
   }
-  const cal = await api<{ id: string }>('POST', '/calendars', { summary: CALENDAR_NAME, timeZone: 'Asia/Taipei' });
+  const cal = await api<{ id: string }>('POST', '/calendars', { summary: CALENDAR_NAME, description: 'special-admission-planner:116', timeZone: 'Asia/Taipei' });
   return cal.id;
 }
 
@@ -121,7 +121,7 @@ const body = (e: CalEvent) => ({
   reminders: e.reminderDays.length
     ? { useDefault: false, overrides: e.reminderDays.map((d) => ({ method: 'popup', minutes: d * 1440 - 9 * 60 })) }
     : { useDefault: false, overrides: [] },
-  extendedProperties: { private: { app: 'sag', pid: e.pid, phase: e.phase } },
+  extendedProperties: { private: { app: 'special-admission-planner', pid: e.pid, phase: e.phase } },
 });
 
 const same = (g: GEvent, e: CalEvent) =>
@@ -159,7 +159,7 @@ export async function syncToGoogle(
   const existing = new Map<string, GEvent>();
   let pageToken = '';
   do {
-    const q = new URLSearchParams({ privateExtendedProperty: 'app=sag', maxResults: '2500', showDeleted: 'false' });
+    const q = new URLSearchParams({ privateExtendedProperty: 'app=special-admission-planner', maxResults: '2500', showDeleted: 'false' });
     if (pageToken) q.set('pageToken', pageToken);
     const r = await api<{ items: GEvent[]; nextPageToken?: string }>('GET', `${base}?${q}`);
     for (const g of r.items ?? []) {

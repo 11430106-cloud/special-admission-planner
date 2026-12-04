@@ -13,7 +13,7 @@ import type { DateValue, Meta, Program, ProgramsFile } from '../src/types';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = resolve(ROOT, 'dist');
-const SITE = (process.env.SITE_URL ?? 'https://masonzeng702550.github.io/special-admission-gantt/').replace(/\/?$/, '/');
+const SITE = (process.env.SITE_URL ?? 'https://11430106-cloud.github.io/special-admission-planner/').replace(/\/?$/, '/');
 
 const file = JSON.parse(readFileSync(resolve(DIST, 'data/programs.json'), 'utf8')) as ProgramsFile;
 const meta = JSON.parse(readFileSync(resolve(DIST, 'data/meta.json'), 'utf8')) as Meta;

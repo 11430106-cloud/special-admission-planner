@@ -1,3 +1,13 @@
+# 特殊選才申請規劃助手（開發原型）
+
+在獨立副本延伸材料、近期待辦與比較。完整完成度及已知缺口請讀 [實作報告](docs/IMPLEMENTATION_REPORT.md)。
+
+啟動：npm ci，npm run dev。建置：npm test，npm run build。預設路徑 /special-admission-planner/。部署至獨立 GitHub Pages。
+
+私人資料在瀏覽器，以設定中的JSON備份換裝置。原始專案與作者歷史保留於Git。
+
+原型網址：https://11430106-cloud.github.io/special-admission-planner/
+
 # 116 特殊選才時程甘特圖
 
 把 116 學年度大學特殊選才、願景計畫、資安外加的招生時程畫成甘特圖，依今天日期自動定位，可篩選、關注、同步到 Google 日曆。

@@ -30,16 +30,16 @@ export function buildIcs(events: CalEvent[], now = new Date()): string {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//special-admission-gantt//ZH-TW',
+    'PRODID:-//special-admission-planner//ZH-TW',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
-    'X-WR-CALNAME:特殊選才時程 116',
+    'X-WR-CALNAME:特殊選才申請規劃 116',
     'X-WR-TIMEZONE:Asia/Taipei',
   ];
   for (const e of events) {
     lines.push(
       'BEGIN:VEVENT',
-      `UID:${e.pid}-${e.phase}@sag`,
+      `UID:${e.pid}-${e.phase}@special-admission-planner-116`,
       `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${d(e.start)}`,
       `DTEND;VALUE=DATE:${d(e.endExclusive)}`,

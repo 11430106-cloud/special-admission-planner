@@ -1,5 +1,5 @@
 import { useSignal } from '@preact/signals';
-import { byId, clashDaily, detailId, exportSettings, importSettings, meta, modal, resetSettings, showToast } from '../state/store';
+import { byId, clashDaily, detailId, exportPlanner, importPlanner, importSettings, meta, modal, resetSettings, showToast } from '../state/store';
 import { formatUtc8 } from '../lib/dates';
 import { Modal } from './Modal';
 
@@ -56,11 +56,11 @@ function Changes() {
 export function SettingsModal() {
   const code = useSignal('');
   const m = meta.value;
-  const url = `${location.origin}${import.meta.env.BASE_URL}#s=${encodeURIComponent(exportSettings())}`;
+  const url = `${location.origin}${import.meta.env.BASE_URL}`;
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(url);
-      showToast('已複製設定連結', 'ok');
+      showToast('已複製網站連結', 'ok');
     } catch {
       showToast('無法複製，請手動選取', 'error');
     }
@@ -76,8 +76,10 @@ export function SettingsModal() {
         <h3>近 7 天資料異動</h3>
         <Changes />
 
-        <h3>換裝置</h3>
-        <p class="small muted">設定連結包含觀察清單、待辦進度、備審連結及自訂報名費。</p>
+        <h3>分享與備份</h3>
+        <button class="btn" onClick={()=>{const blob=new Blob([exportPlanner()],{type:'application/json'});const a=document.createElement('a');const u=URL.createObjectURL(blob);a.href=u;a.download='special-admission-planner-116.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}}>匯出私人備份</button>
+        <label>匯入私人備份<input type="file" accept="application/json,.json" onChange={async e=>{const f=e.currentTarget.files?.[0];if(!f)return;try{if(f.size>5*1024*1024)throw Error('檔案超過5MiB');const raw=await f.text();if(confirm('完整取代目前選校、材料、備註與進度？建議先匯出目前備份。')){importPlanner(raw);showToast('已還原備份','ok');}}catch(err){showToast(String(err),'error');}}}/></label>
+        <p class="small muted">資料保存在此瀏覽器。私人備份含材料連結、備註及進度，請自行保管。</p>
         <div class="copy-row">
           <input type="text" aria-label="設定連結" readOnly value={url} onFocus={(e) => (e.target as HTMLInputElement).select()} />
           <button type="button" class="btn" onClick={copy}>

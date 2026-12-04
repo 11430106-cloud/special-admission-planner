@@ -1,3 +1,4 @@
+import { plannerView } from './Planner';
 import { useSignal } from '@preact/signals';
 import { Gantt } from '../gantt/Gantt';
 import { emptySelection, hasAnyFilter } from '../state/filter';
@@ -86,7 +87,7 @@ export function ScheduleView() {
 
   return (
     <>
-      <div class="chart-tools">
+      <div class="chart-tools"><button class="btn" onClick={()=>plannerView.value="applications"}>我的申請</button><button class="btn" onClick={()=>plannerView.value="compare"}>比較</button>
         <div class="chart-view-controls">
           <div class="seg" role="group" aria-label="時程顯示方式">
             <button type="button" aria-pressed={view.value === 'timeline'} onClick={() => (view.value = 'timeline')}>

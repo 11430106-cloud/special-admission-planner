@@ -2,8 +2,8 @@ import { isTodoValue } from '../lib/todo';
 import type { Dimension } from '../types';
 import { emptySelection, type Selection } from './filter';
 
-export const COOKIE = 'sag_v1';
-export const SETTINGS_KEY = 'sag_settings_v1';
+export const COOKIE = 'sap_ui_116';
+export const SETTINGS_KEY = 'sap_settings_v1_116';
 export const MAX_COOKIE = 3800;
 
 export type Theme = 'system' | 'light' | 'dark' | 'tea' | 'lemon-tea';
@@ -138,9 +138,9 @@ export function clearCookie(name = COOKIE) {
 
 export function cookiesEnabled(): boolean {
   try {
-    document.cookie = 'sag_t=1; SameSite=Lax';
-    const ok = document.cookie.includes('sag_t=1');
-    document.cookie = 'sag_t=; Max-Age=0';
+    document.cookie = 'sap_t=1; SameSite=Lax';
+    const ok = document.cookie.includes('sap_t=1');
+    document.cookie = 'sap_t=; Max-Age=0';
     return ok;
   } catch {
     return false;

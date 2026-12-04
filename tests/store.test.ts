@@ -172,8 +172,8 @@ describe('完整設定保存與匯入', () => {
 
   it('清除所有設定後重載也不會復原舊的備審連結與費用', () => {
     storage.set('unrelated', '保留');
-    storage.set('sag_portfolio', JSON.stringify({ target: 'https://example.com/old' }));
-    storage.set('sag_fee_override', JSON.stringify({ target: 900 }));
+    storage.set('sap_portfolio_116', JSON.stringify({ target: 'https://example.com/old' }));
+    storage.set('sap_fee_override_116', JSON.stringify({ target: 900 }));
     store.watchlist.value = ['target'];
     store.setPortfolio('target', ['https://example.com/new']);
     store.setFeeOverride('target', 850);
@@ -186,8 +186,8 @@ describe('完整設定保存與匯入', () => {
     expect(store.feeOverrides.value).toEqual({});
     expect(store.scale.value).toBe('week');
     expect(store.sidebarPref.value).toBe(true);
-    expect(storage.has('sag_portfolio')).toBe(false);
-    expect(storage.has('sag_fee_override')).toBe(false);
+    expect(storage.has('sap_portfolio_116')).toBe(false);
+    expect(storage.has('sap_fee_override_116')).toBe(false);
     expect(storage.get('unrelated')).toBe('保留');
   });
 
@@ -202,13 +202,13 @@ describe('完整設定保存與匯入', () => {
     expect(saved.personal?.portfolio.target).toEqual(['https://example.com/latest']);
   });
 
-  it('只有 cookie 可用時，仍能匯入舊版設定連結', () => {
+  it('只有cookie可用時提示新版完整保存失敗', () => {
     storage.clear();
     storageApi.setItem.mockImplementation(() => { throw new Error('Storage disabled'); });
     store.importSettings('f:target.t:l.n:0');
     expect(store.watchlist.value).toEqual(['target']);
     expect(store.theme.value).toBe('light');
-    expect(store.cookieWarning.value).toBe(false);
+    expect(store.cookieWarning.value).toBe(true);
   });
 
   it('本機舊設定因容量限制無法更新時會顯示保存失敗', () => {
@@ -227,6 +227,7 @@ describe('完整設定保存與匯入', () => {
     storage.set(SETTINGS_KEY, serializeTransfer(settings, {
       portfolio: { old: ['https://example.com/work'] }, feeOverrides: { old: 600 },
     }));
+    storage.delete('sap_profile_v2_116');
     const metadata = { idAliases: { old: 'target' } } as unknown as import('../src/types').Meta;
     store.hydrate(metadata);
     expect(store.watchlist.value).toEqual(['target']);
@@ -238,8 +239,8 @@ describe('完整設定保存與匯入', () => {
   it('舊版 cookie 與單一備審連結格式會轉存成完整設定', async () => {
     storage.clear();
     cookies.set(COOKIE, 'f:target.t:l.n:0');
-    storage.set('sag_portfolio', JSON.stringify({ target: 'https://example.com/old' }));
-    storage.set('sag_fee_override', JSON.stringify({ target: 850 }));
+    storage.set('sap_portfolio_116', JSON.stringify({ target: 'https://example.com/old' }));
+    storage.set('sap_fee_override_116', JSON.stringify({ target: 850 }));
     vi.resetModules();
     const reloaded = await import('../src/state/store');
     reloaded.data.value = toFile([target, keep]);

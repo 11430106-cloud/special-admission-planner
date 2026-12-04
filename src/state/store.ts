@@ -20,6 +20,7 @@ import {
   type Settings,
   type Theme,
 } from './persist';
+import { emptyPreparation, validatePreparation, type Preparation } from '../preparation/model';
 import { parseTransfer, serializeTransfer, type PersonalData } from './transfer';
 
 const narrow = () => window.matchMedia('(max-width: 1023px)').matches;
@@ -43,7 +44,7 @@ export const fees = signal<FeesFile | null>(null);
 export const identity = signal<Identity>('general');
 
 // 使用者自行輸入的報名費，與其他個人設定一起保存在 localStorage。
-const FEE_KEY = 'sag_fee_override';
+const FEE_KEY = 'sap_fee_override_116';
 function loadOverrides(): Record<string, number> {
   try {
     const v = JSON.parse(localStorage.getItem(FEE_KEY) ?? '{}');
@@ -74,7 +75,7 @@ export function setTodoStep(id: string, step: number) {
 }
 
 // 舊版備審連結由此讀取，再遷移到完整設定。每個系最多 5 個。
-const PORTFOLIO_KEY = 'sag_portfolio';
+const PORTFOLIO_KEY = 'sap_portfolio_116';
 export const PORTFOLIO_MAX = 5;
 function loadPortfolio(): Record<string, string[]> {
   try {
@@ -174,7 +175,7 @@ function notifyClash(added: string[]) {
 }
 
 // 每天第一次開啟：有撞期就跳出（可在視窗內關閉此提醒）
-const CLASH_SEEN_KEY = 'sag_clash_seen';
+const CLASH_SEEN_KEY = 'sap_clash_seen_116';
 function dailyClashCheck() {
   if (!clashDaily.value || !clashes.value.list.length || modal.peek()) return;
   let seen: string | null = null;
@@ -284,7 +285,36 @@ effect(() => {
 });
 
 // ── 設定持久化 ─────────────────────────────────────
+export const preparation = signal<Preparation>(emptyPreparation());
+export const recovery = signal(false);
+const PROFILE_KEY = 'sap_profile_v2_116';
+let profileRevision = 0;
 let hydrated = false;
+export function commitPreparation(next: Preparation) {
+  if (recovery.value) throw Error('請先匯出原始資料並恢復有效備份');
+  validatePreparation(next);
+  const raw = localStorage.getItem(PROFILE_KEY);
+  if (raw && JSON.parse(raw).revision !== profileRevision) throw Error('其他分頁已更新，請重新載入後再編輯');
+  const profile = { version: 2, academicYear: 116, revision: profileRevision + 1, settings: exportSettings(), preparation: next };
+  localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+  profileRevision = profile.revision;
+  preparation.value = next;
+}
+export function exportPlanner() { if(recovery.value) return localStorage.getItem(PROFILE_KEY) ?? ''; return JSON.stringify({ version: 2, academicYear: 116, settings: exportSettings(), preparation: preparation.value }); }
+export function importPlanner(raw: string) {
+  if (raw.length > 5 * 1024 * 1024) throw Error('備份超過5MiB');
+  const v = JSON.parse(raw);
+  if (v.version !== 2 || v.academicYear !== 116) throw Error('備份版本或學年度不符');
+  const next = validatePreparation(v.preparation);
+  const transfer = parseTransfer(v.settings);
+  transfer.settings.calendarId = null;
+  const settings = serializeTransfer(transfer.settings, transfer.personal ?? {portfolio:{},feeOverrides:{}});
+  localStorage.setItem(PROFILE_KEY, JSON.stringify({version:2,academicYear:116,revision:profileRevision+1,settings,preparation:next}));
+  profileRevision++;
+  recovery.value = false;
+  batch(()=>{preparation.value=next;applySettings(transfer.settings,null);applyPersonalData(transfer.personal ?? {portfolio:{},feeOverrides:{}},null);});
+}
+
 
 export function applySettings(s: Settings, m: Meta | null) {
   const valid = new Set((data.value?.programs ?? []).map((p) => p.id));
@@ -313,6 +343,19 @@ export function applySettings(s: Settings, m: Meta | null) {
 
 export function hydrate(m: Meta | null) {
   let restored = false;
+  try {
+    const profileRaw = localStorage.getItem(PROFILE_KEY);
+    if (profileRaw) {
+      const profile = JSON.parse(profileRaw);
+      if (profile.version !== 2 || profile.academicYear !== 116 || !Number.isSafeInteger(profile.revision)) throw Error('未知版本');
+      const next = validatePreparation(profile.preparation);
+      const transfer = parseTransfer(profile.settings);
+      preparation.value = next; profileRevision = profile.revision;
+      applySettings(transfer.settings,m); applyPersonalData(transfer.personal ?? {portfolio:{},feeOverrides:{}},m);
+      hydrated = true; return;
+    }
+  } catch { recovery.value = true; hydrated = true; return; }
+
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (raw) {
@@ -359,6 +402,7 @@ export const exportSettings = () => serializeTransfer(currentSettings(), {
 /** 先驗證整份內容及保存能力，再套用匯入的設定。 */
 export function importSettings(input: string) {
   const transfer = parseTransfer(input);
+  transfer.settings.calendarId = null;
   const personal = transfer.personal ?? { portfolio: portfolio.value, feeOverrides: feeOverrides.value };
   try {
     localStorage.setItem(SETTINGS_KEY, serializeTransfer(transfer.settings, personal));
@@ -378,6 +422,7 @@ export function importSettings(input: string) {
 
 export function resetSettings(): boolean {
   let removed = true;
+  try { localStorage.removeItem(PROFILE_KEY); preparation.value=emptyPreparation();profileRevision=0;recovery.value=false; } catch { return false; }
   for (const key of [SETTINGS_KEY, FEE_KEY, PORTFOLIO_KEY, CLASH_SEEN_KEY]) {
     try { localStorage.removeItem(key); } catch { removed = false; }
   }
@@ -414,6 +459,8 @@ export const currentSettings = (): Settings => ({
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
 function saveSettingsNow(): boolean {
   clearTimeout(saveTimer);
+  if (recovery.value) return false;
+  try { commitPreparation(preparation.peek()); } catch { cookieWarning.value = true; return false; }
   let saved = false;
   try {
     localStorage.setItem(SETTINGS_KEY, exportSettings());

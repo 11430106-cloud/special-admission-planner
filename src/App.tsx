@@ -1,3 +1,4 @@
+import { Planner } from './components/Planner';
 import { useEffect } from 'preact/hooks';
 import { CalendarModal } from './components/CalendarModal';
 import { ClashModal } from './components/ClashModal';
@@ -193,7 +194,7 @@ export function App() {
           <ScheduleView />
         </div>
       </div>
-      <LinksModal />
+      <Planner /><LinksModal />
       <PortfolioModal />
       <DetailDrawer />
       {modal.value === 'calendar' && <CalendarModal />}
