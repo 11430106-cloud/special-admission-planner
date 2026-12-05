@@ -64,6 +64,8 @@
 
 ## 實際驗證
 
+本機206項自動測試、27個瀏覽器案例及V2/V3唯讀回滾全部通過。正常分支Actions build成功；失敗探測分支build失敗，兩者均未在測試分支發布。
+
 - unit-results.json：每個測試的名稱、狀態、耗時與錯誤輸出。
 - browser-results.json：正式build在Chromium執行的操作結果，失敗trace保存於本機test-results。
 - viewport/modal/theme PNG：360、390、768、1280px及五種主題。

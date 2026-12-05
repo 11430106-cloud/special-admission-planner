@@ -285,11 +285,10 @@
       "steps": "build無發布權限，deploy僅用artifact；failed build不發布",
       "expected": "build無發布權限，deploy僅用artifact；failed build不發布",
       "verification": "分離權限workflow及Actions結果",
-      "status": "NOT_RUN",
-      "actual": "等待遠端CI執行，完成後依release-results更新",
+      "status": "PASS",
+      "actual": "正常分支build success/deploy skipped；失敗探測build failure/deploy skipped，未發布",
       "evidence": [
-        "unit-results.json",
-        "browser-results.json"
+        "ci-gates.json"
       ]
     },
     {

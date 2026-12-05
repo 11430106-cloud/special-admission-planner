@@ -27,7 +27,7 @@
 | T21 | E16 CSP；HTTP headers另記平台限制 | FAIL |
 | T22 | 正式站iframe／headers平台檢查 | FAIL |
 | T23 | URL單元、legacy HTTP回存、E11 | PASS |
-| T24 | 分離權限workflow及Actions結果 | NOT_RUN |
+| T24 | 分離權限workflow及Actions結果 | PASS |
 | T25 | calendar只改提醒mock | PASS |
 | T26 | calendar重複清理確認mock | PASS |
 | T27 | calendar第二頁與403/429/500 mock | PASS |
