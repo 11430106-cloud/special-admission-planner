@@ -1,0 +1,40 @@
+
+> special-admission-planner@0.1.0 test:e2e
+> playwright test
+
+[WebServer] (node:4600) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 27 tests using 1 worker
+
+(node:16808) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 e2e\planner.spec.ts:29:1 › E01 新材料保存、重載、備份還原；E02 dirty切換保留及放棄 (2.6s)
+  ok  2 e2e\planner.spec.ts:73:1 › E03 官方模板重建不重複、摘要、來源；E04 比較費用及清空 (1.8s)
+  ok  3 e2e\planner.spec.ts:105:1 › E05 兩頁衝突保留B，A草稿及錯誤仍可見 (2.0s)
+  ok  4 e2e\planner.spec.ts:128:1 › E06 quota失敗留下表單與原持久資料 (1.3s)
+  ok  5 e2e\planner.spec.ts:145:1 › E07 requirements404仍能自訂材料及比較 (1.2s)
+  ok  6 e2e\planner.spec.ts:160:3 › E08 responsive 360 keyboard及單一dialog (1.4s)
+  ok  7 e2e\planner.spec.ts:160:3 › E08 responsive 390 keyboard及單一dialog (1.4s)
+  ok  8 e2e\planner.spec.ts:160:3 › E08 responsive 768 keyboard及單一dialog (1.4s)
+  ok  9 e2e\planner.spec.ts:160:3 › E08 responsive 1280 keyboard及單一dialog (1.4s)
+  ok 10 e2e\planner.spec.ts:184:1 › E09 兩校共用連結、分別進度、改名與明確清理 (2.2s)
+  ok 11 e2e\planner.spec.ts:246:1 › E10 第十項定位、返回原任務列及鍵盤焦點 (3.6s)
+  ok 12 e2e\planner.spec.ts:271:1 › E11 純文字HTML、安全連結與材料主機零自動請求 (1.4s)
+  ok 13 e2e\planner.spec.ts:298:1 › E12 同revision兩頁同時保存只有一頁成功 (2.1s)
+  ok 14 e2e\planner.spec.ts:335:64 › E13 theme system 表單與錯誤狀態 (1.2s)
+  ok 15 e2e\planner.spec.ts:335:64 › E13 theme light 表單與錯誤狀態 (2.0s)
+  ok 16 e2e\planner.spec.ts:335:64 › E13 theme dark 表單與錯誤狀態 (1.3s)
+  ok 17 e2e\planner.spec.ts:335:64 › E13 theme tea 表單與錯誤狀態 (1.3s)
+  ok 18 e2e\planner.spec.ts:335:64 › E13 theme lemon-tea 表單與錯誤狀態 (1.3s)
+  ok 19 e2e\planner.spec.ts:336:1 › E14 無效hash移除私人片段且主功能可用 (607ms)
+  ok 20 e2e\planner.spec.ts:337:1 › E15 草稿下載及設定匯回編輯器 (1.8s)
+  ok 21 e2e\planner.spec.ts:338:1 › E16 CSP阻擋動態inline script，主程式表單仍可操作 (1.1s)
+  ok 22 e2e\planner.spec.ts:339:1 › E17 名稱、備註、日期、網址的切換與關閉guard矩陣 (5.2s)
+  ok 23 e2e\planner.spec.ts:340:1 › E18 原甘特、日期清單、搜尋、費用、來源及ICS匯出 (1.5s)
+  ok 24 e2e\planner.spec.ts:341:1 › E19 取消舊hash匯入保留原值並清除片段 (711ms)
+  ok 25 e2e\planner.spec.ts:342:1 › E20 官方要求異動保留私人進度，確認後更新快照 (2.0s)
+  ok 26 e2e\planner.spec.ts:343:1 › E21 官方時刻跨越後自動更新任務分組 (1.2s)
+  ok 27 e2e\planner.spec.ts:344:1 › E22 比較顯示限報、估算、自填與未知費用 (1.5s)
+
+  27 passed (49.8s)

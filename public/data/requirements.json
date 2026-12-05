@@ -1,0 +1,471 @@
+{
+  "schemaVersion": 1,
+  "academicYear": 116,
+  "dataVersion": "116-20261205-1",
+  "updatedAt": "2026-12-05T15:23:52.898966+08:00",
+  "programs": {
+    "116:10ldb84": {
+      "academicYear": 116,
+      "programId": "10ldb84",
+      "school": "國立臺灣大學",
+      "deptDisplay": "資訊工程學系資安外加",
+      "plan": "資安外加",
+      "coverage": "partial",
+      "removedRequirementIds": [],
+      "fields": {
+        "autobiography": {
+          "value": "2000字內，重點為資安學習與學涯規劃。",
+          "review": "verified",
+          "sources": [
+            {
+              "url": "https://exam.aca.ntu.edu.tw/marsApply/116%E7%89%B9%E6%AE%8A%E4%BA%BA%E6%89%8D%E5%85%A5%E5%AD%B8%E6%8B%9B%E7%94%9F%E7%B0%A1%E7%AB%A0.pdf",
+              "title": "臺大116特殊人才招生簡章",
+              "pageOrSection": "紙本第28頁；時程表",
+              "quote": "",
+              "publishedAt": null,
+              "checkedAt": "2026-12-05T15:23:52.898966+08:00"
+            }
+          ]
+        },
+        "portfolio": {
+          "value": "以才能及資安經歷的證明支持申請；未核對另立作品集的格式限制。",
+          "review": "pending",
+          "sources": []
+        },
+        "recommendation": {
+          "value": "至少兩封，第四項資格另需推薦人為研究成果背書。",
+          "review": "verified",
+          "sources": [
+            {
+              "url": "https://exam.aca.ntu.edu.tw/marsApply/116%E7%89%B9%E6%AE%8A%E4%BA%BA%E6%89%8D%E5%85%A5%E5%AD%B8%E6%8B%9B%E7%94%9F%E7%B0%A1%E7%AB%A0.pdf",
+              "title": "臺大116特殊人才招生簡章",
+              "pageOrSection": "紙本第28頁；時程表",
+              "quote": "",
+              "publishedAt": null,
+              "checkedAt": "2026-12-05T15:23:52.898966+08:00"
+            }
+          ]
+        }
+      },
+      "requirements": [
+        {
+          "id": "enrollment",
+          "revision": "116-20261205-1",
+          "title": "在學證明",
+          "category": "basic",
+          "applicability": "required",
+          "specification": "繳交加蓋教務處註冊戳章的高三在學證明。",
+          "deadline": {
+            "date": "2026-11-20",
+            "time": "17:00",
+            "timezone": "Asia/Taipei",
+            "tentative": false,
+            "originalText": "115年11月20日下午5時前完成確認上傳資料"
+          },
+          "review": "verified",
+          "sources": [
+            {
+              "url": "https://exam.aca.ntu.edu.tw/marsApply/116%E7%89%B9%E6%AE%8A%E4%BA%BA%E6%89%8D%E5%85%A5%E5%AD%B8%E6%8B%9B%E7%94%9F%E7%B0%A1%E7%AB%A0.pdf",
+              "title": "臺大116特殊人才招生簡章",
+              "pageOrSection": "紙本第28頁；時程表",
+              "quote": "",
+              "publishedAt": null,
+              "checkedAt": "2026-12-05T15:23:52.898966+08:00"
+            }
+          ]
+        },
+        {
+          "id": "transcript",
+          "revision": "116-20261205-1",
+          "title": "高中成績單",
+          "category": "basic",
+          "applicability": "required",
+          "specification": "上傳高中各學期在校成績。",
+          "deadline": {
+            "date": "2026-11-20",
+            "time": "17:00",
+            "timezone": "Asia/Taipei",
+            "tentative": false,
+            "originalText": "115年11月20日下午5時前完成確認上傳資料"
+          },
+          "review": "verified",
+          "sources": [
+            {
+              "url": "https://exam.aca.ntu.edu.tw/marsApply/116%E7%89%B9%E6%AE%8A%E4%BA%BA%E6%89%8D%E5%85%A5%E5%AD%B8%E6%8B%9B%E7%94%9F%E7%B0%A1%E7%AB%A0.pdf",
+              "title": "臺大116特殊人才招生簡章",
+              "pageOrSection": "紙本第28頁；時程表",
+              "quote": "",
+              "publishedAt": null,
+              "checkedAt": "2026-12-05T15:23:52.898966+08:00"
+            }
+          ]
+        },
+        {
+          "id": "recommendation",
+          "revision": "116-20261205-1",
+          "title": "推薦函",
+          "category": "recommendation",
+          "applicability": "required",
+          "specification": "至少兩封，推薦者可為教師或相關學術、資安領域人士；格式可自訂或採校方表件。",
+          "deadline": {
+            "date": "2026-11-20",
+            "time": "17:00",
+            "timezone": "Asia/Taipei",
+            "tentative": false,
+            "originalText": "115年11月20日下午5時前完成確認上傳資料"
+          },
+          "review": "verified",
+          "sources": [
+            {
+              "url": "https://exam.aca.ntu.edu.tw/marsApply/116%E7%89%B9%E6%AE%8A%E4%BA%BA%E6%89%8D%E5%85%A5%E5%AD%B8%E6%8B%9B%E7%94%9F%E7%B0%A1%E7%AB%A0.pdf",
+              "title": "臺大116特殊人才招生簡章",
+              "pageOrSection": "紙本第28頁；時程表",
+              "quote": "",
+              "publishedAt": null,
+              "checkedAt": "2026-12-05T15:23:52.898966+08:00"
+            }
+          ]
+        },
+        {
+          "id": "autobiography",
+          "revision": "116-20261205-1",
+          "title": "學習歷程自述書",
+          "category": "autobiography",
+          "applicability": "required",
+          "specification": "以資安學習經歷及後續學涯規劃為主，2000字以內，格式自訂。",
+          "deadline": {
+            "date": "2026-11-20",
+            "time": "17:00",
+            "timezone": "Asia/Taipei",
+            "tentative": false,
+            "originalText": "115年11月20日下午5時前完成確認上傳資料"
+          },
+          "review": "verified",
+          "sources": [
+            {
+              "url": "https://exam.aca.ntu.edu.tw/marsApply/116%E7%89%B9%E6%AE%8A%E4%BA%BA%E6%89%8D%E5%85%A5%E5%AD%B8%E6%8B%9B%E7%94%9F%E7%B0%A1%E7%AB%A0.pdf",
+              "title": "臺大116特殊人才招生簡章",
+              "pageOrSection": "紙本第28頁；時程表",
+              "quote": "",
+              "publishedAt": null,
+              "checkedAt": "2026-12-05T15:23:52.898966+08:00"
+            }
+          ]
+        },
+        {
+          "id": "personal-form",
+          "revision": "116-20261205-1",
+          "title": "系個人資料表",
+          "category": "basic",
+          "applicability": "required",
+          "specification": "採資訊工程學系招生公告提供的表格。",
+          "deadline": {
+            "date": "2026-11-20",
+            "time": "17:00",
+            "timezone": "Asia/Taipei",
+            "tentative": false,
+            "originalText": "115年11月20日下午5時前完成確認上傳資料"
+          },
+          "review": "verified",
+          "sources": [
+            {
+              "url": "https://exam.aca.ntu.edu.tw/marsApply/116%E7%89%B9%E6%AE%8A%E4%BA%BA%E6%89%8D%E5%85%A5%E5%AD%B8%E6%8B%9B%E7%94%9F%E7%B0%A1%E7%AB%A0.pdf",
+              "title": "臺大116特殊人才招生簡章",
+              "pageOrSection": "紙本第28頁；時程表",
+              "quote": "",
+              "publishedAt": null,
+              "checkedAt": "2026-12-05T15:23:52.898966+08:00"
+            }
+          ]
+        },
+        {
+          "id": "evidence",
+          "revision": "116-20261205-1",
+          "title": "才能與經歷證明",
+          "category": "achievement",
+          "applicability": "required",
+          "specification": "整理能支持特殊才能或潛力的證明與其他審查資料。",
+          "deadline": {
+            "date": "2026-11-20",
+            "time": "17:00",
+            "timezone": "Asia/Taipei",
+            "tentative": false,
+            "originalText": "115年11月20日下午5時前完成確認上傳資料"
+          },
+          "review": "verified",
+          "sources": [
+            {
+              "url": "https://exam.aca.ntu.edu.tw/marsApply/116%E7%89%B9%E6%AE%8A%E4%BA%BA%E6%89%8D%E5%85%A5%E5%AD%B8%E6%8B%9B%E7%94%9F%E7%B0%A1%E7%AB%A0.pdf",
+              "title": "臺大116特殊人才招生簡章",
+              "pageOrSection": "紙本第28頁；時程表",
+              "quote": "",
+              "publishedAt": null,
+              "checkedAt": "2026-12-05T15:23:52.898966+08:00"
+            }
+          ]
+        },
+        {
+          "id": "research-endorsement",
+          "revision": "116-20261205-1",
+          "title": "研究成果與推薦背書",
+          "category": "achievement",
+          "applicability": "conditional",
+          "specification": "以第四項特殊天分資格申請時，另詳述資安研究，至少一位推薦者須為成果背書。",
+          "deadline": {
+            "date": "2026-11-20",
+            "time": "17:00",
+            "timezone": "Asia/Taipei",
+            "tentative": false,
+            "originalText": "115年11月20日下午5時前完成確認上傳資料"
+          },
+          "review": "verified",
+          "sources": [
+            {
+              "url": "https://exam.aca.ntu.edu.tw/marsApply/116%E7%89%B9%E6%AE%8A%E4%BA%BA%E6%89%8D%E5%85%A5%E5%AD%B8%E6%8B%9B%E7%94%9F%E7%B0%A1%E7%AB%A0.pdf",
+              "title": "臺大116特殊人才招生簡章",
+              "pageOrSection": "紙本第28頁；時程表",
+              "quote": "",
+              "publishedAt": null,
+              "checkedAt": "2026-12-05T15:23:52.898966+08:00"
+            }
+          ]
+        }
+      ]
+    },
+    "116:1yft1ip": {
+      "academicYear": 116,
+      "programId": "1yft1ip",
+      "school": "國立清華大學",
+      "deptDisplay": "物理學系光電物理組",
+      "plan": "特殊選才",
+      "coverage": "partial",
+      "removedRequirementIds": [],
+      "fields": {
+        "autobiography": {
+          "value": "中英文皆可，含成長、學習規劃與動機。",
+          "review": "verified",
+          "sources": [
+            {
+              "url": "https://phys.site.nthu.edu.tw/p/406-1335-314548,r3623.php?Lang=zh-tw",
+              "title": "清大物理系116特殊選才公告",
+              "pageOrSection": "指定審查資料",
+              "quote": "",
+              "publishedAt": null,
+              "checkedAt": "2026-12-05T15:23:52.898966+08:00"
+            }
+          ]
+        },
+        "portfolio": {
+          "value": null,
+          "review": "pending",
+          "sources": []
+        },
+        "recommendation": {
+          "value": "兩封，採簡章表件。",
+          "review": "verified",
+          "sources": [
+            {
+              "url": "https://phys.site.nthu.edu.tw/p/406-1335-314548,r3623.php?Lang=zh-tw",
+              "title": "清大物理系116特殊選才公告",
+              "pageOrSection": "指定審查資料",
+              "quote": "",
+              "publishedAt": null,
+              "checkedAt": "2026-12-05T15:23:52.898966+08:00"
+            }
+          ]
+        }
+      },
+      "requirements": [
+        {
+          "id": "learning-form",
+          "revision": "116-20261205-1",
+          "title": "個人學習資料表",
+          "category": "basic",
+          "applicability": "required",
+          "specification": "使用招生系統的指定表格填寫。",
+          "deadline": null,
+          "review": "verified",
+          "sources": [
+            {
+              "url": "https://phys.site.nthu.edu.tw/p/406-1335-314548,r3623.php?Lang=zh-tw",
+              "title": "清大物理系116特殊選才公告",
+              "pageOrSection": "指定審查資料",
+              "quote": "",
+              "publishedAt": null,
+              "checkedAt": "2026-12-05T15:23:52.898966+08:00"
+            }
+          ]
+        },
+        {
+          "id": "transcript",
+          "revision": "116-20261205-1",
+          "title": "成績與排名證明",
+          "category": "basic",
+          "applicability": "required",
+          "specification": "在校成績附班級、班群或年級排名至少一種；非學校型態實驗教育者依公告選繳替代證明，30頁內。",
+          "deadline": null,
+          "review": "verified",
+          "sources": [
+            {
+              "url": "https://phys.site.nthu.edu.tw/p/406-1335-314548,r3623.php?Lang=zh-tw",
+              "title": "清大物理系116特殊選才公告",
+              "pageOrSection": "指定審查資料",
+              "quote": "",
+              "publishedAt": null,
+              "checkedAt": "2026-12-05T15:23:52.898966+08:00"
+            }
+          ]
+        },
+        {
+          "id": "autobiography",
+          "revision": "116-20261205-1",
+          "title": "自傳",
+          "category": "autobiography",
+          "applicability": "required",
+          "specification": "中文或英文均可，說明成長背景、學習規劃與報考動機。",
+          "deadline": null,
+          "review": "verified",
+          "sources": [
+            {
+              "url": "https://phys.site.nthu.edu.tw/p/406-1335-314548,r3623.php?Lang=zh-tw",
+              "title": "清大物理系116特殊選才公告",
+              "pageOrSection": "指定審查資料",
+              "quote": "",
+              "publishedAt": null,
+              "checkedAt": "2026-12-05T15:23:52.898966+08:00"
+            }
+          ]
+        },
+        {
+          "id": "recommendation",
+          "revision": "116-20261205-1",
+          "title": "推薦函",
+          "category": "recommendation",
+          "applicability": "required",
+          "specification": "兩封，使用簡章所附表格。",
+          "deadline": null,
+          "review": "verified",
+          "sources": [
+            {
+              "url": "https://phys.site.nthu.edu.tw/p/406-1335-314548,r3623.php?Lang=zh-tw",
+              "title": "清大物理系116特殊選才公告",
+              "pageOrSection": "指定審查資料",
+              "quote": "",
+              "publishedAt": null,
+              "checkedAt": "2026-12-05T15:23:52.898966+08:00"
+            }
+          ]
+        },
+        {
+          "id": "evidence",
+          "revision": "116-20261205-1",
+          "title": "其他有利申請資料",
+          "category": "achievement",
+          "applicability": "required",
+          "specification": "可整理才能、競賽、語文與優良表現等佐證。",
+          "deadline": null,
+          "review": "verified",
+          "sources": [
+            {
+              "url": "https://phys.site.nthu.edu.tw/p/406-1335-314548,r3623.php?Lang=zh-tw",
+              "title": "清大物理系116特殊選才公告",
+              "pageOrSection": "指定審查資料",
+              "quote": "",
+              "publishedAt": null,
+              "checkedAt": "2026-12-05T15:23:52.898966+08:00"
+            }
+          ]
+        }
+      ]
+    },
+    "116:0zsmbmx": {
+      "academicYear": 116,
+      "programId": "0zsmbmx",
+      "school": "國立陽明交通大學",
+      "deptDisplay": "資訊工程學系",
+      "plan": "特殊選才",
+      "coverage": "partial",
+      "removedRequirementIds": [],
+      "fields": {
+        "autobiography": {
+          "value": null,
+          "review": "pending",
+          "sources": []
+        },
+        "portfolio": {
+          "value": null,
+          "review": "pending",
+          "sources": []
+        },
+        "recommendation": {
+          "value": "線上邀請及提交，2026/10/20 17:00截止；封數待核對。",
+          "review": "verified",
+          "sources": [
+            {
+              "url": "https://examinee.cs.nycu.edu.tw/admission/67",
+              "title": "陽明交大資工116特殊選才招生系統",
+              "pageOrSection": "系統說明、推薦函線上填寫說明",
+              "quote": "",
+              "publishedAt": null,
+              "checkedAt": "2026-12-05T15:23:52.898966+08:00"
+            }
+          ]
+        }
+      },
+      "requirements": [
+        {
+          "id": "review-upload",
+          "revision": "116-20261205-1",
+          "title": "個人與審查資料上傳",
+          "category": "basic",
+          "applicability": "required",
+          "specification": "須先填妥個人資料及上傳審查文件，再寄發推薦邀請；上傳文件採PDF，每檔最多5MB。",
+          "deadline": {
+            "date": "2026-10-20",
+            "time": "17:00",
+            "timezone": "Asia/Taipei",
+            "tentative": false,
+            "originalText": "資工系系統開放至2026/10/20 17:00"
+          },
+          "review": "verified",
+          "sources": [
+            {
+              "url": "https://examinee.cs.nycu.edu.tw/admission/67",
+              "title": "陽明交大資工116特殊選才招生系統",
+              "pageOrSection": "系統說明、推薦函線上填寫說明",
+              "quote": "",
+              "publishedAt": null,
+              "checkedAt": "2026-12-05T15:23:52.898966+08:00"
+            }
+          ]
+        },
+        {
+          "id": "recommendation",
+          "revision": "116-20261205-1",
+          "title": "線上推薦函",
+          "category": "recommendation",
+          "applicability": "conditional",
+          "specification": "需繳推薦函者先輸入推薦人資料並寄發邀請，由推薦人依通知連結線上提交。封數及適用條件待簡章覆核。",
+          "deadline": {
+            "date": "2026-10-20",
+            "time": "17:00",
+            "timezone": "Asia/Taipei",
+            "tentative": false,
+            "originalText": "系統推薦人說明：2026年10月20日下午5:00前"
+          },
+          "review": "verified",
+          "sources": [
+            {
+              "url": "https://examinee.cs.nycu.edu.tw/admission/67",
+              "title": "陽明交大資工116特殊選才招生系統",
+              "pageOrSection": "系統說明、推薦函線上填寫說明",
+              "quote": "",
+              "publishedAt": null,
+              "checkedAt": "2026-12-05T15:23:52.898966+08:00"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

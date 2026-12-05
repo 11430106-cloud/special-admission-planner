@@ -21,7 +21,7 @@ export function normalizeUrl(raw: string): string | null {
   if (!s || /\s/.test(s)) return null;
   try {
     const u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(s) ? s : `https://${s}`);
-    if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
+    if (u.protocol !== 'https:' || u.username || u.password || s.length>4096) return null;
     return /^[^.]+(\.[^.]+)+$/.test(u.hostname) ? u.href : null;
   } catch {
     return null;

@@ -30,6 +30,8 @@ import type { MoeRecord } from './moe';
  */
 export interface BrochureExam {
   exam: string;
+  source?: string;
+  checkedAt?: string;
   note?: string;
   /** 一階放榜（第一階段通過名單公告）；none = 單階段 */
   stage1?: string;
@@ -228,7 +230,7 @@ export function buildPrograms(allRows: Record<string, string>[], moe: MoeRecord[
       for (const [k, v] of Object.entries(schedule)) phases[k as PhaseKey] = brochureExamValue({ exam: v });
       const s1 = checked.stage1 ?? (checked.exam === 'none' ? 'none' : schoolStage1);
       if (s1) stage1 = s1;
-      examSource = { url: brochure[school].source, checkedAt: brochure[school].checkedAt, ...(checked.note ? { note: checked.note } : {}) };
+      examSource = { url: checked.source ?? brochure[school].source, checkedAt: checked.checkedAt ?? brochure[school].checkedAt, ...(checked.note ? { note: checked.note } : {}) };
     }
 
     return {

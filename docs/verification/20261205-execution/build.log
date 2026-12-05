@@ -1,0 +1,17 @@
+
+> special-admission-planner@0.1.0 build
+> tsc --noEmit && tsx scripts/validate-requirements.ts && vite build && tsx scripts/seo.ts
+
+requirements: 3 programs validated
+vite v8.4.1 building client environment for production...
+transforming...
+<script src="/special-admission-planner/theme-init.js"> in "/index.html" can't be bundled without type="module" attribute
+✓ 53 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   5.52 kB │ gzip:  1.86 kB
+dist/assets/index-sOlbjqHS.css   34.95 kB │ gzip:  7.66 kB
+dist/assets/index-D2TLij_j.js   147.02 kB │ gzip: 50.22 kB
+
+✓ built in 190ms
+SEO：list.html、63 個學校頁、sitemap（65 個網址）

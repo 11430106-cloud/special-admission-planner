@@ -1,3 +1,6 @@
+import {openPlanner,plannerFocus} from '../preparation/route';
+import {validUrl} from '../preparation/model';
+import {perform} from '../state/store';
 import { useSignal } from '@preact/signals';
 import { createPortal } from 'preact/compat';
 import { useEffect, useRef } from 'preact/hooks';
@@ -65,7 +68,7 @@ export function TodoCell({ id, name }: { id: string; name: string }) {
   const raw = todo.value[id] ?? 0;
   const { step } = decodeTodo(raw);
   const view = todoView(p, raw, today.value);
-  const save = (to: number) => setTodoStep(id, encodeTodo(to, view.early));
+  const save = (to: number) => {void perform(()=>setTodoStep(id, encodeTodo(to, view.early)));};
   const items: { label: string; checked: boolean; disabled: boolean; run: () => void }[] =
     view.mode === 'result'
       ? [
@@ -75,8 +78,7 @@ export function TodoCell({ id, name }: { id: string; name: string }) {
             checked: false,
             disabled: false,
             run: () => {
-              dropFromWatch(id);
-              setTodoStep(id, 0);
+              void perform(()=>dropFromWatch(id));
               showToast(`已將 ${abbrs.value.get(id) ?? name} 移出觀察清單`, 'ok');
             },
           },
@@ -179,12 +181,12 @@ const linkLabel = (url: string) => {
 
 /** 備審連結：一個時直接開啟，多個時列出選單；旁邊的按鈕修改 */
 export function PortfolioCell({ id, name }: { id: string; name: string }) {
-  const urls = portfolio.value[id] ?? [];
+  const urls = (portfolio.value[id] ?? []).filter(validUrl);
   const { pos, btn, menu, toggle, close } = usePopover(urls.length);
   if (!urls.length)
     return (
       <span class="c-port">
-        <button type="button" class="port-add" onClick={() => (portfolioId.value = id)} aria-label={`新增 ${name} 備審連結`} title="新增備審連結">
+        <button type="button" class="port-add" id={`portfolio-${id}`} onClick={() => (plannerFocus.value=`portfolio-${id}`,openPlanner(id))} aria-label={`新增 ${name} 備審連結`} title="新增備審連結">
           <Icon name="plus" size={16} />
         </button>
       </span>
@@ -209,7 +211,7 @@ export function PortfolioCell({ id, name }: { id: string; name: string }) {
           <span class="port-count">{urls.length}</span>
         </button>
       )}
-      <button type="button" class="port-edit" onClick={() => (portfolioId.value = id)} aria-label={`修改 ${name} 備審連結`} title="修改">
+      <button type="button" class="port-edit" id={`portfolio-${id}`} onClick={() => (plannerFocus.value=`portfolio-${id}`,openPlanner(id))} aria-label={`修改 ${name} 備審連結`} title="修改">
         <Icon name="pencil" size={14} />
       </button>
       {pos.value &&

@@ -1,3 +1,4 @@
+import { signal } from '@preact/signals';
 import { COLOR_ID, type CalEvent } from './events';
 
 export const CALENDAR_NAME = '特殊選才申請規劃 116';
@@ -7,7 +8,8 @@ const SCOPES = [
   'https://www.googleapis.com/auth/calendar.calendarlist.readonly',
 ].join(' ');
 
-export const clientId = (): string | undefined => import.meta.env.VITE_GOOGLE_CLIENT_ID || undefined;
+export const clientId = (): string | undefined =>
+  import.meta.env.VITE_GOOGLE_CLIENT_ID || undefined;
 
 declare global {
   interface Window {
@@ -48,61 +50,109 @@ async function getToken(forcePrompt = false): Promise<string> {
         accessToken = r.access_token;
         resolve(r.access_token);
       },
-      error_callback: (e: any) => reject(new Error(e?.message || '授權視窗被關閉或封鎖')),
+      error_callback: (e: any) =>
+        reject(new Error(e?.message || '授權視窗被關閉或封鎖')),
     });
     client.requestAccessToken({ prompt: forcePrompt ? 'consent' : '' });
   });
 }
 
 class HttpError extends Error {
-  constructor(public status: number, msg: string) {
+  constructor(
+    public status: number,
+    msg: string,
+  ) {
     super(msg);
   }
 }
 
-async function api<T>(method: string, path: string, body?: unknown, retry = 0): Promise<T> {
+async function api<T>(
+  method: string,
+  path: string,
+  body?: unknown,
+  retry = 0,
+): Promise<T> {
   const token = await getToken();
   const res = await fetch(API + path, {
     method,
-    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    headers: {
+      authorization: `Bearer ${token}`,
+      'content-type': 'application/json',
+    },
     body: body ? JSON.stringify(body) : undefined,
   });
   if (res.status === 401 && retry === 0) {
     accessToken = null;
     return api(method, path, body, retry + 1);
   }
-  if ((res.status === 429 || res.status === 403 || res.status >= 500) && retry < 5) {
+  if (
+    (res.status === 429 || res.status === 403 || res.status >= 500) &&
+    retry < 5
+  ) {
     const text = await res.clone().text();
     if (res.status !== 403 || /rate|quota/i.test(text)) {
-      await new Promise((r) => setTimeout(r, 500 * 2 ** retry + Math.random() * 300));
+      await new Promise((r) =>
+        setTimeout(r, 500 * 2 ** retry + Math.random() * 300),
+      );
       return api(method, path, body, retry + 1);
     }
   }
-  if (!res.ok) throw new HttpError(res.status, `${res.status} ${await res.text()}`);
+  if (!res.ok)
+    throw new HttpError(res.status, `${res.status} ${await res.text()}`);
   return (res.status === 204 ? undefined : await res.json()) as T;
 }
 
-async function ensureCalendar(knownId: string | null): Promise<string> {
+export async function ensureCalendar(
+  knownId: string | null,
+  request: typeof api = api,
+): Promise<string> {
   if (knownId) {
     try {
-      const c = await api<{summary:string;description?:string}>('GET', `/calendars/${encodeURIComponent(knownId)}`);
-      if(c.summary === CALENDAR_NAME && c.description === 'special-admission-planner:116' && c.description === 'special-admission-planner:116') return knownId;
+      const c = await request<{ summary: string; description?: string }>(
+        'GET',
+        `/calendars/${encodeURIComponent(knownId)}`,
+      );
+      if (
+        c.summary === CALENDAR_NAME &&
+        c.description === 'special-admission-planner:116'
+      )
+        return knownId;
     } catch (e) {
-      if (!(e instanceof HttpError) || (e.status !== 404 && e.status !== 403)) throw e;
+      if (!(e instanceof HttpError) || (e.status !== 404 && e.status !== 403))
+        throw e;
     }
   }
-  try {
-    const list = await api<{ items: { id: string; summary: string; description?: string }[] }>('GET', '/users/me/calendarList?maxResults=250');
-    const found = list.items.find((c) => c.summary === CALENDAR_NAME && c.description === 'special-admission-planner:116');
+  let pageToken = '';
+  do {
+    const q = new URLSearchParams({ maxResults: '250' });
+    if (pageToken) q.set('pageToken', pageToken);
+    const list = await request<{
+      items?: { id: string; summary: string; description?: string }[];
+      nextPageToken?: string;
+    }>('GET', `/users/me/calendarList?${q}`);
+    const found = list.items?.find(
+      (c) =>
+        c.summary === CALENDAR_NAME &&
+        c.description === 'special-admission-planner:116',
+    );
     if (found) return found.id;
-  } catch {
-    /* 沒有 calendarList 權限時直接建新的 */
-  }
-  const cal = await api<{ id: string }>('POST', '/calendars', { summary: CALENDAR_NAME, description: 'special-admission-planner:116', timeZone: 'Asia/Taipei' });
+    pageToken = list.nextPageToken ?? '';
+  } while (pageToken);
+  const cal = await request<{ id: string }>('POST', '/calendars', {
+    summary: CALENDAR_NAME,
+    description: 'special-admission-planner:116',
+    timeZone: 'Asia/Taipei',
+  });
   return cal.id;
 }
 
-interface GEvent {
+export interface GEvent {
+  colorId?: string;
+  transparency?: string;
+  reminders?: {
+    useDefault?: boolean;
+    overrides?: { method: string; minutes: number }[];
+  };
   id: string;
   summary?: string;
   description?: string;
@@ -119,17 +169,34 @@ const body = (e: CalEvent) => ({
   transparency: 'transparent',
   colorId: COLOR_ID[e.phase],
   reminders: e.reminderDays.length
-    ? { useDefault: false, overrides: e.reminderDays.map((d) => ({ method: 'popup', minutes: d * 1440 - 9 * 60 })) }
+    ? {
+        useDefault: false,
+        overrides: e.reminderDays.map((d) => ({
+          method: 'popup',
+          minutes: Math.max(0,d * 1440 - 9 * 60),
+        })),
+      }
     : { useDefault: false, overrides: [] },
-  extendedProperties: { private: { app: 'special-admission-planner', pid: e.pid, phase: e.phase } },
+  extendedProperties: {
+    private: { app: 'special-admission-planner', pid: e.pid, phase: e.phase },
+  },
 });
 
-const same = (g: GEvent, e: CalEvent) =>
+const reminders = (r: GEvent['reminders']) =>
+  JSON.stringify({
+    useDefault: r?.useDefault ?? false,
+    overrides: [...(r?.overrides ?? [])].sort(
+      (a, b) => a.minutes - b.minutes || a.method.localeCompare(b.method),
+    ),
+  });
+export const same = (g: GEvent, e: CalEvent) =>
   g.summary === e.summary &&
   g.description === e.description &&
   g.start?.date === e.start &&
-  g.end?.date === e.endExclusive;
-
+  g.end?.date === e.endExclusive &&
+  g.transparency === 'transparent' &&
+  g.colorId === COLOR_ID[e.phase] &&
+  reminders(g.reminders) === reminders(body(e).reminders);
 export interface SyncResult {
   calendarId: string;
   added: number;
@@ -147,51 +214,87 @@ async function pool<T>(items: T[], n: number, fn: (x: T) => Promise<void>) {
   );
 }
 
-export async function syncToGoogle(
+export async function syncWithApi(
   events: CalEvent[],
   knownCalendarId: string | null,
   onProgress?: (done: number, total: number) => void,
+  request: typeof api = api,
+  confirmRemoval:(labels:string[])=>boolean|Promise<boolean>=()=>false,
 ): Promise<SyncResult> {
-  await getToken();
-  const calendarId = await ensureCalendar(knownCalendarId);
+  const calendarId = await ensureCalendar(knownCalendarId, request);
   const base = `/calendars/${encodeURIComponent(calendarId)}/events`;
 
-  const existing = new Map<string, GEvent>();
+  const existing = new Map<string, GEvent[]>();
   let pageToken = '';
   do {
-    const q = new URLSearchParams({ privateExtendedProperty: 'app=special-admission-planner', maxResults: '2500', showDeleted: 'false' });
+    const q = new URLSearchParams({
+      privateExtendedProperty: 'app=special-admission-planner',
+      maxResults: '2500',
+      showDeleted: 'false',
+    });
     if (pageToken) q.set('pageToken', pageToken);
-    const r = await api<{ items: GEvent[]; nextPageToken?: string }>('GET', `${base}?${q}`);
+    const r = await request<{ items: GEvent[]; nextPageToken?: string }>(
+      'GET',
+      `${base}?${q}`,
+    );
     for (const g of r.items ?? []) {
       const pr = g.extendedProperties?.private;
-      if (pr?.pid && pr.phase) existing.set(`${pr.pid}:${pr.phase}`, g);
+      if (pr?.app === 'special-admission-planner' && pr.pid && pr.phase) {
+        const key = `${pr.pid}:${pr.phase}`;
+        existing.set(key, [...(existing.get(key) ?? []), g]);
+      }
     }
     pageToken = r.nextPageToken ?? '';
   } while (pageToken);
 
-  type Op = { kind: 'add' | 'update' | 'remove'; e?: CalEvent; g?: GEvent; label: string };
+  type Op = {
+    kind: 'add' | 'update' | 'remove';
+    e?: CalEvent;
+    g?: GEvent;
+    label: string;
+  };
   const ops: Op[] = [];
   const wanted = new Set(events.map((e) => e.key));
   for (const e of events) {
-    const g = existing.get(e.key);
+    const list = [...(existing.get(e.key) ?? [])].sort((a, b) =>
+      a.id.localeCompare(b.id),
+    );
+    const g = list[0];
+    for (const duplicate of list.slice(1))
+      ops.push({ kind: 'remove', g: duplicate, label: e.summary });
     if (!g) ops.push({ kind: 'add', e, label: e.summary });
     else if (!same(g, e)) ops.push({ kind: 'update', e, g, label: e.summary });
   }
-  for (const [k, g] of existing) if (!wanted.has(k)) ops.push({ kind: 'remove', g, label: g.summary ?? k });
+  for (const [k, list] of existing)
+    if (!wanted.has(k))
+      for (const g of list)
+        ops.push({ kind: 'remove', g, label: g.summary ?? k });
 
-  const result: SyncResult = { calendarId, added: 0, updated: 0, removed: 0, failed: [] };
+  const removals=ops.filter(op=>op.kind==='remove');
+  if(removals.length&&!await confirmRemoval(removals.map(op=>op.label)))throw Error('已取消同步');
+  const result: SyncResult = {
+    calendarId,
+    added: 0,
+    updated: 0,
+    removed: 0,
+    failed: [],
+  };
   let done = 0;
   onProgress?.(0, ops.length);
   await pool(ops, 4, async (op) => {
     try {
       if (op.kind === 'add') {
-        await api('POST', base, body(op.e!));
+        await request('POST', base, body(op.e!));
         result.added++;
       } else if (op.kind === 'update') {
-        await api('PUT', `${base}/${op.g!.id}`, body(op.e!));
+        await request(
+          'PUT',
+          `${base}/${encodeURIComponent(op.g!.id)}`,
+          body(op.e!),
+        );
         result.updated++;
       } else {
-        await api('DELETE', `${base}/${op.g!.id}`);
+        await request('DELETE', `${base}/${encodeURIComponent(op.g!.id)}`);
         result.removed++;
       }
     } catch {
@@ -200,4 +303,41 @@ export async function syncToGoogle(
     onProgress?.(++done, ops.length);
   });
   return result;
+}
+
+export const syncBusy = signal(false);
+export const syncProgress = signal<[number, number] | null>(null);
+export const syncResult = signal<SyncResult | null>(null);
+export const syncError = signal<string | null>(null);
+let running: Promise<SyncResult> | null = null;
+export function syncToGoogle(
+  events: CalEvent[],
+  known: string | null,
+  onProgress?: (done: number, total: number) => void,
+): Promise<SyncResult> {
+  if (running) return running;
+  syncBusy.value = true;
+  syncError.value = null;
+  syncResult.value = null;
+  running = (async () => {
+    await getToken();
+    return syncWithApi(events, known, (d, t) => {
+      syncProgress.value = [d, t];
+      onProgress?.(d, t);
+    },api,labels=>confirm(`將移除 ${labels.length} 筆本站管理的重複或已移出事件：\n${labels.join('\n')}\n確認同步？`));
+  })()
+    .then((r) => {
+      syncResult.value = r;
+      return r;
+    })
+    .catch((e) => {
+      syncError.value = String(e);
+      throw e;
+    })
+    .finally(() => {
+      syncBusy.value = false;
+      syncProgress.value = null;
+      running = null;
+    });
+  return running;
 }

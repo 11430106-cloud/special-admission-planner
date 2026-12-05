@@ -1,3 +1,4 @@
+import {perform,setIdentity} from '../state/store';
 import { computeFees, formatNtd, sumFees, type Identity } from '../lib/fees';
 import type { Program } from '../types';
 import { abbrs, detailId, droppedPrograms, feeOverrides, fees, identity, modal, setFeeOverride, undrop, watched } from '../state/store';
@@ -34,7 +35,7 @@ export function FeeCalculator() {
       <div class="fees">
         <div class="seg" role="group" aria-label="身分">
           {IDENTITIES.map((i) => (
-            <button key={i.id} type="button" aria-pressed={identity.value === i.id} onClick={() => (identity.value = i.id)}>
+            <button key={i.id} type="button" aria-pressed={identity.value === i.id} onClick={()=>{void perform(()=>setIdentity(i.id));}}>
               {i.label}
             </button>
           ))}
@@ -95,7 +96,7 @@ export function FeeCalculator() {
                         <button
                           type="button"
                           class="fee-undrop"
-                          onClick={() => undrop(p.id)}
+                          onClick={()=>{void perform(()=>undrop(p.id));}}
                           aria-label={`從報名費計算移除 ${p.school} ${p.deptDisplay}`}
                           title="從計算移除"
                         >
@@ -124,7 +125,7 @@ export function FeeCalculator() {
                         aria-label={`${p.school} ${p.deptDisplay} 報名費`}
                         onInput={(e) => {
                           const v = (e.target as HTMLInputElement).value.trim();
-                          setFeeOverride(p.id, v === '' ? null : Number(v));
+                          void perform(()=>setFeeOverride(p.id, v === '' ? null : Number(v)));
                         }}
                       />
                     )}

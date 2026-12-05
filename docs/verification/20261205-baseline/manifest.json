@@ -1,0 +1,34 @@
+{
+  "phase": "W00 baseline",
+  "commit": "0bd807f642f3160f889ac5d4b72479a057d98395",
+  "dirty": true,
+  "expected": "Existing tests and production build exit 0",
+  "actual": "145 tests passed in 10 files; build exit 0",
+  "status": "PASS",
+  "browser": "NOT_RUN",
+  "production": "NOT_RUN",
+  "limitations": [
+    "Baseline success does not verify the 22 known defects",
+    "W01-W13 not yet completed",
+    "No deployment performed"
+  ],
+  "lockHash": "6287D26926173454F2F666759CABDBA9AFC003F5779174C986DEE020B3EBBFF2",
+  "sourceHashes": [
+    {
+      "Path": "C:\\Users\\user\\Desktop\\學校\\115-1\\AI創意 特選網站\\special-admission-planner\\src\\App.tsx",
+      "Hash": "4BE9E94C8CC04119EFD33ED92D47210AE6EB9F6328D43A3782B847CBEF5C2271"
+    },
+    {
+      "Path": "C:\\Users\\user\\Desktop\\學校\\115-1\\AI創意 特選網站\\special-admission-planner\\src\\calendar\\ics.ts",
+      "Hash": "E4A5F7A3AC46CAF2CB450FE1A3BEB7DDD54BEB78DA1468CC5FB402F3C00DFBB4"
+    },
+    {
+      "Path": "C:\\Users\\user\\Desktop\\學校\\115-1\\AI創意 特選網站\\special-admission-planner\\src\\state\\store.ts",
+      "Hash": "2EDF5AE685A4F3068BDEBEA2DAA1A1CAC6E4C6373248EF9454F21A6B9E9F009A"
+    },
+    {
+      "Path": "C:\\Users\\user\\Desktop\\學校\\115-1\\AI創意 特選網站\\special-admission-planner\\tests\\store.test.ts",
+      "Hash": "E4D82354DEF57A839BA71572C744DD1DB2E1A405207783B27E4F8D78C0E3D215"
+    }
+  ]
+}

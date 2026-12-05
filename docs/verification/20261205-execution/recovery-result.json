@@ -1,0 +1,19 @@
+{
+  "browser": "159.0.8154.6",
+  "cases": [
+    {
+      "caseId": "ROLLBACK-V2",
+      "target": "read-only production build",
+      "expected": "Existing data readable; editing disabled; storage and export byte-identical",
+      "actual": "all assertions matched",
+      "status": "PASS"
+    },
+    {
+      "caseId": "ROLLBACK-V3",
+      "target": "read-only production build",
+      "expected": "Existing data readable; editing disabled; storage and export byte-identical",
+      "actual": "all assertions matched",
+      "status": "PASS"
+    }
+  ]
+}

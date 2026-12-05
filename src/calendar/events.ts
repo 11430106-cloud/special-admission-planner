@@ -1,7 +1,8 @@
 import { dayNum, isoFromDay } from '../lib/dates';
 import type { Program } from '../types';
 
-export type EventPhase = 'announce' | 'register' | 'deadline' | 'exam' | 'result';
+export type EventPhase =
+  'announce' | 'register' | 'deadline' | 'exam' | 'result';
 
 export interface CalEvent {
   key: string; // `${pid}:${phase}`
@@ -53,7 +54,13 @@ export function describe(p: Program): string {
 export function toEvents(p: Program): CalEvent[] {
   const out: CalEvent[] = [];
   const desc = describe(p);
-  const add = (phase: EventPhase, start: string, end: string, tentative: boolean, reminderDays: number[] = []) =>
+  const add = (
+    phase: EventPhase,
+    start: string,
+    end: string,
+    tentative: boolean,
+    reminderDays: number[] = [],
+  ) =>
     out.push({
       key: `${p.id}:${phase}`,
       pid: p.id,
@@ -65,13 +72,33 @@ export function toEvents(p: Program): CalEvent[] {
       reminderDays,
     });
   const ph = p.phases;
-  if (ph.announce.kind === 'date') add('announce', ph.announce.start, ph.announce.start, ph.announce.tentative);
+  if (ph.announce.kind === 'date')
+    add(
+      'announce',
+      ph.announce.start,
+      ph.announce.start,
+      ph.announce.tentative,
+    );
   if (ph.register.kind === 'date') {
-    add('register', ph.register.start, ph.register.end, ph.register.tentative, [1]);
-    add('deadline', ph.register.end, ph.register.end, ph.register.tentative, [3, 1]);
+    add(
+      'register',
+      ph.register.start,
+      ph.register.end,
+      ph.register.tentative,
+      [1],
+    );
+    add(
+      'deadline',
+      ph.register.end,
+      ph.register.end,
+      ph.register.tentative,
+      [3, 1],
+    );
   }
-  if (ph.exam.kind === 'date') add('exam', ph.exam.start, ph.exam.end, ph.exam.tentative, [1]);
-  if (ph.result.kind === 'date') add('result', ph.result.start, ph.result.start, ph.result.tentative);
+  if (ph.exam.kind === 'date')
+    add('exam', ph.exam.start, ph.exam.end, ph.exam.tentative, [1]);
+  if (ph.result.kind === 'date')
+    add('result', ph.result.start, ph.result.start, ph.result.tentative);
   return out;
 }
 

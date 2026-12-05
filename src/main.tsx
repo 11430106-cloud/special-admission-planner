@@ -1,3 +1,5 @@
+import {previewSettings} from './state/store';
+import { loadRequirements } from './preparation/requirements';
 import { render } from 'preact';
 import { App } from './App';
 import { applySettingsString } from './components/OtherModals';
@@ -25,19 +27,18 @@ async function load() {
       .then((f) => (fees.value = f))
       .catch(() => {});
     data.value = file;
-    hydrate(metaJson);
+    await hydrate(metaJson);
+    void loadRequirements();
 
     const hash = location.hash;
     if (hash.startsWith('#s=')) {
       history.replaceState(null, '', location.pathname + location.search);
-      if (confirm('要用連結中的設定覆蓋目前的設定嗎？')) {
-        try {
-          applySettingsString(hash);
+      try {
+        if (confirm(previewSettings(hash)+' 確認匯入？')) {
+          await applySettingsString(hash);
           showToast('已套用設定', 'ok');
-        } catch {
-          showToast('匯入失敗，請確認設定連結完整且瀏覽器允許儲存。', 'error');
         }
-      }
+      }catch(e){showToast((e as Error).message,'error');}
     }
   } catch (e) {
     loadError.value = (e as Error).message;

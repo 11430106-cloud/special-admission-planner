@@ -1,3 +1,4 @@
+import {plannerView} from './preparation/route';
 import { Planner } from './components/Planner';
 import { useEffect } from 'preact/hooks';
 import { CalendarModal } from './components/CalendarModal';
@@ -186,7 +187,7 @@ export function App() {
   return (
     <div class="app">
       <TopBar />
-      {cookieWarning.value && <div class="banner">瀏覽器無法保存完整設定，請複製設定連結備份。</div>}
+      {cookieWarning.value && <div class="banner">瀏覽器無法保存完整設定，請匯出私人JSON備份。</div>}
       <div class="main">
         <FilterPanel onClose={closeSidebar} />
         {sidebarOpen.value && <div class="scrim" onClick={closeSidebar} />}
@@ -194,13 +195,13 @@ export function App() {
           <ScheduleView />
         </div>
       </div>
-      <Planner /><LinksModal />
-      <PortfolioModal />
-      <DetailDrawer />
-      {modal.value === 'calendar' && <CalendarModal />}
-      {modal.value === 'settings' && <SettingsModal />}
-      {modal.value === 'fees' && <FeeCalculator />}
-      {modal.value === 'clash' && <ClashModal />}
+      <Planner />{!plannerView.value&&<LinksModal />}
+      {!plannerView.value&&<PortfolioModal />}
+      {!plannerView.value&&<DetailDrawer />}
+      {!plannerView.value && modal.value === 'calendar' && <CalendarModal />}
+      {!plannerView.value && modal.value === 'settings' && <SettingsModal />}
+      {!plannerView.value && modal.value === 'fees' && <FeeCalculator />}
+      {!plannerView.value && modal.value === 'clash' && <ClashModal />}
       {toast.value && (
         <div class={`toast${toast.value.tone ? ` toast-${toast.value.tone}` : ''}`} role="status">
           {toast.value.text}

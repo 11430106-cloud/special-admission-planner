@@ -1,6 +1,12 @@
+import {isCalendarDate} from '../lib/dates';
 import type { CalEvent } from './events';
 
-const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+const esc = (s: string) =>
+  s
+    .replace(/\\/g, '\\\\')
+    .replace(/;/g, '\\;')
+    .replace(/,/g, '\\,')
+    .replace(/\r\n|\r|\n/g, '\\n');
 
 /** RFC 5545：每行最多 75 octets，續行以空白開頭 */
 export function fold(line: string): string {
@@ -37,9 +43,16 @@ export function buildIcs(events: CalEvent[], now = new Date()): string {
     'X-WR-TIMEZONE:Asia/Taipei',
   ];
   for (const e of events) {
+    if (
+      !isCalendarDate(e.start) ||
+      !isCalendarDate(e.endExclusive) ||
+      e.endExclusive <= e.start ||
+      e.reminderDays.some((n) => !Number.isInteger(n) || n < 0 || n > 365)
+    )
+      throw Error('日曆日期或提醒無效');
     lines.push(
       'BEGIN:VEVENT',
-      `UID:${e.pid}-${e.phase}@special-admission-planner-116`,
+      `UID:${encodeURIComponent(e.pid)}-${encodeURIComponent(e.phase)}@special-admission-planner-116`,
       `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${d(e.start)}`,
       `DTEND;VALUE=DATE:${d(e.endExclusive)}`,
@@ -48,7 +61,13 @@ export function buildIcs(events: CalEvent[], now = new Date()): string {
       'TRANSP:TRANSPARENT',
     );
     for (const n of e.reminderDays) {
-      lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(e.summary)}`, `TRIGGER:-P${n}D`, 'END:VALARM');
+      lines.push(
+        'BEGIN:VALARM',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:${esc(e.summary)}`,
+        `TRIGGER:-P${n}D`,
+        'END:VALARM',
+      );
     }
     lines.push('END:VEVENT');
   }
@@ -57,7 +76,9 @@ export function buildIcs(events: CalEvent[], now = new Date()): string {
 }
 
 export function downloadIcs(events: CalEvent[]) {
-  const blob = new Blob([buildIcs(events)], { type: 'text/calendar;charset=utf-8' });
+  const blob = new Blob([buildIcs(events)], {
+    type: 'text/calendar;charset=utf-8',
+  });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   const t = new Date();

@@ -1,3 +1,4 @@
+import {perform} from '../state/store';
 import { useComputed, useSignal } from '@preact/signals';
 import { memo } from 'preact/compat';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
@@ -122,7 +123,7 @@ const Row = memo(function Row({
       aria-pressed={watched}
       aria-label={watched ? `從觀察清單移除 ${full}` : `加入觀察清單 ${full}`}
       title={watched ? '移出觀察清單' : '加入觀察清單'}
-      onClick={() => toggleWatch(p.id)}
+      onClick={() => {void perform(()=>toggleWatch(p.id));}}
     >
       <Icon name={watched ? 'bookmark-fill' : 'bookmark'} size={16} />
     </button>

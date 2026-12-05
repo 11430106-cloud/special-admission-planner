@@ -1,3 +1,6 @@
+import {preparation,commitPreparation,watched} from '../state/store';
+import {plannerFocus,plannerProgram} from '../preparation/route';
+import {perform} from '../state/store';
 import { plannerView } from './Planner';
 import { useSignal } from '@preact/signals';
 import { Gantt } from '../gantt/Gantt';
@@ -41,7 +44,7 @@ function ProgramDates({ program: p, watched }: { program: Program; watched: bool
           class={`watch-btn${watched ? ' on' : ''}`}
           aria-pressed={watched}
           aria-label={`${watched ? '從觀察清單移除' : '加入觀察清單'} ${fullName}`}
-          onClick={() => toggleWatch(p.id)}
+          onClick={() => {void perform(()=>toggleWatch(p.id));}}
         >
           <Icon name={watched ? 'bookmark-fill' : 'bookmark'} />
         </button>
@@ -87,7 +90,7 @@ export function ScheduleView() {
 
   return (
     <>
-      <div class="chart-tools"><button class="btn" onClick={()=>plannerView.value="applications"}>我的申請</button><button class="btn" onClick={()=>plannerView.value="compare"}>比較</button>
+      <div class="chart-tools"><button class="btn" id="planner-open" onClick={()=>{plannerProgram.value="";plannerFocus.value="planner-open";plannerView.value="applications";}}>我的申請</button><button class="btn" id="compare-open" onClick={async()=>{if(!preparation.peek().compareInitialized){const ok=await perform(()=>{const p=structuredClone(preparation.peek());p.compareSelection=watched.peek().slice(0,2).map(p=>p.id);p.compareInitialized=true;commitPreparation(p);return true;});if(!ok)return;}plannerProgram.value="";plannerFocus.value="compare-open";plannerView.value="compare";}}>比較</button>
         <div class="chart-view-controls">
           <div class="seg" role="group" aria-label="時程顯示方式">
             <button type="button" aria-pressed={view.value === 'timeline'} onClick={() => (view.value = 'timeline')}>

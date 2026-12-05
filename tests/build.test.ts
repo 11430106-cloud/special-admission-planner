@@ -142,3 +142,4 @@ describe('簡章核對的考試日期', () => {
     expect(buildPrograms(rows, null, brochure).programs[0].phases.exam.kind).toBe('announced');
   });
 });
+it('NEW-002 系所更正日期與來源優先於全校舊簡章，sync重建不回退',()=>{const row={...rows[0],學校:'國立清華大學',系所:'物理學系光電物理組',計畫類別:'特殊選才'};const brochure=JSON.parse(readFileSync('data/brochure-exam.json','utf8'));const p=buildPrograms([row],null,brochure).programs[0];expect(p.phases.exam).toMatchObject({start:'2026-12-05',end:'2026-12-05'});expect(p.examSource?.url).toContain('phys.site.nthu.edu.tw');const data=JSON.parse(readFileSync('public/data/programs.json','utf8'));expect(data.programs.find((p:any)=>p.id==='1yft1ip').phases.exam.start).toBe('2026-12-05');});

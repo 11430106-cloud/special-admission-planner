@@ -1,0 +1,13 @@
+
+> special-admission-gantt@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.11 C:/Users/user/Desktop/學校/115-1/AI創意 特選網站/special-admission-planner
+
+
+ Test Files  10 passed (10)
+      Tests  145 passed (145)
+   Start at  15:02:36
+   Duration  3.17s (transform 2.23s, setup 0ms, import 5.17s, tests 744ms, environment 2ms)
+

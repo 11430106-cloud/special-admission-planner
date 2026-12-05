@@ -5,5 +5,5 @@ export default defineConfig({
   base: process.env.BASE_PATH ?? '/special-admission-planner/',
   plugins: [preact()],
   build: { target: 'es2020' },
-  test: { environment: 'node' },
+  test: { environment: 'node', include: ['tests/**/*.test.ts'] },
 } as any);

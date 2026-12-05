@@ -1,6 +1,6 @@
-import { useSignal } from '@preact/signals';
+import {setCalendarId,withProfileLock} from '../state/store';
 import { toEvents } from '../calendar/events';
-import { clientId, syncToGoogle, type SyncResult } from '../calendar/gcal';
+import { clientId, syncToGoogle, syncBusy, syncProgress, syncResult, syncError } from '../calendar/gcal';
 import { downloadIcs } from '../calendar/ics';
 import { calendarId, filtered, modal, showToast, watched } from '../state/store';
 import { Icon } from './Icon';
@@ -9,10 +9,10 @@ import { Modal } from './Modal';
 const LIMIT = 150;
 
 export function CalendarModal() {
-  const busy = useSignal(false);
-  const progress = useSignal<[number, number] | null>(null);
-  const result = useSignal<SyncResult | null>(null);
-  const error = useSignal<string | null>(null);
+  const busy = syncBusy;
+  const progress = syncProgress;
+  const result = syncResult;
+  const error = syncError;
 
   const list = watched.value.length ? watched.value : filtered.value;
   const events = list.flatMap(toEvents);
@@ -25,7 +25,7 @@ export function CalendarModal() {
     result.value = null;
     try {
       const r = await syncToGoogle(events, calendarId.value, (d, t) => (progress.value = [d, t]));
-      calendarId.value = r.calendarId;
+      await withProfileLock(()=>{if(!setCalendarId(r.calendarId))throw Error('日曆已同步，連線識別尚未保存');});
       result.value = r;
       showToast(r.failed.length ? `同步完成，但有 ${r.failed.length} 筆失敗` : '已同步到 Google 日曆', r.failed.length ? 'error' : 'ok');
     } catch (e) {

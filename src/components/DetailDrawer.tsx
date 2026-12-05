@@ -1,3 +1,4 @@
+import {perform} from '../state/store';
 import { templateUrl, toEvents } from '../calendar/events';
 import { formatDateValue } from '../lib/parse';
 import { feeFor, formatNtd } from '../lib/fees';
@@ -43,7 +44,7 @@ export function DetailDrawer() {
     >
       <div class="detail">
         <div class="detail-actions">
-          <button type="button" class={`btn${listed ? '' : ' primary'}`} onClick={() => toggleWatch(p.id)}>
+          <button type="button" class={`btn${listed ? '' : ' primary'}`} onClick={() => {void perform(()=>toggleWatch(p.id));}}>
             <Icon name={listed ? 'bookmark-fill' : 'bookmark'} size={16} /> {listed ? '移出觀察清單' : '加入觀察清單'}
           </button>
           {st && <span class={`badge tone-${st.tone}`}>{st.label}</span>}

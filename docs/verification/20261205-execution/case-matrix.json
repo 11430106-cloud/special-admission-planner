@@ -1,0 +1,1004 @@
+{
+  "date": "2026-12-05",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "caseId": "T01",
+      "steps": "V2配額錯誤時legacy匯入失敗，memory/storage保持原值，輸入保留",
+      "expected": "V2配額錯誤時legacy匯入失敗，memory/storage保持原值，輸入保留",
+      "verification": "store四時點與quota",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "T02",
+      "steps": "合法legacy匯入→重載，選校/todo/舊連結/費用一致",
+      "expected": "合法legacy匯入→重載，選校/todo/舊連結/費用一致",
+      "verification": "store換裝置往返、E01",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "T03",
+      "steps": "B保存後A還原舊備份，A得到conflict，B新材料保留",
+      "expected": "B保存後A還原舊備份，A得到conflict，B新材料保留",
+      "verification": "stale完整匯入、E05",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "T04",
+      "steps": "兩個正常保存同revision競爭，只一個成功，另一個保留草稿",
+      "expected": "兩個正常保存同revision競爭，只一個成功，另一個保留草稿",
+      "verification": "E12同revision並行",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "T05",
+      "steps": "reset/legacy import與普通保存採同一鎖及版本規則",
+      "expected": "reset/legacy import與普通保存採同一鎖及版本規則",
+      "verification": "stale reset/legacy import、withProfileLock",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "T06",
+      "steps": "old→target alias同步所有私人引用，任務可見",
+      "expected": "old→target alias同步所有私人引用，任務可見",
+      "verification": "V2 alias材料與比較遷移",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "T07",
+      "steps": "未對應ID的todo/網址/費用仍可在備份及待對應紀錄取回",
+      "expected": "未對應ID的todo/網址/費用仍可在備份及待對應紀錄取回",
+      "verification": "unknown往返與待對應",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "T08",
+      "steps": "五加五連結合併不能無聲變五，超限停止並保留原內容",
+      "expected": "五加五連結合併不能無聲變五，超限停止並保留原內容",
+      "verification": "十連結與分散集合超限",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "T09",
+      "steps": "quota失敗的選校/todo/費用有正確pending或拒絕，備份可救回",
+      "expected": "quota失敗的選校/todo/費用有正確pending或拒絕，備份可救回",
+      "verification": "quota選校/todo/費用、E06",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "T10",
+      "steps": "所有保存失敗指示提供JSON備份，不以乾淨分享URL代替",
+      "expected": "所有保存失敗指示提供JSON備份，不以乾淨分享URL代替",
+      "verification": "JSON/pending/草稿備份、E15",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "T11",
+      "steps": "未知version所有一般修改都被鎖住，raw可下載",
+      "expected": "未知version所有一般修改都被鎖住，raw可下載",
+      "verification": "future/corrupt多入口、NEW-001",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "T12",
+      "steps": "名稱/網址/備註/日期修改後切換新增/另一筆/共用材料，先guard",
+      "expected": "名稱/網址/備註/日期修改後切換新增/另一筆/共用材料，先guard",
+      "verification": "E02/E09/E17四欄位guard",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "T13",
+      "steps": "共用名稱和校別名稱可分別管理，兩校狀態不互改",
+      "expected": "共用名稱和校別名稱可分別管理，兩校狀態不互改",
+      "verification": "E09兩校共用改名",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "T14",
+      "steps": "清理未引用Material可恢復額度，引用中刪除有明確影響",
+      "expected": "清理未引用Material可恢復額度，引用中刪除有明確影響",
+      "verification": "E09取消／確認解除引用",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "T15",
+      "steps": "限報、估算、自填、未知費用在比較與原計算器一致",
+      "expected": "限報、估算、自填、未知費用在比較與原計算器一致",
+      "verification": "fees單元、E22比較費用",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "T16",
+      "steps": "從第十項開啟並返回，位置與鍵盤焦點可追蹤",
+      "expected": "從第十項開啟並返回，位置與鍵盤焦點可追蹤",
+      "verification": "E10第十項定位、E08鍵盤",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "T17",
+      "steps": "V2有撞期未seen會每日提醒，同日seen/關閉/無撞期不提醒",
+      "expected": "V2有撞期未seen會每日提醒，同日seen/關閉/無撞期不提醒",
+      "verification": "T17延後seen、V2/V3共同hydrate",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "T18",
+      "steps": "未知欄位、空ID、錯日期/status/外鍵、深層/超量輸入拒絕且無寫入",
+      "expected": "未知欄位、空ID、錯日期/status/外鍵、深層/超量輸入拒絕且無寫入",
+      "verification": "profile/preparation負面schema",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "T19",
+      "steps": "cookie只有UI白名單，舊cookie遷移不丟選校並到期舊值",
+      "expected": "cookie只有UI白名單，舊cookie遷移不丟選校並到期舊值",
+      "verification": "冷啟動cookie白名單",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "T20",
+      "steps": "更新後dependency tree無此次受影響版本，兩類audit及build通過",
+      "expected": "更新後dependency tree無此次受影響版本，兩類audit及build通過",
+      "verification": "clean-install及兩類audit",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "T21",
+      "steps": "CSP/header實際存在且甘特/主題/JSON/表單/備份未被阻擋",
+      "expected": "CSP/header實際存在且甘特/主題/JSON/表單/備份未被阻擋",
+      "verification": "E16 CSP；HTTP headers另記平台限制",
+      "status": "FAIL",
+      "actual": "CSP meta已生效；HTTP嵌入限制由Pages平台能力限制，正式header及iframe結果見release-results.json",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ],
+      "remainingRisk": "跨站iframe仍可能嵌入"
+    },
+    {
+      "caseId": "T22",
+      "steps": "另一origin嵌入被阻擋，frame-ancestors不只出現在meta",
+      "expected": "另一origin嵌入被阻擋，frame-ancestors不只出現在meta",
+      "verification": "正式站iframe／headers平台檢查",
+      "status": "FAIL",
+      "actual": "CSP meta已生效；HTTP嵌入限制由Pages平台能力限制，正式header及iframe結果見release-results.json",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ],
+      "remainingRisk": "跨站iframe仍可能嵌入"
+    },
+    {
+      "caseId": "T23",
+      "steps": "HTTP/userinfo舊資料保留待修，所有新舊入口開啟規則一致",
+      "expected": "HTTP/userinfo舊資料保留待修，所有新舊入口開啟規則一致",
+      "verification": "URL單元、legacy HTTP回存、E11",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "T24",
+      "steps": "build無發布權限，deploy僅用artifact；failed build不發布",
+      "expected": "build無發布權限，deploy僅用artifact；failed build不發布",
+      "verification": "分離權限workflow及Actions結果",
+      "status": "NOT_RUN",
+      "actual": "等待遠端CI執行，完成後依release-results更新",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "T25",
+      "steps": "Google僅提醒不同會更新，再次同步零更新",
+      "expected": "Google僅提醒不同會更新，再次同步零更新",
+      "verification": "calendar只改提醒mock",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "T26",
+      "steps": "同app兩筆同key，經確認清重複；非本app事件不變",
+      "expected": "同app兩筆同key，經確認清重複；非本app事件不變",
+      "verification": "calendar重複清理確認mock",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "T27",
+      "steps": "日曆目標在第二頁不POST，查找錯誤不POST",
+      "expected": "日曆目標在第二頁不POST，查找錯誤不POST",
+      "verification": "calendar第二頁與403/429/500 mock",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "T28",
+      "steps": "同步未完成關閉重開，沒有第二輪write",
+      "expected": "同步未完成關閉重開，沒有第二輪write",
+      "verification": "calendar-flight deferred mock",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "T29",
+      "steps": "ICS CR/LF/CRLF、UID控制字元、非法日期被正確處理",
+      "expected": "ICS CR/LF/CRLF、UID控制字元、非法日期被正確處理",
+      "verification": "ICS逃逸、非法日期與ICAL parser",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "T30",
+      "steps": "原甘特、日期清單、todo、費用、來源、撞期、ICS完整回歸",
+      "expected": "原甘特、日期清單、todo、費用、來源、撞期、ICS完整回歸",
+      "verification": "原有回歸＋E18",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "T31",
+      "steps": "新版namespace/reset/import不讀寫原站sag_*哨兵值",
+      "expected": "新版namespace/reset/import不讀寫原站sag_*哨兵值",
+      "verification": "T31/S01原站哨兵",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "T32",
+      "steps": "一般分享網址沒有私人材料/備註；JSON備份完整往返",
+      "expected": "一般分享網址沒有私人材料/備註；JSON備份完整往返",
+      "verification": "E01私人備份及乾淨分享",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "S01",
+      "steps": "原 sag_* 各放哨兵值，啟動新站、編輯、重載、重設",
+      "expected": "原 key 與 cookie 值皆原樣，新站只讀寫新版 namespace",
+      "verification": "T31/S01哨兵",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "S02",
+      "steps": "V1 JSON 含 todo、五個連結、自訂費用及 calendarId",
+      "expected": "預覽與候選正確，calendarId 清空，舊資料不被誤當新材料進度",
+      "verification": "S02/S03日曆與部分集合",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "S03",
+      "steps": "匯入含 `%`、`.` 的舊 calendarId 編碼",
+      "expected": "parser 不錯誤二次解碼，安全清掉跨站 calendarId",
+      "verification": "transfer編碼往返、S02/S03清ID",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "S04",
+      "steps": "舊精簡字串、完整 `#s=` 網址各匯入一次",
+      "expected": "選校與原 todo 可還原，取消不寫入，網址私人片段被清除",
+      "verification": "E19取消hash及legacy匯入",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "S05",
+      "steps": "現有 A/B 材料，匯入選校 A/C 的 V1",
+      "expected": "選校變 A/C，B 私人材料保留隱藏，A 原材料保留，compare 取交集",
+      "verification": "S05保留未觀察材料",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "S06",
+      "steps": "新版完整備份匯出、重設、再匯入",
+      "expected": "私人內容往返一致；calendarId刻意清空，revision及updatedAt依本次提交重建，預覽列明範圍",
+      "verification": "E01完整備份深度往返",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "S07",
+      "steps": "JSON 混入一筆非法日期、網址、enum 或跨年度引用",
+      "expected": "整份拒絕，顯示欄位，原 memory／storage 完全不變",
+      "verification": "profile/preparation非法資料回歸",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "S08",
+      "steps": "新 key 放 version 99 或損壞 JSON，觸發 timer、hidden、pagehide",
+      "expected": "raw 不被預設值覆寫，可下載原值，恢復模式仍鎖住一般寫入",
+      "verification": "S08損壞／future及背景保存",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "S09",
+      "steps": "localStorage.setItem 模擬 QuotaExceededError",
+      "expected": "無成功訊息，已提交狀態不變，草稿保留且可另行匯出",
+      "verification": "quota單元、E06",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "S10",
+      "steps": "舊 debounce 排程中，立刻提交新材料",
+      "expected": "新材料不被舊快照覆蓋，落盤與 signals revision 相同",
+      "verification": "S10舊debounce與新材料",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "S11",
+      "steps": "分頁 A 提交後，分頁 B 以舊 revision 儲存",
+      "expected": "有衝突結果，保留 B 草稿，避免無聲覆寫",
+      "verification": "E05/E12",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "S12",
+      "steps": "第 117 年新版完整備份匯入第 116 年",
+      "expected": "拒絕套用並指出年度，保留當前值",
+      "verification": "profile錯年度驗證",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "S13",
+      "steps": "同年度 alias、無法對應 ID、兩個 alias 指向一校",
+      "expected": "正確遷移，未知舊 todo／fee／links 進 legacyUnresolved，碰撞私人內容可恢復",
+      "verification": "alias/unknown/碰撞回歸",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "S14",
+      "steps": "alias 合併後超五連結／一百項",
+      "expected": "停止提交並列超限處，不 slice，不丟原值",
+      "verification": "十連結停止、100項上限",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "S15",
+      "steps": "record key/id 不同、材料跨年度、compare 重複／超三校",
+      "expected": "驗證拒絕或在明確遷移階段修復，正式候選符合不變條件",
+      "verification": "record/id/year/compare負面回歸",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "M01",
+      "steps": "同一 application 連續初始化兩次",
+      "expected": "官方 item id、項目數及既有私人內容相同",
+      "verification": "E03及模板穩定單元",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "M02",
+      "steps": "A/B 共用作品集，A submitted、B preparing，更新共用網址",
+      "expected": "兩校連結更新，兩校狀態、日期及校別備註各自保留",
+      "verification": "E09跨校狀態及共用網址",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "M03",
+      "steps": "新增 URL、清空 URL、修改其他校狀態",
+      "expected": "本校狀態不自動前進，也不被重設",
+      "verification": "E09連結更新與原狀態保持",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "M04",
+      "steps": "刪除有兩校引用的 Material，先取消再確認",
+      "expected": "取消無變更；確認可解除引用但保留每校私人項目資料",
+      "verification": "E09取消及確認刪除共用",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "M05",
+      "steps": "刪除官方私人 item，再按補回兩次",
+      "expected": "明確補回一次，其他自訂項目保留，必繳分母不因刪 item 下降",
+      "verification": "M05補回與分母單元",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "M06",
+      "steps": "移出觀察，再加入同 Program.id",
+      "expected": "項目、材料、日期、備註及狀態恢復",
+      "verification": "移出重加保留材料單元",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "M07",
+      "steps": "建立項目時 Requirement revision=r1",
+      "expected": "初始化即保存 r1 快照，不顯示假異動",
+      "verification": "M07初始快照",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "M08",
+      "steps": "要求 r1→r2，改截止或字數",
+      "expected": "私人 ready／submitted 不變，出現舊／新規定，確認後更新快照",
+      "verification": "E20真實UI要求更新",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "M09",
+      "steps": "只改 checkedAt，或同資料版本重載",
+      "expected": "無重複任務與假異動",
+      "verification": "checkedAt變更單元",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "M10",
+      "steps": "requirements 404、結構錯誤、校系 entry 缺少",
+      "expected": "原甘特與私人清單仍可用，缺項不當成官方取消",
+      "verification": "E07及要求validator",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "M11",
+      "steps": "partial 缺 requirement，與明確 removedRequirementIds 各一次",
+      "expected": "partial 缺項待核對；明確取消進舊項目區，私人內容仍保存",
+      "verification": "M11缺項／取消單元",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "M12",
+      "steps": "verified required、optional、conditional、pending 混合",
+      "expected": "分母只含已核對必繳及明確適用條件項，partial 與 pending 有必要提示",
+      "verification": "completion必繳／conditional單元",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "M13",
+      "steps": "conditional 選 does-not-apply 後，官方改 required",
+      "expected": "舊排除不再生效，加入分母並要求重新核對",
+      "verification": "M13條件轉必繳",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "M14",
+      "steps": "尚無 verified required，或確認真的無必繳",
+      "expected": "分別顯示要求待核對／未列必繳，不出現 NaN 或誤導的 100%",
+      "verification": "M14零分母",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "M15",
+      "steps": "公開文字 verified 沒來源、conflict 只一來源",
+      "expected": "公開驗證失敗，列明欄位與校系",
+      "verification": "公開來源數量驗證",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "D01",
+      "steps": "第 11.4 節固定時鐘 A–H",
+      "expected": "所有分組及順序符合表格",
+      "verification": "taskRows固定日期fixture",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "D02",
+      "steps": "12/03 僅日期截止，now 為當天中午及隔天 00:00",
+      "expected": "當天仍可準備，隔天為已過截止日",
+      "verification": "D02日期-only與午夜",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "D03",
+      "steps": "官方 12/05，個人 12/02，now 為12/03",
+      "expected": "依個人日排序並顯示預定日已過，官方截止仍12/05",
+      "verification": "D03個人日較早",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "D04",
+      "steps": "個人 12/06、官方 12/05 17:00",
+      "expected": "官方期限優先，列個人日晚於官方提示，兩欄值均不被改寫",
+      "verification": "D04官方日較早與時分",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "D05",
+      "steps": "相同日已知時刻、未知時刻、相同校名多組",
+      "expected": "排序穩定，無假午夜，完整校系可區分",
+      "verification": "穩定日期排序、完整校系顯示",
+      "status": "CODE_REVIEW",
+      "actual": "已核對目前實作及產物；此細項採程式／內容檢閱",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "D06",
+      "steps": "時鐘跨過11:00、午夜、背景後回前景",
+      "expected": "now signal 刷新並重新分組，無需重新整理整頁",
+      "verification": "E21時鐘跨11:00",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "D07",
+      "steps": "非閏年02/29、02/30、合法閏日",
+      "expected": "非法日期拒絕，合法日期可保存",
+      "verification": "閏日／日期單元",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "D08",
+      "steps": "原 todo=3 與 todo=11",
+      "expected": "原兩種步驟順序正確，新材料沒有誤判為送出",
+      "verification": "原todo步驟單元",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "D09",
+      "steps": "原 todo=0，報名截止已過",
+      "expected": "原視覺可能顯滿，保存值與新材料仍未自動完成",
+      "verification": "原todo截止模式與獨立材料",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "D10",
+      "steps": "搜尋條件暫時隱藏觀察校系",
+      "expected": "我的申請及比較仍使用完整 watched",
+      "verification": "E18搜尋不隱藏watched",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "D11",
+      "steps": "一般移除及未進複試 dropFromWatch 各一次",
+      "expected": "原費用語意保留，第二階段條件與第一階段費用正確",
+      "verification": "dropped原費用測試",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "D12",
+      "steps": "不同身分、同校多系及自訂費用",
+      "expected": "比較與原費用模型結果一致，未知值不視為零",
+      "verification": "fees單元與E22",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "P01",
+      "steps": "有私人材料時按分享網站",
+      "expected": "URL 無 `#s=`，不含備註、材料網址或進度",
+      "verification": "E01分享網址無hash",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "P02",
+      "steps": "名稱／備註填 HTML、URL 填 javascript/data，匯入惡意 JSON",
+      "expected": "不執行程式，非法 URL 拒絕，文字作純文字呈現",
+      "verification": "E11純文字與URL",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "P03",
+      "steps": "只填材料網址但不按開啟",
+      "expected": "不向材料主機自動發出 fetch、上傳或權限檢查",
+      "verification": "E11材料主機零請求",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "P04",
+      "steps": "以新版子路徑 build，檢查首頁、靜態校系頁、sitemap",
+      "expected": "base、canonical、og、JSON-LD、頁內連結一致，資料路徑可載入",
+      "verification": "build/SEO與正式產物檢查",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "P05",
+      "steps": "模擬舊 calendarId 與新日曆清理",
+      "expected": "匯入ID清空，已保存ID也核對名稱與description；list／delete限新版日曆與新版app tag",
+      "verification": "P05日曆ID名稱及description",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "P06",
+      "steps": "同事件匯出兩次，改期再匯出",
+      "expected": "UID 穩定且與原站不同，日期內容更新，無私人網址",
+      "verification": "P06 ICS UID穩定",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "P07",
+      "steps": "OAuth 未設定、授權失敗或 API 失敗",
+      "expected": "有真實錯誤狀態，ICS 及主功能仍可用，不假報同步成功",
+      "verification": "E18未啟用、calendar API錯誤mock",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "P08",
+      "steps": "新要求檔隨 npm run sync 執行前後比較",
+      "expected": "原 sync 不生成或清空手動要求；若其他招生 ID 變動，驗證器要求覆核",
+      "verification": "sync-isolation實際腳本fixture",
+      "status": "PASS",
+      "actual": "對應斷言通過；輸入及具體期待值見對應測試原始碼",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    },
+    {
+      "caseId": "P09",
+      "steps": "正式 build 與測試 fixture 全文檢查",
+      "expected": "無真實學生姓名、雲端 token、私人備份、測試假校冒充真實簡章",
+      "verification": "公開產物及fixture檢閱",
+      "status": "CODE_REVIEW",
+      "actual": "已核對目前實作及產物；此細項採程式／內容檢閱",
+      "evidence": [
+        "unit-results.json",
+        "browser-results.json"
+      ]
+    }
+  ]
+}

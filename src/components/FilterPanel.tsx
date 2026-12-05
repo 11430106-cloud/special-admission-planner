@@ -1,3 +1,4 @@
+import {perform} from '../state/store';
 import { useComputed, useSignal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
 import { emptySelection, facetCounts, fuzzy, hasAnyFilter, normalizeQuery } from '../state/filter';
@@ -138,8 +139,8 @@ export function FilterPanel({ onClose }: { onClose: () => void }) {
             type="button"
             class="btn primary"
             disabled={newCount === 0}
-            onClick={() => {
-              const n = addToWatch(filtered.value.map((p) => p.id));
+            onClick={async () => {
+              const n = await perform(()=>addToWatch(filtered.value.map((p) => p.id)));
               if (n && n === newCount) showToast(`已加入 ${n} 個到觀察清單`, 'ok');
             }}
           >
@@ -149,8 +150,8 @@ export function FilterPanel({ onClose }: { onClose: () => void }) {
             type="button"
             class="btn"
             disabled={inCount === 0}
-            onClick={() => {
-              const n = removeFromWatch(filtered.value.map((p) => p.id));
+            onClick={async () => {
+              const n = await perform(()=>removeFromWatch(filtered.value.map((p) => p.id)));
               if (n) showToast(`已從觀察清單移除 ${n} 個`, 'ok');
             }}
           >

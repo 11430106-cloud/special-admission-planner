@@ -6,12 +6,14 @@ import { Icon } from './Icon';
 export function Modal({
   title,
   onClose,
+  onShown,
   children,
   variant = 'center',
   wide = false,
 }: {
   title: ComponentChildren;
   onClose: () => void;
+  onShown?: () => void;
   children: ComponentChildren;
   variant?: 'center' | 'drawer';
   wide?: boolean;
@@ -20,7 +22,10 @@ export function Modal({
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current!;
-    if (!d.open) d.showModal();
+    if (!d.open) {
+      d.showModal();
+      onShown?.();
+    }
     const onCancel = (e: Event) => {
       e.preventDefault();
       onClose();
@@ -40,7 +45,12 @@ export function Modal({
       <div class="modal-box">
         <header class="modal-head">
           <h2 id={titleId}>{title}</h2>
-          <button type="button" class="icon-btn" onClick={onClose} aria-label="關閉">
+          <button
+            type="button"
+            class="icon-btn"
+            onClick={onClose}
+            aria-label="關閉"
+          >
             <Icon name="close" />
           </button>
         </header>

@@ -1,0 +1,15 @@
+special-admission-planner@0.1.0 C:\Users\user\Desktop\學校\115-1\AI創意 特選網站\special-admission-planner
+├─┬ @preact/preset-vite@2.10.6
+│ ├─┬ @prefresh/vite@2.4.12
+│ │ └── vite@8.4.1 deduped
+│ ├─┬ vite-prerender-plugin@0.5.14
+│ │ └── vite@8.4.1 deduped
+│ └── vite@8.4.1 deduped
+├─┬ cheerio@1.2.0
+│ └── undici@7.30.5
+├── vite@8.4.1
+└─┬ vitest@4.1.12
+  ├─┬ @vitest/mocker@4.1.12
+  │ └── vite@8.4.1 deduped
+  └── vite@8.4.1 deduped
+

@@ -19,9 +19,10 @@ describe('待辦進度', () => {
     expect(canMoveTo(1, 0, 1)).toBe(true);
   });
 
-  it('備審連結只接受 http(s)，沒寫協定時補 https', () => {
+  it('新備審連結只接受 HTTPS 且不含帳密，沒寫協定時補 https', () => {
     expect(normalizeUrl(' drive.google.com/file/d/abc ')).toBe('https://drive.google.com/file/d/abc');
-    expect(normalizeUrl('http://a.tw/x')).toBe('http://a.tw/x');
+    expect(normalizeUrl('http://a.tw/x')).toBeNull();
+    expect(normalizeUrl('https://user:pass@a.tw/x')).toBeNull();
     expect(normalizeUrl('javascript:alert(1)')).toBeNull();
     expect(normalizeUrl('')).toBeNull();
     expect(normalizeUrl('bad url here')).toBeNull();
