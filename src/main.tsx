@@ -48,5 +48,13 @@ async function load() {
 const root = document.getElementById('app')!;
 // 移除給搜尋引擎與未執行 JavaScript 時看的靜態內容
 root.textContent = '';
-render(<App />, root);
-load();
+if(window.top!==window.self){
+  const link=document.createElement('a');
+  link.href=new URL(import.meta.env.BASE_URL,location.origin).href;
+  link.target='_blank';link.rel='noopener noreferrer';
+  link.textContent='在新分頁開啟網站';
+  root.append(link);
+}else{
+  render(<App />, root);
+  void load();
+}

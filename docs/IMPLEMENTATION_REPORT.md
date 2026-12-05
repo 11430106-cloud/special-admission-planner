@@ -43,7 +43,7 @@
 | SEC-01 | schema白名單、byte／深度／集合上限、日期／ID／外鍵 | profile與preparation負面測試 |
 | SEC-02 | cookie只留theme/scale/sidebar/compact | 冷啟動cookie與私人欄位回歸 |
 | SEC-03 | Vite/Vitest/mocker/Undici更新 | clean-install、dependency-tree、兩類audit |
-| SEC-04 | CSP限制腳本及連線，外部化主題script | E16；HTTP/frame結果另列平台限制 |
+| SEC-04 | CSP限制腳本及連線，外部化主題script，內嵌時停止啟動私人介面 | E16腳本限制、E23內嵌保護；HTTP headers另列平台限制 |
 | SEC-05 | 新材料HTTPS無userinfo；舊HTTP保留待修，各入口不直接開啟 | URL測試、unknown往返、E11 |
 | SEC-06 | build只讀，deploy才有Pages/OIDC，引用官方固定SHA | workflow、實際Actions run結果 |
 | CAL-01 | 提醒、顏色與透明度加入比對 | 只改提醒後重跑零更新mock |
@@ -64,7 +64,7 @@
 
 ## 實際驗證
 
-本機206項自動測試、27個瀏覽器案例及V2/V3唯讀回滾全部通過。正常分支Actions build成功；失敗探測分支build失敗，兩者均未在測試分支發布。
+本機206項自動測試及V2/V3唯讀回滾通過。28個瀏覽器案例的最終結果見browser-results.json。正常分支Actions build成功；失敗探測分支build失敗，兩者均未在測試分支發布。
 
 - unit-results.json：每個測試的名稱、狀態、耗時與錯誤輸出。
 - browser-results.json：正式build在Chromium執行的操作結果，失敗trace保存於本機test-results。
@@ -79,7 +79,7 @@
 | 項目 | 狀態與影響 |
 | --- | --- |
 | 真實Google OAuth、實際帳戶寫入／刪除 | Google功能維持未啟用。mock已測；真實授權、scope及帳戶權限待專用測試日曆驗收 |
-| HTTP frame-ancestors／X-Frame-Options | GitHub Pages站點層設定仍受限；CSP meta無法提供嵌入限制，跨站iframe風險保留 |
+| HTTP frame-ancestors／X-Frame-Options | GitHub Pages站點層設定仍受限；CSP meta無法提供嵌入限制，應用已禁止內嵌互動及載入私人介面；HTTP層仍缺嵌入限制，詳見[MDN frame-ancestors](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/frame-ancestors) |
 | Firefox、Safari、實體iOS／Android、讀屏 | 此輪使用Windows Chromium；其他引擎及輔助科技尚未實機驗收 |
 | 沒有Web Locks的瀏覽器 | 使用revision檢查，採單一分頁編輯；多頁原子性未提供 |
 | 校方要求覆蓋 | 三筆partial，未核對欄位維持pending；其他校系可自訂材料 |
