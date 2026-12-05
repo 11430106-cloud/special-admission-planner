@@ -64,7 +64,9 @@
 
 ## 實際驗證
 
-本機206項自動測試及V2/V3唯讀回滾通過。28個瀏覽器案例的最終結果見browser-results.json。正常分支Actions build成功；失敗探測分支build失敗，兩者均未在測試分支發布。
+程式版本為 ea8a18d267e1fabe624e57c304e970bbbee44170；正式站驗證部署為 d0202c01becee20f56eaf7a20bbcadfaaed337c4。本機206項自動測試、28個瀏覽器案例、V2/V3兩種唯讀回滾與正式站3項操作案例全部通過。正式站3個程式資產的SHA-256及4份JSON均與候選版本一致。跨origin iframe只顯示開啟連結，互動介面未啟動。完整及正式依賴掃描均為0個已知漏洞。
+
+正式main部署Actions成功；正常測試分支build成功且不發布，刻意失敗分支build失敗且deploy跳過。版本與逐項結果分別存於manifest、production-ci、ci-gates與release-results。原始甘特圖儲存庫維持d2bef493fd13e7e665806f8f2d8ebaf98bfa9b2d且工作目錄乾淨。
 
 - unit-results.json：每個測試的名稱、狀態、耗時與錯誤輸出。
 - browser-results.json：正式build在Chromium執行的操作結果，失敗trace保存於本機test-results。

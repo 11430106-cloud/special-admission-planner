@@ -1,0 +1,296 @@
+{
+  "date": "2026-12-05T08:36:18.806Z",
+  "site": "https://11430106-cloud.github.io/special-admission-planner/",
+  "status": "PASS",
+  "htmlStatus": 200,
+  "assets": [
+    {
+      "path": "/special-admission-planner/theme-init.js",
+      "expected": "8066ea3de57c8a3d8310ed0ae484fe5e4120032a61ca20691abaf7d3fb8244fd",
+      "actual": "8066ea3de57c8a3d8310ed0ae484fe5e4120032a61ca20691abaf7d3fb8244fd",
+      "status": "PASS"
+    },
+    {
+      "path": "/special-admission-planner/assets/index-BsXQdMWe.js",
+      "expected": "b668a1ba3517aab25802b24c7875024858c8298f10b90ca19adaf431d6ef299b",
+      "actual": "b668a1ba3517aab25802b24c7875024858c8298f10b90ca19adaf431d6ef299b",
+      "status": "PASS"
+    },
+    {
+      "path": "/special-admission-planner/assets/index-sOlbjqHS.css",
+      "expected": "e4b2cdada15fd9573292ba4a4f83dfcda728bcf7f830bd2075abc59d11a3573e",
+      "actual": "e4b2cdada15fd9573292ba4a4f83dfcda728bcf7f830bd2075abc59d11a3573e",
+      "status": "PASS"
+    }
+  ],
+  "data": [
+    {
+      "file": "programs",
+      "status": "PASS",
+      "actual": "Parsed JSON matches candidate"
+    },
+    {
+      "file": "meta",
+      "status": "PASS",
+      "actual": "Parsed JSON matches candidate"
+    },
+    {
+      "file": "fees",
+      "status": "PASS",
+      "actual": "Parsed JSON matches candidate"
+    },
+    {
+      "file": "requirements",
+      "status": "PASS",
+      "actual": "Parsed JSON matches candidate"
+    }
+  ],
+  "headers": {
+    "accept-ranges": "bytes",
+    "access-control-allow-origin": "*",
+    "age": "0",
+    "cache-control": "max-age=600",
+    "connection": "keep-alive",
+    "content-encoding": "gzip",
+    "content-length": "1822",
+    "content-type": "text/html; charset=utf-8",
+    "date": "Sat, 05 Dec 2026 08:36:14 GMT",
+    "etag": "W/\"6b13cc41-1535\"",
+    "expires": "Sat, 05 Dec 2026 08:46:14 GMT",
+    "last-modified": "Sat, 05 Dec 2026 08:33:05 GMT",
+    "server": "GitHub.com",
+    "strict-transport-security": "max-age=31556952",
+    "vary": "Accept-Encoding",
+    "via": "1.1 varnish",
+    "x-cache": "MISS",
+    "x-cache-hits": "0",
+    "x-fastly-request-id": "c30b847835f931525240033f1f78b83a17cc5b55",
+    "x-github-edge-region": "uksouth",
+    "x-github-request-id": "BE7C:3AD41D:2DE5C4:307E85:6B13CCFD",
+    "x-proxy-cache": "MISS",
+    "x-served-by": "cache-sin-wsat1880041-SIN",
+    "x-timer": "S1796459774.245558,VS0,VE272"
+  },
+  "iframe": {
+    "caseId": "T22",
+    "frameVisible": false,
+    "expected": "Embedded page does not load the interactive app or private interface",
+    "actual": "Interactive app disabled; open-in-new-tab link shown",
+    "status": "PASS",
+    "httpHeaderStatus": "FAIL",
+    "reason": "Application frame guard active; GitHub Pages response does not provide frame-ancestors or X-Frame-Options"
+  },
+  "ci": {
+    "positiveRun": "https://github.com/11430106-cloud/special-admission-planner/actions/runs/47498253170",
+    "positiveJobs": [
+      {
+        "name": "build",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-05T08:16:40Z",
+            "completed_at": "2026-12-05T08:16:40Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-05T08:16:40Z",
+            "completed_at": "2026-12-05T08:16:41Z"
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-05T08:16:41Z",
+            "completed_at": "2026-12-05T08:16:42Z"
+          },
+          {
+            "name": "Run npm ci",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-05T08:16:42Z",
+            "completed_at": "2026-12-05T08:16:44Z"
+          },
+          {
+            "name": "Run npm run validate:requirements",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-05T08:16:44Z",
+            "completed_at": "2026-12-05T08:16:44Z"
+          },
+          {
+            "name": "Run npm test",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-05T08:16:44Z",
+            "completed_at": "2026-12-05T08:16:47Z"
+          },
+          {
+            "name": "Run npm run build",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-05T08:16:47Z",
+            "completed_at": "2026-12-05T08:16:48Z"
+          },
+          {
+            "name": "Run actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-05T08:16:48Z",
+            "completed_at": "2026-12-05T08:16:49Z"
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15,
+            "started_at": "2026-12-05T08:16:49Z",
+            "completed_at": "2026-12-05T08:16:51Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16,
+            "started_at": "2026-12-05T08:16:51Z",
+            "completed_at": "2026-12-05T08:16:51Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17,
+            "started_at": "2026-12-05T08:16:51Z",
+            "completed_at": "2026-12-05T08:16:51Z"
+          }
+        ]
+      },
+      {
+        "name": "deploy",
+        "status": "completed",
+        "conclusion": "skipped",
+        "steps": []
+      }
+    ],
+    "negativeRun": "https://github.com/11430106-cloud/special-admission-planner/actions/runs/47498328555",
+    "negativeJobs": [
+      {
+        "name": "build",
+        "status": "completed",
+        "conclusion": "failure",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-05T08:17:30Z",
+            "completed_at": "2026-12-05T08:17:31Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-05T08:17:31Z",
+            "completed_at": "2026-12-05T08:17:32Z"
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-05T08:17:32Z",
+            "completed_at": "2026-12-05T08:17:33Z"
+          },
+          {
+            "name": "Run npm ci",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-05T08:17:33Z",
+            "completed_at": "2026-12-05T08:17:35Z"
+          },
+          {
+            "name": "Run npm run validate:requirements",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-05T08:17:35Z",
+            "completed_at": "2026-12-05T08:17:35Z"
+          },
+          {
+            "name": "Run npm test",
+            "status": "completed",
+            "conclusion": "failure",
+            "number": 6,
+            "started_at": "2026-12-05T08:17:35Z",
+            "completed_at": "2026-12-05T08:17:37Z"
+          },
+          {
+            "name": "Run npm run build",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 7,
+            "started_at": "2026-12-05T08:17:37Z",
+            "completed_at": "2026-12-05T08:17:37Z"
+          },
+          {
+            "name": "Run actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 8,
+            "started_at": "2026-12-05T08:17:37Z",
+            "completed_at": "2026-12-05T08:17:37Z"
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 15,
+            "started_at": "2026-12-05T08:17:37Z",
+            "completed_at": "2026-12-05T08:17:37Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16,
+            "started_at": "2026-12-05T08:17:37Z",
+            "completed_at": "2026-12-05T08:17:37Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17,
+            "started_at": "2026-12-05T08:17:37Z",
+            "completed_at": "2026-12-05T08:17:37Z"
+          }
+        ]
+      },
+      {
+        "name": "deploy",
+        "status": "completed",
+        "conclusion": "skipped",
+        "steps": []
+      }
+    ]
+  },
+  "deploymentCommit": "d0202c01becee20f56eaf7a20bbcadfaaed337c4",
+  "codeCommit": "ea8a18d267e1fabe624e57c304e970bbbee44170",
+  "deploymentRun": "https://github.com/11430106-cloud/special-admission-planner/actions/runs/47499634560"
+}

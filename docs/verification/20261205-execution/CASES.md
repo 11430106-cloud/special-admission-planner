@@ -24,8 +24,8 @@
 | T18 | profile/preparation負面schema | PASS |
 | T19 | 冷啟動cookie白名單 | PASS |
 | T20 | clean-install及兩類audit | PASS |
-| T21 | E16 CSP；HTTP headers另記平台限制 | FAIL |
-| T22 | 正式站iframe／headers平台檢查 | FAIL |
+| T21 | E16 CSP通過；HTTP嵌入標頭缺失 | FAIL |
+| T22 | E23及正式站內嵌保護通過；HTTP標頭子項缺失 | FAIL |
 | T23 | URL單元、legacy HTTP回存、E11 | PASS |
 | T24 | 分離權限workflow及Actions結果 | PASS |
 | T25 | calendar只改提醒mock | PASS |

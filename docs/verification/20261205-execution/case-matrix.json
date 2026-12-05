@@ -246,27 +246,29 @@
       "caseId": "T21",
       "steps": "CSP/header實際存在且甘特/主題/JSON/表單/備份未被阻擋",
       "expected": "CSP/header實際存在且甘特/主題/JSON/表單/備份未被阻擋",
-      "verification": "E16 CSP；HTTP headers另記平台限制",
+      "verification": "E16 CSP、E23應用保護、正式站跨origin iframe及HTTP headers",
       "status": "FAIL",
-      "actual": "CSP meta已生效；HTTP嵌入限制由Pages平台能力限制，正式header及iframe結果見release-results.json",
+      "actual": "CSP與應用內嵌保護通過；正式跨站iframe只顯示開啟連結，不載入互動介面。HTTP frame-ancestors/X-Frame-Options仍缺失，故HTTP標頭子項為FAIL。",
       "evidence": [
-        "unit-results.json",
-        "browser-results.json"
+        "browser-results.json",
+        "release-results.json",
+        "production-iframe.png"
       ],
-      "remainingRisk": "跨站iframe仍可能嵌入"
+      "remainingRisk": "GitHub Pages缺少HTTP層嵌入限制；應用層已停止內嵌啟動。"
     },
     {
       "caseId": "T22",
       "steps": "另一origin嵌入被阻擋，frame-ancestors不只出現在meta",
       "expected": "另一origin嵌入被阻擋，frame-ancestors不只出現在meta",
-      "verification": "正式站iframe／headers平台檢查",
+      "verification": "E16 CSP、E23應用保護、正式站跨origin iframe及HTTP headers",
       "status": "FAIL",
-      "actual": "CSP meta已生效；HTTP嵌入限制由Pages平台能力限制，正式header及iframe結果見release-results.json",
+      "actual": "CSP與應用內嵌保護通過；正式跨站iframe只顯示開啟連結，不載入互動介面。HTTP frame-ancestors/X-Frame-Options仍缺失，故HTTP標頭子項為FAIL。",
       "evidence": [
-        "unit-results.json",
-        "browser-results.json"
+        "browser-results.json",
+        "release-results.json",
+        "production-iframe.png"
       ],
-      "remainingRisk": "跨站iframe仍可能嵌入"
+      "remainingRisk": "GitHub Pages缺少HTTP層嵌入限制；應用層已停止內嵌啟動。"
     },
     {
       "caseId": "T23",
