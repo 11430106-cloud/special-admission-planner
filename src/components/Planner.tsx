@@ -40,7 +40,6 @@ import {
 import { computeFees, formatNtd, type ProgramFee } from '../lib/fees';
 import { formatDateValue } from '../lib/parse';
 import { Modal } from './Modal';
-export { plannerView } from '../preparation/route';
 const labels: Record<Status, string> = {
   todo: '未開始',
   preparing: '準備中',

@@ -1,7 +1,6 @@
 import {preparation,commitPreparation,watched} from '../state/store';
-import {plannerFocus,plannerProgram} from '../preparation/route';
+import {plannerFocus,plannerProgram,plannerView} from '../preparation/route';
 import {perform} from '../state/store';
-import { plannerView } from './Planner';
 import { useSignal } from '@preact/signals';
 import { Gantt } from '../gantt/Gantt';
 import { emptySelection, hasAnyFilter } from '../state/filter';
