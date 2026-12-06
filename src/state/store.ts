@@ -37,7 +37,6 @@ import {
 } from './persist';
 import {
   emptyPreparation,
-  validatePreparation,
   type Preparation,
 } from '../preparation/model';
 import { parseTransfer, serializeTransfer } from './transfer';
@@ -421,31 +420,12 @@ function applyProfile(p: Profile) {
     applying = false;
   }
 }
-function attachSnapshots(p: Profile) {
-  p.preparation.programSnapshots ??= {};
-  for (const key of new Set([
-    ...Object.keys(p.preparation.applications),
-    ...p.settings.watchlist.map((id) => `116:${id}`),
-  ])) {
-    const program = byId.peek().get(key.slice(4));
-    if (program)
-      p.preparation.programSnapshots[key] = {
-        school: program.school,
-        deptDisplay: program.deptDisplay,
-        plan: program.plan,
-      };
-  }
-  return p;
-}
 function canonical(p: Profile) {
-  return validateProfile(
-    attachSnapshots(
-      migrateAliases(
-        validateProfile(p),
-        new Set(byId.peek().keys()),
-        meta.peek()?.idAliases ?? {},
-      ),
-    ),
+  return migrateAliases(
+    validateProfile(p),
+    new Set(byId.peek().keys()),
+    meta.peek()?.idAliases ?? {},
+    byId.peek(),
   );
 }
 function commitProfile(candidate: Profile, restore = false) {
@@ -511,7 +491,7 @@ export async function withProfileLock<T>(fn: () => T): Promise<T> {
   }
 }
 export function commitPreparation(next: Preparation) {
-  commitProfile({ ...snapshot(), preparation: validatePreparation(next) });
+  commitProfile({ ...snapshot(), preparation: next });
 }
 export function exportPlanner() {
   if (recovery.peek()) return recoveryRaw;
@@ -625,8 +605,8 @@ function hydrateUnlocked(m: Meta | null) {
         },
       );
     }
-    p = attachSnapshots(
-      migrateAliases(p, new Set(byId.peek().keys()), m?.idAliases ?? {}),
+    p = migrateAliases(
+      p, new Set(byId.peek().keys()), m?.idAliases ?? {}, byId.peek(),
     );
     if (
       raw &&

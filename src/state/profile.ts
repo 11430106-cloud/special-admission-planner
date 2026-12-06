@@ -1,3 +1,4 @@
+import type { Program } from '../types';
 import { defaultSettings, type Settings } from './persist';
 import { parseTransfer, type PersonalData } from './transfer';
 import {
@@ -272,6 +273,7 @@ export function migrateAliases(
   input: Profile,
   valid: Set<string>,
   aliases: Record<string, string>,
+  programs?: ReadonlyMap<string, Pick<Program, 'school' | 'deptDisplay' | 'plan'>>,
 ): Profile {
   const p = structuredClone(input);
   const resolve = (k: string) => {
@@ -367,5 +369,19 @@ export function migrateAliases(
         .filter((x): x is string => !!x && p.settings.watchlist.includes(x)),
     ),
   ];
+  if (programs) {
+    p.preparation.programSnapshots ??= {};
+    for (const key of new Set([
+      ...Object.keys(p.preparation.applications),
+      ...p.settings.watchlist.map((id) => `116:${id}`),
+    ])) {
+      const program = programs.get(key.slice(4));
+      if (program) p.preparation.programSnapshots[key] = {
+        school: program.school,
+        deptDisplay: program.deptDisplay,
+        plan: program.plan,
+      };
+    }
+  }
   return validateProfile(p);
 }

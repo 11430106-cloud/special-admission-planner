@@ -310,3 +310,16 @@ it('S02 V1只帶一個私人集合時只取代該集合',()=>{store.watchlist.va
 it('舊分散集合超限時保留原始bytes，恢復匯出包含兩個來源',()=>{storage.clear();const raw=JSON.stringify({target:Array.from({length:6},(_,i)=>`http://example.com/${i}`)});storage.set('sap_portfolio_116',raw);storage.set('sap_fee_override_116',JSON.stringify({target:700}));store.hydrate(null);expect(store.recovery.value).toBe(true);expect(JSON.parse(store.exportPlanner()).portfolioRaw).toBe(raw);expect(storage.has(PROFILE_KEY)).toBe(false);});
 it('S02/S03 複合編碼日曆ID匯入後清空；S05 舊匯入保留未觀察材料',()=>{store.addToWatch(['target','keep']);const prep=structuredClone(store.preparation.value);prep.applications['116:keep']={i:{id:'i',title:'保留B材料',materialId:null,status:'ready',plannedDate:'2026-12-07',note:'B note'}};prep.compareSelection=['target','keep'];store.commitPreparation(prep);const settings={...defaultSettings(),watchlist:['target'],calendarId:'user%name@group.calendar.google.com'};store.importSettings(serializeTransfer(settings,{portfolio:{target:['https://example.com/a']},feeOverrides:{target:600}}));expect(store.calendarId.value).toBeNull();expect(store.preparation.value.compareSelection).toEqual(['target']);expect(store.preparation.value.applications['116:keep'].i).toMatchObject({note:'B note',plannedDate:'2026-12-07',status:'ready'});});
 it.each(['{bad','{"version":99}'])('S08 損壞或未來profile保留raw：%s',raw=>{storage.set(PROFILE_KEY,raw);store.hydrate(null);store.setTodoStep('target',2);vi.advanceTimersByTime(350);expect(store.exportPlanner()).toBe(raw);expect(storage.get(PROFILE_KEY)).toBe(raw);});
+
+it('材料提交格式無效時保留已提交資料與記憶體',()=>{
+ const raw=storage.get(PROFILE_KEY);const before=JSON.stringify(store.preparation.value);
+ const prep=structuredClone(store.preparation.value);prep.applications['116:target']={i:{id:'i',title:'材料',status:'todo',materialId:null,plannedDate:'2026-02-30',note:''}};
+ expect(()=>store.commitPreparation(prep)).toThrow('材料進度、日期或引用無效');
+ expect(storage.get(PROFILE_KEY)).toBe(raw);expect(JSON.stringify(store.preparation.value)).toBe(before);
+});
+it('材料提交統一先檢查已保存版本，再驗證候選資料',()=>{
+ const latest=JSON.parse(storage.get(PROFILE_KEY)!);latest.revision+=1;storage.set(PROFILE_KEY,JSON.stringify(latest));
+ const prep=structuredClone(store.preparation.value);prep.applications['116:target']={i:{id:'i',title:'',status:'todo',materialId:null,plannedDate:'',note:''}};
+ expect(()=>store.commitPreparation(prep)).toThrow('其他分頁已更新');
+ expect(JSON.parse(storage.get(PROFILE_KEY)!).revision).toBe(latest.revision);
+});
