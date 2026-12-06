@@ -1,3 +1,4 @@
+import { isCalendarDate, todayTaipei } from '../lib/dates';
 import {
   categories,
   type Category,
@@ -51,15 +52,7 @@ export const emptyPreparation = (): Preparation => ({
 });
 export const applicationKey = (id: string) => `116:${id}`;
 export function validDate(s: string) {
-  try {
-    return (
-      !s ||
-      (/^\d{4}-\d{2}-\d{2}$/.test(s) &&
-        new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s)
-    );
-  } catch {
-    return false;
-  }
+  return !s || isCalendarDate(s);
 }
 export function validUrl(s: string) {
   try {
@@ -345,17 +338,10 @@ export function taskRows(
   now: Date,
   file: RequirementsFile | null = null,
 ) {
-  const fmt = (d: Date) =>
-      new Intl.DateTimeFormat('en-CA', {
-        timeZone: 'Asia/Taipei',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-      }).format(d),
-    today = fmt(now),
+  const today = todayTaipei(now),
     end = new Date(`${today}T00:00:00+08:00`);
   end.setUTCDate(end.getUTCDate() + 6);
-  const last = fmt(end);
+  const last = todayTaipei(end);
   return ids
     .flatMap((programId) => {
       const p = file?.programs[applicationKey(programId)];
