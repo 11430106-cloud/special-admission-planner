@@ -2,6 +2,7 @@ import { signal } from '@preact/signals';
 import { categories, type RequirementsFile, type Source } from './types';
 import { readDeadline, validDate, validUrl } from './model';
 export const requirements = signal<RequirementsFile | null>(null);
+export const requirementsError = signal<Error | null>(null);
 export const requirementsStatus = signal<'loading' | 'ready' | 'error'>(
   'loading',
 );
@@ -153,14 +154,18 @@ export function validateRequirements(
 }
 export async function loadRequirements() {
   requirementsStatus.value = 'loading';
+  requirementsError.value = null;
   try {
     const r = await fetch(`${import.meta.env.BASE_URL}data/requirements.json`, {
       cache: 'no-cache',
     });
-    if (!r.ok) throw Error(String(r.status));
+    if (!r.ok) throw Error(`要求資料 HTTP ${r.status}`);
     requirements.value = validateRequirements(await r.json());
     requirementsStatus.value = 'ready';
-  } catch {
+  } catch (error) {
+    requirementsError.value = error instanceof Error
+      ? error
+      : new Error(String(error), { cause: error });
     requirements.value = null;
     requirementsStatus.value = 'error';
   }
