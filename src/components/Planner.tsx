@@ -1,3 +1,4 @@
+import type { EditorDraft } from '../preparation/draft';
 import type {ComponentChildren} from 'preact';
 import { useSignal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
@@ -108,14 +109,14 @@ export function Planner() {
     returnView = useSignal<'applications' | 'compare'>('applications'),
     returnFocus = useSignal(''),
     returnScroll = useSignal(0);
-  const state = () =>
-    JSON.stringify({
+  const editorState = () => ({
       draft: draft.peek(),
       urls: urls.peek(),
       material: material.peek(),
       sharedName: sharedName.peek(),
       sharedNote: sharedNote.peek(),
     });
+  const state = () => JSON.stringify(editorState());
   const dirty = !!draft.value && state() !== baseline.value;
   useEffect(() => {
     plannerDirty.value = dirty;
@@ -732,8 +733,9 @@ export function Planner() {
                               kind: 'editor-draft',
                               version: 1,
                               programId: p.id,
-                              ...JSON.parse(state()),
-                            }),
+                              ...editorState(),
+                              draft: draft.peek()!,
+                            } satisfies EditorDraft),
                           ],
                           { type: 'application/json' },
                         ),

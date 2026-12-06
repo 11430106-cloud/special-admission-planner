@@ -1,4 +1,4 @@
-import {emptyPreparation,validatePreparation} from '../preparation/model';
+import { readEditorDraft } from '../preparation/draft';
 import {preparation} from '../state/store';
 import {previewSettings} from '../state/store';
 import { openPlanner, restoredDraft } from '../preparation/route';
@@ -164,41 +164,11 @@ export function SettingsModal() {
                 const raw = await f.text();
                 const parsed = parseJson(raw);
                 if (parsed?.kind === 'editor-draft') {
-                  const d = parsed.draft;
-                  if (
-                    parsed.version !== 1 ||
-                    !byId.peek().has(parsed.programId) ||
-                    !d ||
-                    typeof d.title !== 'string' ||
-                    d.title.length > 120 ||
-                    typeof d.note !== 'string' ||
-                    d.note.length > 2000 ||
-                    typeof d.plannedDate !== 'string' ||
-                    d.plannedDate.length > 10 ||
-                    !['todo', 'preparing', 'ready', 'submitted'].includes(
-                      d.status,
-                    ) ||
-                    typeof d.id !== 'string' ||
-                    d.id.length > 200 ||
-                    !['urls', 'material', 'sharedName', 'sharedNote'].every(
-                      (k) => typeof parsed[k] === 'string',
-                    ) ||
-                    parsed.urls.length > 21000 ||
-                    parsed.sharedName.length > 120 ||
-                    parsed.sharedNote.length > 2000
-                  )
-                    throw Error('草稿格式無效');
-                  const temporary=emptyPreparation();temporary.applications[`116:${parsed.programId}`]={[d.id]:{...d,title:d.title.trim()||'草稿',plannedDate:'',materialId:null}};
-                  const checked=validatePreparation(temporary).applications[`116:${parsed.programId}`][d.id];
-                  const clean = {
-                    draft: {...checked,title:d.title,plannedDate:d.plannedDate,materialId:typeof parsed.material==='string'&&preparation.peek().materials[parsed.material]?parsed.material:null},
-                    urls: parsed.urls,
-                    material: typeof parsed.material==='string'&&preparation.peek().materials[parsed.material]?parsed.material:'',
-                    sharedName: parsed.sharedName,
-                    sharedNote: parsed.sharedNote,
-                  };
+                  const clean = readEditorDraft(
+                    parsed, new Set(byId.peek().keys()), preparation.peek().materials,
+                  );
                   modal.value = null;
-                  openPlanner(parsed.programId);
+                  openPlanner(clean.programId);
                   restoredDraft.value = clean;
                   return;
                 }

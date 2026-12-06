@@ -1,3 +1,4 @@
+import type { EditorDraft } from './draft';
 import { signal } from '@preact/signals';
 export const plannerView = signal<'applications' | 'compare' | null>(null);
 export const plannerProgram = signal('');
@@ -10,4 +11,4 @@ export function openPlanner(programId = '', itemId = '') {
   plannerView.value = 'applications';
 }
 
-export const restoredDraft = signal<Record<string, any> | null>(null);
+export const restoredDraft = signal<EditorDraft | null>(null);

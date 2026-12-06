@@ -105,6 +105,68 @@ export function readDeadline(v: unknown): Deadline | null {
     originalText: v.originalText,
   };
 }
+export function readItemFields(i: unknown): Item {
+  if (
+    !record(i) ||
+    typeof i.id !== 'string' ||
+    !key(i.id) ||
+    !text(i.title, 120) ||
+    !['todo', 'preparing', 'ready', 'submitted'].includes(i.status) ||
+    !text(i.plannedDate, 10) ||
+    !text(i.note, 2000) ||
+    !(
+      i.materialId === null ||
+      typeof i.materialId === 'string'
+    ) ||
+    (i.category !== undefined && !Object.hasOwn(categories, i.category)) ||
+    (i.updatedAt !== undefined &&
+      (typeof i.updatedAt !== 'string' ||
+        !Number.isFinite(Date.parse(i.updatedAt))))
+  )
+    throw Error('材料進度、日期或引用無效');
+  if (
+    i.requirementId != null &&
+    (!text(i.requirementId, 120) || !key(i.requirementId))
+  )
+    throw Error('要求識別無效');
+  if (
+    i.applicabilityOverride != null &&
+    !['applies', 'does-not-apply'].includes(i.applicabilityOverride)
+  )
+    throw Error('條件適用設定無效');
+  let ack: Snapshot | null = null;
+  if (i.acknowledgedRequirement != null) {
+    const a = i.acknowledgedRequirement;
+    if (
+      !record(a) ||
+      !text(a.revision, 120) ||
+      !['required', 'optional', 'conditional', 'unknown'].includes(
+        a.applicability,
+      ) ||
+      !text(a.specification, 6000)
+    )
+      throw Error('要求快照無效');
+    ack = {
+      revision: a.revision,
+      applicability: a.applicability,
+      specification: a.specification,
+      deadline: readDeadline(a.deadline),
+    };
+  }
+  return {
+    id: i.id,
+    title: i.title,
+    materialId: i.materialId,
+    status: i.status,
+    plannedDate: i.plannedDate,
+    note: i.note,
+    category: i.category ?? 'other',
+    requirementId: i.requirementId ?? null,
+    acknowledgedRequirement: ack,
+    applicabilityOverride: i.applicabilityOverride ?? null,
+    updatedAt: i.updatedAt ?? '1970-01-01T00:00:00.000Z',
+  };
+}
 export function snapshot(r: Requirement): Snapshot {
   return {
     revision: r.revision,
@@ -202,69 +264,12 @@ export function validatePreparation(v: unknown): Preparation {
       throw Error('校系材料格式或數量無效');
     out.applications[app] = {};
     for (const [id, i] of Object.entries(items)) {
+      const item = readItemFields(i);
       if (
-        !key(id) ||
-        !record(i) ||
-        i.id !== id ||
-        !text(i.title, 120) ||
-        !i.title.trim() ||
-        !['todo', 'preparing', 'ready', 'submitted'].includes(i.status) ||
-        !text(i.plannedDate, 10) ||
-        !validDate(i.plannedDate) ||
-        !text(i.note, 2000) ||
-        !(
-          i.materialId === null ||
-          (typeof i.materialId === 'string' &&
-            Object.hasOwn(out.materials, i.materialId))
-        ) ||
-        (i.category !== undefined && !Object.hasOwn(categories, i.category)) ||
-        (i.updatedAt !== undefined &&
-          (typeof i.updatedAt !== 'string' ||
-            !Number.isFinite(Date.parse(i.updatedAt))))
-      )
-        throw Error('材料進度、日期或引用無效');
-      if (
-        i.requirementId != null &&
-        (!text(i.requirementId, 120) || !key(i.requirementId))
-      )
-        throw Error('要求識別無效');
-      if (
-        i.applicabilityOverride != null &&
-        !['applies', 'does-not-apply'].includes(i.applicabilityOverride)
-      )
-        throw Error('條件適用設定無效');
-      let ack: Snapshot | null = null;
-      if (i.acknowledgedRequirement != null) {
-        const a = i.acknowledgedRequirement;
-        if (
-          !record(a) ||
-          !text(a.revision, 120) ||
-          !['required', 'optional', 'conditional', 'unknown'].includes(
-            a.applicability,
-          ) ||
-          !text(a.specification, 6000)
-        )
-          throw Error('要求快照無效');
-        ack = {
-          revision: a.revision,
-          applicability: a.applicability,
-          specification: a.specification,
-          deadline: readDeadline(a.deadline),
-        };
-      }
-      out.applications[app][id] = {
-        id,
-        title: i.title,
-        materialId: i.materialId,
-        status: i.status,
-        plannedDate: i.plannedDate,
-        note: i.note,
-        category: i.category ?? 'other',
-        requirementId: i.requirementId ?? null,
-        acknowledgedRequirement: ack,
-        applicabilityOverride: i.applicabilityOverride ?? null,
-        updatedAt: i.updatedAt ?? '1970-01-01T00:00:00.000Z',
-      };
+        item.id !== id || !item.title.trim() || !validDate(item.plannedDate) ||
+        (item.materialId !== null && !Object.hasOwn(out.materials, item.materialId))
+      ) throw Error('材料進度、日期或引用無效');
+      out.applications[app][id] = item;
     }
   }
   return out;
