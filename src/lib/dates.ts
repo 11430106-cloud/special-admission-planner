@@ -30,9 +30,6 @@ export function isoUtc8(d = new Date()): string {
   return shifted(d).toISOString().slice(0, 19) + '+08:00';
 }
 
-/** 0 = 週日 */
-export const weekday = (n: number) => (n + 4) % 7;
-
 export const shortDate = (iso: string) => {
   const [, m, d] = iso.split('-').map(Number);
   return `${m}/${d}`;

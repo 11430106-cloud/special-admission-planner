@@ -131,22 +131,6 @@ export function writeCookie(value: string, name = COOKIE): boolean {
   }
 }
 
-export function clearCookie(name = COOKIE) {
-  const path = import.meta.env.BASE_URL || '/';
-  document.cookie = `${name}=; Max-Age=0; Path=${path}`;
-}
-
-export function cookiesEnabled(): boolean {
-  try {
-    document.cookie = 'sap_t=1; SameSite=Lax';
-    const ok = document.cookie.includes('sap_t=1');
-    document.cookie = 'sap_t=; Max-Age=0';
-    return ok;
-  } catch {
-    return false;
-  }
-}
-
 /** 套用資料更新造成的 ID 變更；回傳找不到的 ID */
 export function migrateIds(
   favorites: string[],
