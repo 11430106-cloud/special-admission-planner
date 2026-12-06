@@ -357,7 +357,7 @@ export function migrateAliases(
         apps[dest][iid] &&
         JSON.stringify(apps[dest][iid]) !== JSON.stringify(item)
       )
-        throw Error('校系合併材料衝突，請先整理原備份');
+        throw Error('校系合併資料衝突，請先整理原備份');
       apps[dest][iid] = item;
     }
   }

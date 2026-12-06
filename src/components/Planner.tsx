@@ -365,7 +365,7 @@ export function Planner() {
                     })
                   }
                 >
-                  建立／補回校方材料清單
+                  建立／補回校方資料清單
                 </button>
               </>
             )}
@@ -396,7 +396,7 @@ export function Planner() {
                       edit(
                         {
                           id: `custom:${crypto.randomUUID()}`,
-                          title: '既有材料',
+                          title: '既有資料',
                           materialId: null,
                           status: 'todo',
                           plannedDate: '',
@@ -406,14 +406,14 @@ export function Planner() {
                       )
                     }
                   >
-                    建立為材料
+                    建立為資料
                   </button>
                 </div>
               ))}
             </section>
           )}
           <section>
-            <h3>我的材料</h3>
+            <h3>我的資料</h3>
             {currentItems.filter(i=>!i.requirementId||!official?.removedRequirementIds.includes(i.requirementId)).map((i) => {
               const r = official?.requirements.find(
                   (r) => r.id === i.requirementId,
@@ -504,7 +504,7 @@ export function Planner() {
               disabled={pending.value || recovery.value}
               onClick={() => edit()}
             >
-              新增材料項目
+              新增資料項目
             </button>
           </section>
           {currentItems.some(i=>!!i.requirementId&&official?.removedRequirementIds.includes(i.requirementId))&&<details><summary>已取消的校方項目</summary>{currentItems.filter(i=>!!i.requirementId&&official?.removedRequirementIds.includes(i.requirementId)).map(i=><article class="prep-row"><strong>{i.title}</strong><span>{labels[i.status]}</span><button class="btn" onClick={()=>edit(i)}>編輯</button></article>)}</details>}
@@ -540,7 +540,7 @@ export function Planner() {
                     Object.values(items).some((i) => i.materialId === old.id),
                   ).length;
                   if (
-                    !confirm(`修改共用材料，會套用到 ${count} 個校系，繼續？`)
+                    !confirm(`修改共用資料，會套用到 ${count} 個校系，繼續？`)
                   )
                     return;
                 }
@@ -572,7 +572,7 @@ export function Planner() {
                 }
               }}
             >
-              <h3>編輯材料</h3>
+              <h3>編輯資料</h3>
               <label>
                 此校項目名稱
                 <input
@@ -605,19 +605,19 @@ export function Planner() {
                 </select>
               </label>
               <label>
-                共用材料
+                共用資料
                 <select
                   value={material.value}
                   onChange={(e) => chooseMaterial(e.currentTarget.value)}
                 >
-                  <option value="">建立新材料／不關聯</option>
+                  <option value="">建立新資料／不關聯</option>
                   {Object.values(preparation.value.materials).map((m) => (
                     <option value={m.id}>{m.title}</option>
                   ))}
                 </select>
               </label>
               <label>
-                共用材料名稱
+                共用資料名稱
                 <input
                   maxLength={120}
                   value={sharedName.value}
@@ -632,7 +632,7 @@ export function Planner() {
                 />
               </label>
               <label>
-                共用材料備註
+                共用資料備註
                 <textarea
                   maxLength={2000}
                   value={sharedNote.value}
@@ -785,7 +785,7 @@ export function Planner() {
           {[
             '報名',
             '考試',
-            '必繳材料',
+            '必繳資料',
             '自傳／動機',
             '作品集',
             '推薦函',
@@ -821,7 +821,7 @@ export function Planner() {
                         p.target
                       ) : field === '費用' ? (
                         <Fee value={feeMap.get(p.id)} />
-                      ) : field === '必繳材料' ? (
+                      ) : field === '必繳資料' ? (
                         r ? (
                           <>
                             {r.coverage === 'partial' && <p>部分要求已核對</p>}
@@ -862,7 +862,7 @@ export function Planner() {
                       id={`compare-${field}-${p.id}`}
                       onClick={() => open(p.id, '', `compare-${field}-${p.id}`)}
                     >
-                      管理材料
+                      管理資料
                     </button>
                   </article>
                 );
@@ -938,7 +938,7 @@ export function Planner() {
             ),
           )}
           <section>
-            <h3>共用材料整理</h3>
+            <h3>共用資料整理</h3>
             {Object.values(preparation.value.materials).map((m) => {
               const refs = Object.values(preparation.value.applications)
                 .flatMap((x) => Object.values(x))
@@ -954,8 +954,8 @@ export function Planner() {
                       if (
                         confirm(
                           refs
-                            ? `解除 ${refs} 項引用並刪除共用材料？各校進度與備註會保留。`
-                            : '刪除未引用材料？',
+                            ? `解除 ${refs} 項引用並刪除共用資料？各校進度與備註會保留。`
+                            : '刪除未引用資料？',
                         )
                       )
                         void save((v) => {
@@ -966,7 +966,7 @@ export function Planner() {
                         });
                     }}
                   >
-                    刪除共用材料
+                    刪除共用資料
                   </button>
                 </div>
               );

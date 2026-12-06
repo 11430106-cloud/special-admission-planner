@@ -834,4 +834,4 @@ export function setClashDaily(value: boolean) {
   return mutate(() => (clashDaily.value = value));
 }
 
-export function previewSettings(input:string){const t=parseTransfer(input);return `116學年度，${t.settings.watchlist.length}個觀察校系、${Object.keys(t.settings.todo).length}筆待辦；${t.personal&&t.provided?.portfolio!==false?'取代舊連結':'保留舊連結'}、${t.personal&&t.provided?.feeOverrides!==false?'取代自填費用':'保留自填費用'}；保留新材料，日曆連線清空。`;}
+export function previewSettings(input:string){const t=parseTransfer(input);return `116學年度，${t.settings.watchlist.length}個觀察校系、${Object.keys(t.settings.todo).length}筆待辦；${t.personal&&t.provided?.portfolio!==false?'取代舊連結':'保留舊連結'}、${t.personal&&t.provided?.feeOverrides!==false?'取代自填費用':'保留自填費用'}；保留新資料，日曆連線清空。`;}

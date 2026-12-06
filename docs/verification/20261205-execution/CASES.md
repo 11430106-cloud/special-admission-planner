@@ -9,7 +9,7 @@
 | T03 | stale完整匯入、E05 | PASS |
 | T04 | E12同revision並行 | PASS |
 | T05 | stale reset/legacy import、withProfileLock | PASS |
-| T06 | V2 alias材料與比較遷移 | PASS |
+| T06 | V2 alias資料與比較遷移 | PASS |
 | T07 | unknown往返與待對應 | PASS |
 | T08 | 十連結與分散集合超限 | PASS |
 | T09 | quota選校/todo/費用、E06 | PASS |
@@ -40,12 +40,12 @@
 | S02 | S02/S03日曆與部分集合 | PASS |
 | S03 | transfer編碼往返、S02/S03清ID | PASS |
 | S04 | E19取消hash及legacy匯入 | PASS |
-| S05 | S05保留未觀察材料 | PASS |
+| S05 | S05保留未觀察資料 | PASS |
 | S06 | E01完整備份深度往返 | PASS |
 | S07 | profile/preparation非法資料回歸 | PASS |
 | S08 | S08損壞／future及背景保存 | PASS |
 | S09 | quota單元、E06 | PASS |
-| S10 | S10舊debounce與新材料 | PASS |
+| S10 | S10舊debounce與新資料 | PASS |
 | S11 | E05/E12 | PASS |
 | S12 | profile錯年度驗證 | PASS |
 | S13 | alias/unknown/碰撞回歸 | PASS |
@@ -56,7 +56,7 @@
 | M03 | E09連結更新與原狀態保持 | PASS |
 | M04 | E09取消及確認刪除共用 | PASS |
 | M05 | M05補回與分母單元 | PASS |
-| M06 | 移出重加保留材料單元 | PASS |
+| M06 | 移出重加保留資料單元 | PASS |
 | M07 | M07初始快照 | PASS |
 | M08 | E20真實UI要求更新 | PASS |
 | M09 | checkedAt變更單元 | PASS |
@@ -74,13 +74,13 @@
 | D06 | E21時鐘跨11:00 | PASS |
 | D07 | 閏日／日期單元 | PASS |
 | D08 | 原todo步驟單元 | PASS |
-| D09 | 原todo截止模式與獨立材料 | PASS |
+| D09 | 原todo截止模式與獨立資料 | PASS |
 | D10 | E18搜尋不隱藏watched | PASS |
 | D11 | dropped原費用測試 | PASS |
 | D12 | fees單元與E22 | PASS |
 | P01 | E01分享網址無hash | PASS |
 | P02 | E11純文字與URL | PASS |
-| P03 | E11材料主機零請求 | PASS |
+| P03 | E11資料主機零請求 | PASS |
 | P04 | build/SEO與正式產物檢查 | PASS |
 | P05 | P05日曆ID名稱及description | PASS |
 | P06 | P06 ICS UID穩定 | PASS |

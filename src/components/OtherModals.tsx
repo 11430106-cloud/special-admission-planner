@@ -174,7 +174,7 @@ export function SettingsModal() {
                 }
                 const preview = previewPlanner(raw);
                 incoming.value = raw;
-                summary.value = `116學年度：${preview.watched}個觀察校系、${preview.materials}份材料、${preview.items}個項目、${preview.unresolved}筆待對應紀錄。完整取代目前資料，日曆連線會清空。`;
+                summary.value = `116學年度：${preview.watched}個觀察校系、${preview.materials}份資料、${preview.items}個項目、${preview.unresolved}筆待對應紀錄。完整取代目前資料，日曆連線會清空。`;
                 error.value = '';
               } catch (err) {
                 error.value = (err as Error).message;
@@ -213,7 +213,7 @@ export function SettingsModal() {
           </section>
         )}
         <p class="small muted">
-          資料保存在此瀏覽器。私人備份含材料連結、備註及進度，請自行保管。
+          資料保存在此瀏覽器。私人備份含資料連結、備註及進度，請自行保管。
         </p>
         <div class="copy-row">
           <input

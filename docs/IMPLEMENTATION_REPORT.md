@@ -23,7 +23,7 @@
 | W12 | 正常及唯讀恢復build；回滾、CI與正式站結果寫入release-results.json |
 | W13 | README、來源紀錄、逐案證據、剩餘風險及接手位置更新 |
 
-資料契約採V3外層；內部applications保留原型的「年度校系key→items」結構，另存programSnapshots。每個item已補齊分類、要求引用、快照、條件、時間，保留原id。此安排讓原資料可直接遷移，同時維持材料共用及校別進度獨立。
+資料契約採V3外層；內部applications保留原型的「年度校系key→items」結構，另存programSnapshots。每個item已補齊分類、要求引用、快照、條件、時間，保留原id。此安排讓原資料可直接遷移，同時維持資料共用及校別進度獨立。
 
 ## 已知問題逐項對照
 
@@ -31,7 +31,7 @@
 | --- | --- | --- |
 | BUG-01 | 匯入先驗證及提交，quota失敗保留原值 | store四時點測試、E06 |
 | BUG-02 | 所有實際UI寫入用共同鎖與revision，啟動遷移亦加鎖 | stale import/reset測試、E05、E12 |
-| BUG-03 | application、比較與所有舊集合一起alias遷移 | V2 alias材料回歸 |
+| BUG-03 | application、比較與所有舊集合一起alias遷移 | V2 alias資料回歸 |
 | BUG-04 | unknown進待對應集合，衝突／超限留原raw | unknown往返、十連結及分散集合超限測試 |
 | BUG-05 | 重要操作保存成功才提交；pending及草稿可下載 | quota多入口測試、E06、E15 |
 | BUG-06 | 未來／損壞格式鎖住一般寫入，原bytes可下載 | future多入口、NEW-001 |
@@ -44,7 +44,7 @@
 | SEC-02 | cookie只留theme/scale/sidebar/compact | 冷啟動cookie與私人欄位回歸 |
 | SEC-03 | Vite/Vitest/mocker/Undici更新 | clean-install、dependency-tree、兩類audit |
 | SEC-04 | CSP限制腳本及連線，外部化主題script，內嵌時停止啟動私人介面 | E16腳本限制、E23內嵌保護；HTTP headers另列平台限制 |
-| SEC-05 | 新材料HTTPS無userinfo；舊HTTP保留待修，各入口不直接開啟 | URL測試、unknown往返、E11 |
+| SEC-05 | 新資料HTTPS無userinfo；舊HTTP保留待修，各入口不直接開啟 | URL測試、unknown往返、E11 |
 | SEC-06 | build只讀，deploy才有Pages/OIDC，引用官方固定SHA | workflow、實際Actions run結果 |
 | CAL-01 | 提醒、顏色與透明度加入比對 | 只改提醒後重跑零更新mock |
 | CAL-02 | 同key多事件、固定canonical、刪除前確認 | 重複及非本站事件mock |
@@ -72,7 +72,7 @@
 - browser-results.json：正式build在Chromium執行的操作結果，失敗trace保存於本機test-results。
 - viewport/modal/theme PNG：360、390、768、1280px及五種主題。
 - recovery-result.json：唯讀恢復產物讀取舊資料、禁止編輯、原bytes下載及不寫V3。
-- large-profile.json：500材料、100校、10,000項，約3.88MB的合成profile驗證耗時。
+- large-profile.json：500資料、100校、10,000項，約3.88MB的合成profile驗證耗時。
 - audit-full.json、audit-production.json、dependency-tree.txt、build.log、clean-install.log。
 - manifest.json、release-results.json：程式、資料、lock、JS/CSS識別及線上／CI比對。
 
@@ -84,7 +84,7 @@
 | HTTP frame-ancestors／X-Frame-Options | GitHub Pages站點層設定仍受限；CSP meta無法提供嵌入限制，應用已禁止內嵌互動及載入私人介面；HTTP層仍缺嵌入限制，詳見[MDN frame-ancestors](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/frame-ancestors) |
 | Firefox、Safari、實體iOS／Android、讀屏 | 此輪使用Windows Chromium；其他引擎及輔助科技尚未實機驗收 |
 | 沒有Web Locks的瀏覽器 | 使用revision檢查，採單一分頁編輯；多頁原子性未提供 |
-| 校方要求覆蓋 | 三筆partial，未核對欄位維持pending；其他校系可自訂材料 |
+| 校方要求覆蓋 | 三筆partial，未核對欄位維持pending；其他校系可自訂資料 |
 | GitHub帳號MFA、branch rules、environment reviewers | 本輪未變更帳號管理設定，這些設定未納入實測 |
 | 舊版分頁仍執行舊程式 | 新版偵測舊key內容異動並提供raw下載，提醒重載；舊程式本身仍可寫舊key |
 

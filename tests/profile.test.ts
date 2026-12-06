@@ -174,7 +174,7 @@ describe('要求來源、快照與派生任務 W05/W06', () => {
 });
 
 describe('S/M/D規格邊界', () => {
-  it('S12/S15 不同年度材料、外鍵和比較重複拒絕', () => {
+  it('S12/S15 不同年度資料、外鍵和比較重複拒絕', () => {
     const p = emptyProfile();
     p.preparation.materials.m = {
       id: 'm',
@@ -297,7 +297,7 @@ describe('S/M/D規格邊界', () => {
 });
 it('S14 alias合併超一百項時拒絕，原兩校全部項目保留',()=>{const p=emptyProfile();p.settings.watchlist=['a','b'];for(const [id,start]of [['a',0],['b',60]] as const){p.preparation.applications[`116:${id}`]={};for(let n=start;n<start+60;n++)p.preparation.applications[`116:${id}`][`i${n}`]={id:`i${n}`,title:`項目${n}`,materialId:null,status:'todo',plannedDate:'',note:''};}const before=JSON.stringify(p);expect(()=>migrateAliases(p,new Set(['target']),{a:'target',b:'target'})).toThrow('數量');expect(JSON.stringify(p)).toBe(before);});
 it('S12 完整117年度備份不能匯入116',()=>expect(()=>migrateProfile(JSON.stringify({...emptyProfile(),academicYear:117}))).toThrow('年度'));
-it('S15 key與內部id不符拒絕；501材料拒絕',()=>{const p=emptyProfile();p.preparation.materials.m={id:'wrong',title:'m',urls:[]};expect(()=>validateProfile(p)).toThrow();p.preparation.materials={};for(let n=0;n<501;n++)p.preparation.materials[`m${n}`]={id:`m${n}`,title:'m',urls:[]};expect(()=>validateProfile(p)).toThrow('數量');});
+it('S15 key與內部id不符拒絕；501資料拒絕',()=>{const p=emptyProfile();p.preparation.materials.m={id:'wrong',title:'m',urls:[]};expect(()=>validateProfile(p)).toThrow();p.preparation.materials={};for(let n=0;n<501;n++)p.preparation.materials[`m${n}`]={id:`m${n}`,title:'m',urls:[]};expect(()=>validateProfile(p)).toThrow('數量');});
 
  it('alias轉換與校系快照在同一次最終驗證中完成，輸入保持不變',()=>{
   const p=emptyProfile();p.settings.watchlist=['old'];const before=JSON.stringify(p);

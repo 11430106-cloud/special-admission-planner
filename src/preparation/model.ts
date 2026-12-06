@@ -123,7 +123,7 @@ export function readItemFields(i: unknown): Item {
       (typeof i.updatedAt !== 'string' ||
         !Number.isFinite(Date.parse(i.updatedAt))))
   )
-    throw Error('材料進度、日期或引用無效');
+    throw Error('資料進度、日期或引用無效');
   if (
     i.requirementId != null &&
     (!text(i.requirementId, 120) || !key(i.requirementId))
@@ -190,12 +190,12 @@ export function validatePreparation(v: unknown): Preparation {
     (v.compareInitialized !== undefined &&
       typeof v.compareInitialized !== 'boolean')
   )
-    throw Error('材料備份格式無效');
+    throw Error('資料備份格式無效');
   if (
     Object.keys(v.materials).length > 500 ||
     Object.keys(v.applications).length > 800
   )
-    throw Error('材料或校系數量超過上限');
+    throw Error('資料或校系數量超過上限');
   const out = emptyPreparation();
   out.compareSelection = [...v.compareSelection];
   out.compareInitialized =
@@ -220,7 +220,7 @@ export function validatePreparation(v: unknown): Preparation {
         (typeof m.updatedAt !== 'string' ||
           !Number.isFinite(Date.parse(m.updatedAt))))
     )
-      throw Error('材料名稱或連結無效');
+      throw Error('資料名稱或連結無效');
     out.materials[id] = {
       id,
       title: m.title,
@@ -261,14 +261,14 @@ export function validatePreparation(v: unknown): Preparation {
       Object.keys(items).length > 100 ||
       (total += Object.keys(items).length) > 10000
     )
-      throw Error('校系材料格式或數量無效');
+      throw Error('校系資料格式或數量無效');
     out.applications[app] = {};
     for (const [id, i] of Object.entries(items)) {
       const item = readItemFields(i);
       if (
         item.id !== id || !item.title.trim() || !validDate(item.plannedDate) ||
         (item.materialId !== null && !Object.hasOwn(out.materials, item.materialId))
-      ) throw Error('材料進度、日期或引用無效');
+      ) throw Error('資料進度、日期或引用無效');
       out.applications[app][id] = item;
     }
   }

@@ -13,7 +13,7 @@ const server=createServer((req,res)=>{
 await new Promise<void>(r=>server.listen(4175,'127.0.0.1',r));
 const browser=await chromium.launch();
 try{
- const preparation={version:1,materials:{m:{id:'m',title:'合成回滾材料',urls:[]}},applications:{'116:10ldb84':{i:{id:'i',title:'合成回滾材料',materialId:'m',status:'ready',plannedDate:'',note:'合成備註'}}},compareSelection:[]};
+ const preparation={version:1,materials:{m:{id:'m',title:'合成回滾資料',urls:[]}},applications:{'116:10ldb84':{i:{id:'i',title:'合成回滾資料',materialId:'m',status:'ready',plannedDate:'',note:'合成備註'}}},compareSelection:[]};
  const v2={version:2,academicYear:116,revision:5,settings:JSON.stringify({version:1,settings:'f:10ldb84.t:l.n:0',portfolio:{},feeOverrides:{}}),preparation};
  const v3={...emptyProfile(),revision:8,preparation,settings:{...emptyProfile().settings,watchlist:['10ldb84']}};
  const cases=[];
@@ -22,7 +22,7 @@ try{
   await page.addInitScript(({key,raw})=>localStorage.setItem(key,raw),{key,raw});
   await page.goto('http://127.0.0.1:4175/special-admission-planner/');
   await page.getByRole('button',{name:'我的申請',exact:true}).click();await page.locator('#school-10ldb84').click();
-  await page.getByText('合成回滾材料',{exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'新增材料項目',exact:true}).isDisabled(),true);
+  await page.getByText('合成回滾資料',{exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'新增資料項目',exact:true}).isDisabled(),true);
   assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),raw);
   if(version===2)assert.equal(await page.evaluate(()=>localStorage.getItem('sap_profile_v3_116')),null);
   await page.getByRole('button',{name:'關閉',exact:true}).click();await page.getByRole('button',{name:'設定',exact:true}).click();
