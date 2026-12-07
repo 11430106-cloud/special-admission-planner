@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 const key = 'sap_profile_v3_116';
 async function settings(page: Page) {
+  await expect(page.getByRole('button', { name: '我的申請', exact: true })).toBeVisible();
   const button = page.getByRole('button', { name: '設定', exact: true });
   if (await button.isVisible()) await button.click();
   else {

@@ -93,7 +93,10 @@ function Fee({ value }: { value: ProgramFee | undefined }) {
     </>
   );
 }
-function TaskGroup({label,completed,children}:{label:string;completed:boolean;children:ComponentChildren}){return completed?<details><summary>{label}</summary>{children}</details>:<section><h3>{label}</h3>{children}</section>;}
+function TaskGroup({label,completed,children}:{label:string;completed:boolean;children:ComponentChildren}){
+  if (Array.isArray(children) && children.length === 0) return null;
+  return completed ? <details><summary>{label}</summary>{children}</details> : <section><h3>{label}</h3>{children}</section>;
+}
 export function Planner() {
   const editorFocus=useSignal<HTMLElement|null>(null);
   const draft = useSignal<Item | null>(null),
@@ -322,8 +325,8 @@ export function Planner() {
           <button class="btn" onClick={back}>
             返回
           </button>
-          <section>
-            <h3>校方要求</h3>
+          <details class="prep-official" open={!draft.value}>
+            <summary>校方要求</summary>
             {requirementsStatus.value === 'loading' ? (
               <p>載入中…</p>
             ) : !official ? (
@@ -376,7 +379,7 @@ export function Planner() {
                   {l.label || '官方簡章'}
                 </a>
               ))}
-          </section>
+          </details>
           {!!portfolio.value[p.id]?.length && (
             <section>
               <h3>既有連結</h3>
@@ -937,7 +940,7 @@ export function Planner() {
               </TaskGroup>
             ),
           )}
-          <section>
+          {Object.keys(preparation.value.materials).length > 0 && <section>
             <h3>共用資料整理</h3>
             {Object.values(preparation.value.materials).map((m) => {
               const refs = Object.values(preparation.value.applications)
@@ -971,7 +974,7 @@ export function Planner() {
                 </div>
               );
             })}
-          </section>
+          </section>}
           {!!legacyUnresolved.value.length && (
             <section>
               <h3>待對應的舊校系</h3>

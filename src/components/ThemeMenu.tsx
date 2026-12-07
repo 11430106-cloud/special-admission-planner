@@ -5,11 +5,11 @@ import { theme } from '../state/store';
 import { Icon } from './Icon';
 
 export const THEMES: { id: Theme; name: string; swatch: string[] }[] = [
-  { id: 'system', name: '跟隨系統', swatch: ['#f7f5f0', '#1d1c1a', '#c23b22'] },
-  { id: 'light', name: '淺色', swatch: ['#f7f5f0', '#1d1c1a', '#c23b22'] },
-  { id: 'dark', name: '深色', swatch: ['#171614', '#e8e4da', '#e2674f'] },
-  { id: 'tea', name: '特上紅茶', swatch: ['#d9431f', '#fff8f3', '#2f8f3a'] },
-  { id: 'lemon-tea', name: '特上檸檬紅茶', swatch: ['#f9cd1c', '#1d4fa3', '#2f8f3a'] },
+  { id: 'system', name: '跟隨系統', swatch: ['#ffffff', '#18181b', '#b42336'] },
+  { id: 'light', name: '淺色', swatch: ['#ffffff', '#18181b', '#b42336'] },
+  { id: 'dark', name: '深色', swatch: ['#141416', '#f4f4f5', '#ff8790'] },
+  { id: 'tea', name: '特上紅茶', swatch: ['#ffffff', '#b43a25', '#fff0eb'] },
+  { id: 'lemon-tea', name: '特上檸檬紅茶', swatch: ['#ffffff', '#695800', '#fff6c7'] },
 ];
 
 export function ThemeMenu() {

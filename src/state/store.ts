@@ -358,10 +358,10 @@ export function addToWatch(ids: string[]): number {
 
 // ── 主題 ───────────────────────────────────────────
 const THEME_COLOR: Record<Exclude<Theme, 'system'>, string> = {
-  light: '#f7f5f0',
-  dark: '#171614',
-  tea: '#d9431f',
-  'lemon-tea': '#f9cd1c',
+  light: '#ffffff',
+  dark: '#141416',
+  tea: '#ffffff',
+  'lemon-tea': '#ffffff',
 };
 effect(() => {
   const t = theme.value;
