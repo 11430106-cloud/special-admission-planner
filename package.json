@@ -24,7 +24,7 @@
     "@types/papaparse": "^5.5.2",
     "cheerio": "^1.2.0",
     "ical.js": "^2.2.1",
-    "papaparse": "^5.7.0",
+    "papaparse": "^5.7.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
