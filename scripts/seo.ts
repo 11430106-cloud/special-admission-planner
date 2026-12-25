@@ -2,6 +2,7 @@
  * 建置後產生給搜尋引擎的靜態頁：
  * - dist/list.html            全部校系時程一覽
  * - dist/schools/<學校>.html  各校時程
+ * - dist/privacy.html         隱私權說明，Google 登入的設定也連到這裡
  * - dist/sitemap.xml、dist/robots.txt
  * 內容與主程式同一份 programs.json，純 HTML、不需 JavaScript。
  */
@@ -181,8 +182,33 @@ ${table(sorted)}
   );
 }
 
+// ── privacy.html ──
+writeFileSync(
+  resolve(DIST, 'privacy.html'),
+  page({
+    title: '隱私權說明｜特殊選才時程',
+    description: '特殊選才時程會存哪些資料、傳到哪裡，以及怎麼刪除。',
+    path: 'privacy.html',
+    body: `
+<p class="muted"><a href="${SITE}">特殊選才時程</a></p>
+<h1>隱私權說明</h1>
+<h2>不登入</h2>
+<p>觀察清單、待辦清單和備註只存在這台裝置的瀏覽器。</p>
+<h2>登入</h2>
+<p>用 Google 登入時，會存帳號的名稱、電子郵件和大頭貼網址，用來辨認是誰。</p>
+<p>觀察清單、待辦清單、備註、放上去的雲端連結，還有最近 10 次修改前的內容，會存在 Supabase 的資料庫，用來同步手機和電腦。其他使用者看不到。</p>
+<h2>麥克風、訊息框、簡章和說明的提問</h2>
+<p>錄音、打的字、上傳的簡章文字和提問，會經過 OpenRouter 傳給 AI 模型處理。整理進度時，也會傳觀察清單裡的校系和待辦。網站不會存錄音和簡章檔案，只記錄使用時間和花費，用來控制每天的次數。</p>
+<h2>Google 日曆</h2>
+<p>按「連結 Google 日曆」才會要求權限。網站會讀日曆的名稱清單，並新增、修改自己建立的「特殊選才申請規劃 116」日曆，不會讀取其他日曆的行程。</p>
+<p>授權憑證存在資料庫，只用來更新這個日曆，按「解除連結」就會刪除並撤銷授權。從 Google 拿到的資料不會賣給別人，也不會拿去做廣告或訓練 AI。</p>
+<h2>刪除資料</h2>
+<p>要刪除帳號和全部資料，到 <a href="https://github.com/11430106-cloud/special-admission-planner/issues">GitHub</a> 留言。留言是公開的，不要寫個人資料。</p>`,
+  }),
+);
+
 // ── sitemap.xml、robots.txt ──
-const urls = [SITE, `${SITE}list.html`, ...schools.map(([s]) => `${SITE}${schoolPath(s)}`)];
+const urls = [SITE, `${SITE}list.html`, `${SITE}privacy.html`, ...schools.map(([s]) => `${SITE}${schoolPath(s)}`)];
 writeFileSync(
   resolve(DIST, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>

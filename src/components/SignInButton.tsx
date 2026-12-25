@@ -17,7 +17,7 @@ export function SignInButton() {
   return (
     <div class="sign-in">
       {googleClientId && button('google', 'Google', true)}
-      {button('github', 'GitHub', !googleClientId)}
+      {import.meta.env.VITE_GITHUB_LOGIN !== '0' && button('github', 'GitHub', !googleClientId)}
     </div>
   );
 }

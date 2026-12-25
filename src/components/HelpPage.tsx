@@ -71,6 +71,11 @@ export function HelpPage() {
           {lines?.map((l) => <p key={l}>{l}</p>)}
         </section>
       ))}
+      <p>
+        <a href={`${import.meta.env.BASE_URL}privacy.html`} target="_blank" rel="noopener">
+          隱私權說明
+        </a>
+      </p>
       <div ref={last} class="help-chat" aria-live="polite">
         {turns.value.map((t, i) => (
           <article key={i}>

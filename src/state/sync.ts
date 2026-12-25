@@ -177,6 +177,8 @@ async function sync() {
         contentDigest(remote.profile) === contentDigest(local)
       )
         writeBase(user.id, remote.revision, local);
+      // 換成新帳號、兩邊都是空的：之後加的就是這個帳號的，不用再問要留哪一份
+      else if (step === 'none' && !remote) localStorage.removeItem(SYNC_KEY);
     });
     if (step === 'push') await push(c, user.id, local, remote?.revision ?? 0);
     if (step === 'conflict') conflict.value = { local, remote };

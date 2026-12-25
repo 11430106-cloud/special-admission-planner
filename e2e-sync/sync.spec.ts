@@ -193,6 +193,22 @@ test('登出後留著本機資料，不再同步', async ({ browser }) => {
   expect(await list(a.page)).toHaveLength(2);
 });
 
+test('同一瀏覽器換成新帳號，兩邊都是空的就不問要留哪一份', async ({ browser }) => {
+  const context = await browser.newContext();
+  await context.addInitScript((s) => {
+    if (localStorage.getItem('sap_auth_116')) return;
+    localStorage.setItem('sap_auth_116', s);
+    localStorage.setItem('sap_sync_116', JSON.stringify({ userId: 'someone-else', revision: 3, digest: 'x' }));
+  }, session);
+  await skipSetup(context);
+  const page = await context.newPage();
+  await open(page);
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('sap_sync_116'))).toBeNull();
+  await importList(page, 'f:10ldb84');
+  await expect.poll(cloudList).toEqual(['10ldb84']);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
 test('沒登入過就不連 Supabase', async ({ browser }) => {
   const { context, page } = await device(browser, false);
   const hits: string[] = [];
