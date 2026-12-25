@@ -1,7 +1,11 @@
 import { signal } from '@preact/signals';
 import { categories, type RequirementsFile, type Source } from './types';
+import type { Program } from '../types';
+import { expandBrochure, type BrochureFile } from './brochure';
 import { readDeadline, validDate, validUrl } from './model';
 export const requirements = signal<RequirementsFile | null>(null);
+/** 要輸入驗證碼才能下載簡章的學校和下載網址 */
+export const captcha = signal<Record<string, string>>({});
 export const requirementsError = signal<Error | null>(null);
 export const requirementsStatus = signal<'loading' | 'ready' | 'error'>(
   'loading',
@@ -152,15 +156,35 @@ export function validateRequirements(
     programs,
   };
 }
-export async function loadRequirements() {
+/** 人工逐項核對過的校系優先，其他用簡章整理的 */
+export function mergeRequirements(
+  reviewed: unknown,
+  brochure: BrochureFile,
+  programs: ReadonlyMap<string, Program>,
+): RequirementsFile {
+  const file = validateRequirements(reviewed);
+  return validateRequirements({
+    ...file,
+    programs: { ...expandBrochure(brochure, programs), ...file.programs },
+  });
+}
+async function read(name: string) {
+  const r = await fetch(`${import.meta.env.BASE_URL}data/${name}`, {
+    cache: 'no-cache',
+  });
+  if (!r.ok) throw Error(`要求資料 HTTP ${r.status}`);
+  return r.json();
+}
+export async function loadRequirements(programs: ReadonlyMap<string, Program>) {
   requirementsStatus.value = 'loading';
   requirementsError.value = null;
   try {
-    const r = await fetch(`${import.meta.env.BASE_URL}data/requirements.json`, {
-      cache: 'no-cache',
-    });
-    if (!r.ok) throw Error(`要求資料 HTTP ${r.status}`);
-    requirements.value = validateRequirements(await r.json());
+    const [reviewed, brochure] = await Promise.all([
+      read('requirements.json'),
+      read('brochure.json'),
+    ]);
+    captcha.value = brochure.captcha ?? {};
+    requirements.value = mergeRequirements(reviewed, brochure, programs);
     requirementsStatus.value = 'ready';
   } catch (error) {
     requirementsError.value = error instanceof Error

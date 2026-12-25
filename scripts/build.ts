@@ -244,7 +244,7 @@ export function buildPrograms(allRows: Record<string, string>[], moe: MoeRecord[
       clusters: withExtraClusters(splitClusters(r['學群']), CLUSTER_EXTRA[`${school}|${dept}`]),
       plan,
       security: plan === '資安外加' || isSecurityDept(dept),
-      target: t('系所招生對象'),
+      target: t('系所招生對象').replace(/<br>/g, '\n'),
       quota: /^\d+$/.test(quotaText) ? Number(quotaText) : null,
       quotaText,
       examItems: t('考試項目'),

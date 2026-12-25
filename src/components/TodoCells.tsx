@@ -18,6 +18,7 @@ import {
   today,
   todo,
 } from '../state/store';
+import type { Program } from '../types';
 import { Icon } from './Icon';
 import { Modal } from './Modal';
 
@@ -57,6 +58,40 @@ function usePopover(rows: number) {
   return { pos, btn, menu, toggle, close: () => (pos.value = null) };
 }
 
+/** 待辦格的文字與樣式，核對畫面的預覽也用 */
+export function todoDisplay(p: Program, raw: number, day: string) {
+  const { step } = decodeTodo(raw);
+  const view = todoView(p, raw, day);
+  const passed = view.mode === 'result' && step === TODO_PASSED;
+  const filled = view.mode === 'steps' ? Math.min(step, TODO_MAX) : TODO_MAX;
+  return {
+    view,
+    step,
+    filled,
+    label: passed ? view.passed! : view.label,
+    short: passed ? '通過' : view.short,
+    cls: ['todo-btn', `step-${filled}`, view.urgent && 'urgent', view.mode === 'waiting' && 'waiting', view.mode === 'result' && 'result', passed && 'passed']
+      .filter(Boolean)
+      .join(' '),
+  };
+}
+
+export function TodoText({ label, short, bars }: { label: string; short?: string; bars: number | null }) {
+  return (
+    <>
+      <span class="todo-label">{label}</span>
+      {short && <span class="todo-short">{short}</span>}
+      {bars !== null && (
+        <span class="todo-bars" aria-hidden="true">
+          {TODO_ORDER.map((_, i) => (
+            <i key={i} class={i < bars ? 'on' : ''} />
+          ))}
+        </span>
+      )}
+    </>
+  );
+}
+
 /**
  * 待辦狀態
  * - 報名截止前：照順序點選，往回可跳多格，往前每次只能一格，選完即關閉
@@ -66,8 +101,7 @@ function usePopover(rows: number) {
 export function TodoCell({ id, name }: { id: string; name: string }) {
   const p = byId.value.get(id)!;
   const raw = todo.value[id] ?? 0;
-  const { step } = decodeTodo(raw);
-  const view = todoView(p, raw, today.value);
+  const { view, step, filled, label, short, cls } = todoDisplay(p, raw, today.value);
   const save = (to: number) => {void perform(()=>setTodoStep(id, encodeTodo(to, view.early)));};
   const items: { label: string; checked: boolean; disabled: boolean; run: () => void }[] =
     view.mode === 'result'
@@ -92,26 +126,11 @@ export function TodoCell({ id, name }: { id: string; name: string }) {
 
   const { pos, btn, menu, toggle } = usePopover(items.length);
 
-
-  const passed = view.mode === 'result' && step === TODO_PASSED;
-  const label = passed ? view.passed! : view.label;
-  const short = passed ? '通過' : view.short;
-  const filled = view.mode === 'steps' ? Math.min(step, TODO_MAX) : TODO_MAX;
-  const cls = ['todo-btn', `step-${filled}`, view.urgent && 'urgent', view.mode === 'waiting' && 'waiting', view.mode === 'result' && 'result', passed && 'passed']
-    .filter(Boolean)
-    .join(' ');
-
   if (view.mode === 'waiting') {
     return (
       <span class="c-todo">
         <span class={cls} aria-label={`${name} 待辦：${label}`} title={label}>
-          <span class="todo-label">{label}</span>
-          {short && <span class="todo-short">{short}</span>}
-          <span class="todo-bars" aria-hidden="true">
-            {TODO_ORDER.map((_, i) => (
-              <i key={i} class="on" />
-            ))}
-          </span>
+          <TodoText label={label} short={short} bars={filled} />
         </span>
       </span>
     );
@@ -129,15 +148,7 @@ export function TodoCell({ id, name }: { id: string; name: string }) {
         title={label}
         onClick={toggle}
       >
-        <span class="todo-label">{label}</span>
-        {short && <span class="todo-short">{short}</span>}
-        {view.mode === 'steps' && (
-          <span class="todo-bars" aria-hidden="true">
-            {TODO_ORDER.map((_, i) => (
-              <i key={i} class={i < filled ? 'on' : ''} />
-            ))}
-          </span>
-        )}
+        <TodoText label={label} short={short} bars={view.mode === 'steps' ? filled : null} />
       </button>
       {pos.value &&
         createPortal(

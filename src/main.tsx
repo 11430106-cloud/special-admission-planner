@@ -3,9 +3,11 @@ import { loadRequirements } from './preparation/requirements';
 import { render } from 'preact';
 import { App } from './App';
 import { applySettingsString } from './components/OtherModals';
-import { data, fees, hydrate, loadError, meta, showToast } from './state/store';
+import { byId, data, fees, hydrate, loadError, meta, showToast } from './state/store';
 import type { FeesFile } from './lib/fees';
 import type { Meta, ProgramsFile } from './types';
+import { startCalendar } from './calendar/link';
+import { startSync } from './state/sync';
 import './styles/main.css';
 
 async function load() {
@@ -28,7 +30,9 @@ async function load() {
       .catch(() => {});
     data.value = file;
     await hydrate(metaJson);
-    void loadRequirements();
+    void loadRequirements(byId.value);
+    startCalendar();
+    startSync();
 
     const hash = location.hash;
     if (hash.startsWith('#s=')) {

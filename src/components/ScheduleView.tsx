@@ -10,8 +10,9 @@ import {
   filters,
   query,
   rows,
+  openFilters,
+  openPage,
   scheduleView,
-  setSidebar,
   statuses,
   todoOn,
   toggleWatch,
@@ -143,7 +144,8 @@ export function ScheduleView() {
               ) : (
                 <button type="button" class="btn primary" onClick={clearSearch}>清除搜尋與篩選</button>
               )}
-              <button type="button" class="btn" onClick={() => setSidebar(true)}>篩選校系</button>
+              <button type="button" class="btn" onClick={openFilters}>篩選學校</button>
+              {firstUse && <button type="button" class="btn" onClick={() => openPage('help')}>使用說明</button>}
             </div>
           </section>
         )}

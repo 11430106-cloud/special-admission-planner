@@ -1,60 +1,18 @@
 import { signal } from '@preact/signals';
+import { callFunction } from '../state/sync';
 import { COLOR_ID, type CalEvent } from './events';
 
 export const CALENDAR_NAME = '特殊選才申請規劃 116';
 const API = 'https://www.googleapis.com/calendar/v3';
-const SCOPES = [
-  'https://www.googleapis.com/auth/calendar.app.created',
-  'https://www.googleapis.com/auth/calendar.calendarlist.readonly',
-].join(' ');
-
-export const clientId = (): string | undefined =>
-  import.meta.env.VITE_GOOGLE_CLIENT_ID || undefined;
-
-declare global {
-  interface Window {
-    google?: any;
-  }
-}
-
-let gisPromise: Promise<void> | null = null;
-function loadGis(): Promise<void> {
-  if (window.google?.accounts?.oauth2) return Promise.resolve();
-  gisPromise ??= new Promise((resolve, reject) => {
-    const s = document.createElement('script');
-    s.src = 'https://accounts.google.com/gsi/client';
-    s.async = true;
-    s.onload = () => resolve();
-    s.onerror = () => {
-      gisPromise = null;
-      reject(new Error('無法載入 Google 登入元件（可能被瀏覽器外掛封鎖）'));
-    };
-    document.head.appendChild(s);
-  });
-  return gisPromise;
-}
 
 let accessToken: string | null = null;
+export const forgetToken = () => (accessToken = null);
 
-async function getToken(forcePrompt = false): Promise<string> {
-  if (accessToken && !forcePrompt) return accessToken;
-  const id = clientId();
-  if (!id) throw new Error('尚未設定 Google OAuth Client ID');
-  await loadGis();
-  return new Promise((resolve, reject) => {
-    const client = window.google.accounts.oauth2.initTokenClient({
-      client_id: id,
-      scope: SCOPES,
-      callback: (r: any) => {
-        if (r.error) return reject(new Error(r.error_description || r.error));
-        accessToken = r.access_token;
-        resolve(r.access_token);
-      },
-      error_callback: (e: any) =>
-        reject(new Error(e?.message || '授權視窗被關閉或封鎖')),
-    });
-    client.requestAccessToken({ prompt: forcePrompt ? 'consent' : '' });
-  });
+async function getToken(): Promise<string> {
+  accessToken ??= (
+    await callFunction<{ token: string }>('calendar', { action: 'token' }, new AbortController().signal)
+  ).token;
+  return accessToken;
 }
 
 class HttpError extends Error {
@@ -97,8 +55,10 @@ async function api<T>(
       return api(method, path, body, retry + 1);
     }
   }
-  if (!res.ok)
-    throw new HttpError(res.status, `${res.status} ${await res.text()}`);
+  if (!res.ok) {
+    console.error('Google 日曆', method, path, await res.text());
+    throw new HttpError(res.status, `Google 日曆沒有回應（${res.status}）`);
+  }
   return (res.status === 204 ? undefined : await res.json()) as T;
 }
 
@@ -219,7 +179,6 @@ export async function syncWithApi(
   knownCalendarId: string | null,
   onProgress?: (done: number, total: number) => void,
   request: typeof api = api,
-  confirmRemoval:(labels:string[])=>boolean|Promise<boolean>=()=>false,
 ): Promise<SyncResult> {
   const calendarId = await ensureCalendar(knownCalendarId, request);
   const base = `/calendars/${encodeURIComponent(calendarId)}/events`;
@@ -270,8 +229,6 @@ export async function syncWithApi(
       for (const g of list)
         ops.push({ kind: 'remove', g, label: g.summary ?? k });
 
-  const removals=ops.filter(op=>op.kind==='remove');
-  if(removals.length&&!await confirmRemoval(removals.map(op=>op.label)))throw Error('已取消同步');
   const result: SyncResult = {
     calendarId,
     added: 0,
@@ -307,37 +264,14 @@ export async function syncWithApi(
 
 export const syncBusy = signal(false);
 export const syncProgress = signal<[number, number] | null>(null);
-export const syncResult = signal<SyncResult | null>(null);
-export const syncError = signal<string | null>(null);
 let running: Promise<SyncResult> | null = null;
-export function syncToGoogle(
-  events: CalEvent[],
-  known: string | null,
-  onProgress?: (done: number, total: number) => void,
-): Promise<SyncResult> {
+export function syncToGoogle(events: CalEvent[], known: string | null): Promise<SyncResult> {
   if (running) return running;
   syncBusy.value = true;
-  syncError.value = null;
-  syncResult.value = null;
-  running = (async () => {
-    await getToken();
-    return syncWithApi(events, known, (d, t) => {
-      syncProgress.value = [d, t];
-      onProgress?.(d, t);
-    },api,labels=>confirm(`將移除 ${labels.length} 筆本站管理的重複或已移出事件：\n${labels.join('\n')}\n確認同步？`));
-  })()
-    .then((r) => {
-      syncResult.value = r;
-      return r;
-    })
-    .catch((e) => {
-      syncError.value = String(e);
-      throw e;
-    })
-    .finally(() => {
-      syncBusy.value = false;
-      syncProgress.value = null;
-      running = null;
-    });
+  running = syncWithApi(events, known, (d, t) => (syncProgress.value = [d, t])).finally(() => {
+    syncBusy.value = false;
+    syncProgress.value = null;
+    running = null;
+  });
   return running;
 }

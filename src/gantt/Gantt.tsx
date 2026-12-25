@@ -35,7 +35,7 @@ interface Tip {
 }
 const tip = { set: (_t: Tip | null) => {} };
 
-function Bar({ p, k, r, px, clash }: { p: Program; k: PhaseKey; r: Range; px: number; clash?: string }) {
+export function Bar({ p, k, r, px, clash, still }: { p: Program; k: PhaseKey; r: Range; px: number; clash?: string; still?: boolean }) {
   const v = p.phases[k];
   if (v.kind !== 'date') return null;
   const x = xOf(v.start, r, px);
@@ -48,11 +48,14 @@ function Bar({ p, k, r, px, clash }: { p: Program; k: PhaseKey; r: Range; px: nu
     const b = el.getBoundingClientRect();
     tip.set({ x: b.left + b.width / 2, y: b.bottom + 6, text: label });
   };
+  const cls = `bar bar-${k}${single ? ' bar-single' : ''}${v.tentative ? ' tentative' : ''}${clash ? ' clash' : ''}`;
+  const style = single ? { left: `${x + px / 2}px` } : { left: `${x}px`, width: `${w}px` };
+  if (still) return <span class={cls} style={style} role="img" aria-label={label} title={label} />;
   return (
     <button
       type="button"
-      class={`bar bar-${k}${single ? ' bar-single' : ''}${v.tentative ? ' tentative' : ''}${clash ? ' clash' : ''}`}
-      style={single ? { left: `${x + px / 2}px` } : { left: `${x}px`, width: `${w}px` }}
+      class={cls}
+      style={style}
       aria-label={label}
       onPointerEnter={show}
       onPointerLeave={() => tip.set(null)}
@@ -66,7 +69,7 @@ function Bar({ p, k, r, px, clash }: { p: Program; k: PhaseKey; r: Range; px: nu
 }
 
 /** 「輔大資安（AI 學程）」：括號整段不拆行 */
-function AbbrText({ text }: { text: string }) {
+export function AbbrText({ text }: { text: string }) {
   const i = text.indexOf('（');
   if (i < 0) return <>{text}</>;
   return (

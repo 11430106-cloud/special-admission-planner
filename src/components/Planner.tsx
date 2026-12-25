@@ -1,7 +1,7 @@
 import type { EditorDraft } from '../preparation/draft';
-import type {ComponentChildren} from 'preact';
-import { useSignal } from '@preact/signals';
-import { useEffect } from 'preact/hooks';
+import type { Program } from '../types';
+import { useSignal, useSignalEffect } from '@preact/signals';
+import { useEffect, useMemo } from 'preact/hooks';
 import {
   preparation,
   commitPreparation,
@@ -14,22 +14,25 @@ import {
   droppedPrograms,
   recovery,
   storageError,
+  editing,
   withProfileLock,
   legacyUnresolved,
 } from '../state/store';
 import {
   applicationKey,
-  taskRows,
   validUrl,
-  initializeRequirements,
+  withRequirements,
   completion,
   requirementChanged,
   snapshot,
+  statusLabel as labels,
   type Item,
   type Status,
 } from '../preparation/model';
 import { categories, type Category, type Source } from '../preparation/types';
-import { requirements, requirementsStatus } from '../preparation/requirements';
+import { captcha, requirementsStatus } from '../preparation/requirements';
+import { allRequirements } from '../preparation/upload';
+import { BrochureUpload } from './BrochureUpload';
 import {
   plannerView,
   plannerProgram,
@@ -41,12 +44,6 @@ import {
 import { computeFees, formatNtd, type ProgramFee } from '../lib/fees';
 import { formatDateValue } from '../lib/parse';
 import { Modal } from './Modal';
-const labels: Record<Status, string> = {
-  todo: '未開始',
-  preparing: '準備中',
-  ready: '已備妥',
-  submitted: '已送出',
-};
 const reviewLabels = {
   verified: '已核對',
   pending: '待核對',
@@ -59,17 +56,23 @@ const requirementLabels = {
   conditional: '依條件繳交',
   unknown: '待確認',
 };
+/** 整個網站都是特殊選才，只有另外的名額才標 */
+const fullName = (p: Program) =>
+  ['願景計畫', '資安外加'].includes(p.plan) && !p.deptDisplay.includes(p.plan)
+    ? `${p.school} ${p.deptDisplay} ${p.plan}`
+    : `${p.school} ${p.deptDisplay}`;
 function Sources({ sources }: { sources: Source[] }) {
   return (
     <>
       {sources.map((s) => (
         <a
           key={s.url + s.pageOrSection}
+          title={`${s.checkedAt.slice(0, 10)}核對`}
           href={s.url}
           target="_blank"
           rel="noopener noreferrer"
         >
-          {s.title} {s.pageOrSection}（核對 {s.checkedAt.slice(0, 10)}）
+          {s.title} {s.pageOrSection}
         </a>
       ))}
     </>
@@ -93,10 +96,6 @@ function Fee({ value }: { value: ProgramFee | undefined }) {
     </>
   );
 }
-function TaskGroup({label,completed,children}:{label:string;completed:boolean;children:ComponentChildren}){
-  if (Array.isArray(children) && children.length === 0) return null;
-  return completed ? <details><summary>{label}</summary>{children}</details> : <section><h3>{label}</h3>{children}</section>;
-}
 export function Planner() {
   const editorFocus=useSignal<HTMLElement|null>(null);
   const draft = useSignal<Item | null>(null),
@@ -108,7 +107,6 @@ export function Planner() {
     pending = useSignal(false),
     error = useSignal(''),
     action = useSignal<null | (() => void)>(null),
-    now = useSignal(new Date()),
     returnView = useSignal<'applications' | 'compare'>('applications'),
     returnFocus = useSignal(''),
     returnScroll = useSignal(0);
@@ -120,6 +118,9 @@ export function Planner() {
       sharedNote: sharedNote.peek(),
     });
   const state = () => JSON.stringify(editorState());
+  useSignalEffect(() => {
+    editing.value = !!draft.value;
+  });
   const dirty = !!draft.value && state() !== baseline.value;
   useEffect(() => {
     plannerDirty.value = dirty;
@@ -127,19 +128,6 @@ export function Planner() {
       plannerDirty.value = false;
     };
   }, [dirty]);
-  useEffect(() => {
-    const refresh = () => {
-      now.value = new Date();
-    };
-    const timer = setInterval(refresh, 60000);
-    window.addEventListener('focus', refresh);
-    document.addEventListener('visibilitychange', refresh);
-    return () => {
-      clearInterval(timer);
-      window.removeEventListener('focus', refresh);
-      document.removeEventListener('visibilitychange', refresh);
-    };
-  }, []);
   useEffect(() => {
     if (!plannerView.value) {
       draft.value = null;
@@ -163,10 +151,19 @@ export function Planner() {
     baseline.value = '';
     restoredDraft.value = null;
   }, [restoredDraft.value]);
+  const prep = useMemo(
+    () =>
+      withRequirements(
+        preparation.value,
+        watched.value.map((p) => p.id),
+        allRequirements.value,
+      ),
+    [preparation.value, watched.value, allRequirements.value],
+  );
   if (!plannerView.value) return null;
   const programs = watched.value,
     p = programs.find((p) => p.id === plannerProgram.value),
-    official = p ? requirements.value?.programs[applicationKey(p.id)] : null;
+    official = p ? allRequirements.value?.programs[applicationKey(p.id)] : null;
   const guard = (fn: () => void) => {
     if (pending.peek()) return;
     if (dirty) {
@@ -281,14 +278,14 @@ export function Planner() {
     .map((id) => programs.find((p) => p.id === id))
     .filter((p): p is (typeof programs)[number] => !!p);
   const currentItems = p
-    ? Object.values(preparation.value.applications[applicationKey(p.id)] ?? {})
+    ? Object.values(prep.applications[applicationKey(p.id)] ?? {})
     : [];
   const sum = official ? completion(preparation.value, official) : null;
   return (
     <Modal
       title={
         p
-          ? `${p.school} ${p.deptDisplay}${p.deptDisplay.includes(p.plan)?'':` ${p.plan}`} `
+          ? fullName(p)
           : plannerView.value === 'compare'
             ? '校系比較'
             : '我的申請'
@@ -325,61 +322,37 @@ export function Planner() {
           <button class="btn" onClick={back}>
             返回
           </button>
-          <details class="prep-official" open={!draft.value}>
-            <summary>校方要求</summary>
-            {requirementsStatus.value === 'loading' ? (
-              <p>載入中…</p>
-            ) : !official ? (
-              <p>要求待核對</p>
-            ) : (
+          <p class="prep-official">
+            <span>
+              {requirementsStatus.value === 'loading'
+                ? '載入中…'
+                : !official
+                  ? requirementsStatus.value === 'error'
+                    ? '繳交資料載入失敗'
+                    : captcha.value[p.school]
+                      ? '簡章要輸入驗證碼才能下載'
+                      : '繳交資料還沒整理'
+                  : sum && sum.total > 0
+                    ? `已備妥 ${sum.done}/${sum.total}`
+                    : null}
+            </span>
+            {captcha.value[p.school] ? (
               <>
-                <p>
-                  {official.coverage === 'partial'
-                    ? '部分要求已核對'
-                    : '要求已核對'}
-                  {sum && sum.total > 0
-                    ? ` · 已備妥 ${sum.done}/${sum.total}`
-                    : ''}
-                  {sum && sum.pending > 0 ? ` · ${sum.pending} 項待確認` : ''}
-                </p>
-                {official.requirements.map((r) => (
-                  <article class="prep-requirement" key={r.id}>
-                    <strong>
-                      {r.title} · {requirementLabels[r.applicability]}
-                    </strong>
-                    <p>{r.specification}</p>
-                    <p>
-                      {reviewLabels[r.review]}
-                      {r.deadline
-                        ? ` · ${r.deadline.date}${r.deadline.time ? ` ${r.deadline.time}` : ''}${r.deadline.tentative ? '（暫定）' : ''}`
-                        : ''}
-                    </p>
-                    <Sources sources={r.sources} />
-                  </article>
-                ))}
-                <button
-                  class="btn"
-                  disabled={pending.value || recovery.value}
-                  onClick={() =>
-                    guard(() => {
-                      void save((v) =>
-                        Object.assign(v, initializeRequirements(v, official)),
-                      );
-                    })
-                  }
-                >
-                  建立／補回校方資料清單
-                </button>
-              </>
-            )}
-            {p.links
-              .filter((l) => l.category === 'brochure')
-              .map((l) => (
-                <a href={l.url} target="_blank" rel="noopener noreferrer">
-                  {l.label || '官方簡章'}
+                <a href={captcha.value[p.school]} target="_blank" rel="noopener noreferrer">
+                  下載簡章
                 </a>
-              ))}
-          </details>
+                <BrochureUpload school={p.school} again={!!official} />
+              </>
+            ) : (
+              p.links
+                .filter((l) => l.category === 'brochure')
+                .map((l) => (
+                  <a href={l.url} target="_blank" rel="noopener noreferrer">
+                    {l.label || '官方簡章'}
+                  </a>
+                ))
+            )}
+          </p>
           {!!portfolio.value[p.id]?.length && (
             <section>
               <h3>既有連結</h3>
@@ -416,7 +389,6 @@ export function Planner() {
             </section>
           )}
           <section>
-            <h3>我的資料</h3>
             {currentItems.filter(i=>!i.requirementId||!official?.removedRequirementIds.includes(i.requirementId)).map((i) => {
               const r = official?.requirements.find(
                   (r) => r.id === i.requirementId,
@@ -428,12 +400,25 @@ export function Planner() {
               return (
                 <article class="prep-row" id={`prep-${i.id}`} key={i.id}>
                   <strong>{i.title}</strong>
+                  {r && r.applicability !== 'required' && (
+                    <span>{requirementLabels[r.applicability]}</span>
+                  )}
+                  {r && r.review !== 'verified' && (
+                    <span>{reviewLabels[r.review]}</span>
+                  )}
                   <span>{labels[i.status]}</span>
-                  <span>
-                    {i.plannedDate
-                      ? `個人預定 ${i.plannedDate}`
-                      : '預定日未設定'}
-                  </span>
+                  {i.plannedDate && <span>個人預定 {i.plannedDate}</span>}
+                  {r?.deadline && (
+                    <span>
+                      官方截止 {r.deadline.date} {r.deadline.time}
+                      {r.deadline.tentative ? '（暫定）' : ''}
+                    </span>
+                  )}
+                  {r && !changed && (
+                    <p class="prep-spec">
+                      {r.specification} <Sources sources={r.sources} />
+                    </p>
+                  )}
                   {removed && <span>原要求已取消</span>}
                   {changed && (
                     <div>
@@ -443,10 +428,10 @@ export function Planner() {
                         {i.acknowledgedRequirement?.specification || '尚未確認'}
                       </p>
                       <p>
-                        現行規定：{r!.specification} ·{' '}
+                        現行規定：{r!.specification}，{' '}
                         {requirementLabels[r!.applicability]}
                         {r!.deadline
-                          ? ` · ${r!.deadline.date} ${r!.deadline.time ?? ''}`
+                          ? `，${r!.deadline.date} ${r!.deadline.time ?? ''}`
                           : ''}
                       </p>
                       <button
@@ -478,6 +463,21 @@ export function Planner() {
                           <span>連結待修正</span>
                         ),
                     )}
+                  {i.hidden && (
+                    <button
+                      class="btn"
+                      disabled={pending.value || recovery.value}
+                      onClick={() =>
+                        guard(() => {
+                          void save((v) => {
+                            delete v.applications[applicationKey(p.id)][i.id].hidden;
+                          });
+                        })
+                      }
+                    >
+                      加回待辦清單
+                    </button>
+                  )}
                   <button
                     class="btn"
                     disabled={pending.value || recovery.value}
@@ -485,20 +485,22 @@ export function Planner() {
                   >
                     編輯
                   </button>
-                  <button
-                    class="btn"
-                    disabled={pending.value || recovery.value}
-                    onClick={() =>
-                      guard(() => {
-                        if (confirm('刪除此校項目？'))
-                          void save((v) => {
-                            delete v.applications[applicationKey(p.id)][i.id];
-                          });
-                      })
-                    }
-                  >
-                    刪除
-                  </button>
+                  {!r && (
+                    <button
+                      class="btn"
+                      disabled={pending.value || recovery.value}
+                      onClick={() =>
+                        guard(() => {
+                          if (confirm('刪除此校項目？'))
+                            void save((v) => {
+                              delete v.applications[applicationKey(p.id)][i.id];
+                            });
+                        })
+                      }
+                    >
+                      刪除
+                    </button>
+                  )}
                 </article>
               );
             })}
@@ -780,11 +782,27 @@ export function Planner() {
                     });
                   }}
                 />
-                {p.school} {p.deptDisplay} {p.deptDisplay.includes(p.plan)?'':p.plan}
+                {fullName(p)}
               </label>
             ))}
           </fieldset>
           {compare.length < 2 && <p>請選擇至少兩個觀察校系。</p>}
+          {compare.length > 0 && (
+            <div class="prep-compare prep-compare-head">
+              {compare.map((p) => (
+                <article key={p.id}>
+                  <strong>{fullName(p)}</strong>
+                  <button
+                    class="btn"
+                    id={`compare-${p.id}`}
+                    onClick={() => open(p.id, '', `compare-${p.id}`)}
+                  >
+                    管理資料
+                  </button>
+                </article>
+              ))}
+            </div>
+          )}
           {[
             '報名',
             '考試',
@@ -800,7 +818,7 @@ export function Planner() {
             <section class="prep-compare">
               <h3>{field}</h3>
               {compare.map((p) => {
-                const r = requirements.value?.programs[applicationKey(p.id)],
+                const r = allRequirements.value?.programs[applicationKey(p.id)],
                   k =
                     field === '自傳／動機'
                       ? 'autobiography'
@@ -811,7 +829,7 @@ export function Planner() {
                 return (
                   <article>
                     <strong>
-                      {p.school} {p.deptDisplay} {p.deptDisplay.includes(p.plan)?'':p.plan}
+                      {fullName(p)}
                     </strong>
                     <div>
                       {field === '報名' ? (
@@ -827,12 +845,12 @@ export function Planner() {
                       ) : field === '必繳資料' ? (
                         r ? (
                           <>
-                            {r.coverage === 'partial' && <p>部分要求已核對</p>}
                             {r.requirements
                               .filter((r) => r.applicability === 'required')
                               .map((r) => (
                                 <p>
-                                  {r.title} · {reviewLabels[r.review]}
+                                  {r.title}
+                                  {r.review !== 'verified' && `（${reviewLabels[r.review]}）`}
                                 </p>
                               ))}
                           </>
@@ -852,7 +870,8 @@ export function Planner() {
                       ) : f ? (
                         <>
                           <p>
-                            {f.value ?? '待核對'} · {reviewLabels[f.review]}
+                            {f.value ?? '待核對'}
+                            {f.value && f.review !== 'verified' && `（${reviewLabels[f.review]}）`}
                           </p>
                           <Sources sources={f.sources} />
                         </>
@@ -860,13 +879,6 @@ export function Planner() {
                         '待核對'
                       )}
                     </div>
-                    <button
-                      class="btn"
-                      id={`compare-${field}-${p.id}`}
-                      onClick={() => open(p.id, '', `compare-${field}-${p.id}`)}
-                    >
-                      管理資料
-                    </button>
                   </article>
                 );
               })}
@@ -883,63 +895,10 @@ export function Planner() {
                 id={`school-${p.id}`}
                 onClick={() => open(p.id, '', `school-${p.id}`)}
               >
-                {p.school} {p.deptDisplay} {p.deptDisplay.includes(p.plan)?'':p.plan}
+                {fullName(p)}
               </button>
             ))}
           </div>
-          {['期限已過', '今天與未來七天', '之後', '期限待確認', '已備妥'].map(
-            (label, group) => (
-              <TaskGroup label={label} completed={group===4}>
-                {taskRows(
-                  preparation.value,
-                  programs.map((p) => p.id),
-                  now.value,
-                  requirements.value,
-                )
-                  .filter((t) => t.group === group)
-                  .map((t) => {
-                    const p = programs.find((p) => p.id === t.programId)!;
-                    return (
-                      <article class="prep-row">
-                        <strong>{t.item.title}</strong>
-                        <span>
-                          {p.school} {p.deptDisplay} {p.deptDisplay.includes(p.plan)?'':p.plan}
-                        </span>
-                        <span>
-                          {t.effectiveDeadline
-                            ? `${t.deadlineKind === 'official' ? '官方截止' : '個人預定'} ${t.effectiveDeadline}${t.deadlineKind==='official'&&t.officialDeadline?.time?` ${t.officialDeadline.time}`:''}`
-                            : '期限待確認'}
-                          {t.officialDeadline?.tentative ? '（暫定）' : ''}
-                        </span>
-                        {t.officialDeadline && t.item.plannedDate && (
-                          <span>
-                            官方 {t.officialDeadline.date}／個人{' '}
-                            {t.item.plannedDate}
-                          </span>
-                        )}
-                        {t.officialDeadline&&t.item.plannedDate>t.officialDeadline.date&&<span role="note">個人預定日晚於官方截止</span>}
-                        <span>
-                          {t.changed ? '要求已更新' : labels[t.item.status]}
-                        </span>
-                        <button
-                          class="btn"
-                          id={`task-${t.programId}-${t.item.id}`}
-                          onClick={() =>
-                            open(
-                              t.programId,
-                              t.item.id,
-                              `task-${t.programId}-${t.item.id}`,
-                            )
-                          }
-                        >
-                          開啟
-                        </button>
-                      </article>
-                    );
-                  })}
-              </TaskGroup>
-            ),
-          )}
           {Object.keys(preparation.value.materials).length > 0 && <section>
             <h3>共用資料整理</h3>
             {Object.values(preparation.value.materials).map((m) => {
@@ -986,7 +945,7 @@ export function Planner() {
                   {preparation.value.programSnapshots?.[
                     applicationKey(u.programId)
                   ]?.deptDisplay ?? ''}{' '}
-                  · {u.portfolio.length} 個連結 · 進度 {u.todo ?? 0}
+                  {u.portfolio.length} 個連結，進度 {u.todo ?? 0}
                 </p>
               ))}
               <p>這些紀錄已保留在私人備份。</p>

@@ -3,9 +3,10 @@ import { Planner } from './components/Planner';
 import { useEffect } from 'preact/hooks';
 import { CalendarModal } from './components/CalendarModal';
 import { ClashModal } from './components/ClashModal';
+import { ConflictModal } from './components/ConflictModal';
 import { FeeCalculator } from './components/FeeCalculator';
 import { DetailDrawer } from './components/DetailDrawer';
-import { FilterPanel } from './components/FilterPanel';
+import { HelpInput, HelpPage } from './components/HelpPage';
 import { Icon } from './components/Icon';
 import { LinksModal } from './components/LinksModal';
 import { SettingsModal } from './components/OtherModals';
@@ -13,6 +14,14 @@ import { MoreMenu } from './components/MoreMenu';
 import { ThemeMenu } from './components/ThemeMenu';
 import { PortfolioModal } from './components/TodoCells';
 import { ScheduleView } from './components/ScheduleView';
+import { Sidebar } from './components/Sidebar';
+import { TodoPage } from './components/TodoPage';
+import { ReviewSheet } from './components/ReviewSheet';
+import { VoiceInput } from './components/VoiceInput';
+import { SignInButton } from './components/SignInButton';
+import { VoiceSetup } from './components/VoiceSetup';
+import { account, syncEnabled } from './state/sync';
+import { entries, needsSetup } from './voice/flow';
 import {
   todoOn,
   clashes,
@@ -22,6 +31,7 @@ import {
   data,
   loadError,
   modal,
+  page,
   query,
   scale,
   scheduleView,
@@ -34,7 +44,7 @@ import {
 
 function closeSidebar() {
   setSidebar(false);
-  document.getElementById('filter-toggle')?.focus();
+  document.getElementById('sidebar-toggle')?.focus();
 }
 
 /** 觸控滑動開關側欄：從左緣往右滑開啟，在側欄上往左滑關閉 */
@@ -90,13 +100,13 @@ function TopBar() {
     <header class="topbar">
       <button
         type="button"
-        id="filter-toggle"
+        id="sidebar-toggle"
         class={`icon-btn${sidebarOpen.value ? ' on' : ''}`}
         onClick={() => setSidebar(!sidebarOpen.value)}
-        aria-label={sidebarOpen.value ? '收合篩選側欄' : '開啟篩選側欄'}
+        aria-label={sidebarOpen.value ? '收合側欄' : '開啟側欄'}
         aria-expanded={sidebarOpen.value}
-        aria-controls="filter-panel"
-        title="篩選"
+        aria-controls="sidebar"
+        title="側欄"
       >
         <Icon name="sidebar" />
       </button>
@@ -108,13 +118,16 @@ function TopBar() {
           type="search"
           placeholder="搜尋學校或系所"
           value={query.value}
-          onInput={(e) => (query.value = (e.target as HTMLInputElement).value)}
+          onInput={(e) => {
+            query.value = (e.target as HTMLInputElement).value;
+            page.value = 'schedule';
+          }}
           aria-label="搜尋學校或系所"
         />
       </label>
       <div class="actions">
         <ClashButton />
-        {!sidebarOpen.value && (
+        {!sidebarOpen.value && page.value === 'schedule' && (
           <button
             type="button"
             class={`icon-btn${todoOn.value ? ' on' : ''}`}
@@ -126,7 +139,7 @@ function TopBar() {
             <Icon name="todo" />
           </button>
         )}
-        {scheduleView.value === 'timeline' && (
+        {page.value === 'schedule' && scheduleView.value === 'timeline' && (
           <>
             <button
               type="button"
@@ -170,6 +183,21 @@ function TopBar() {
   );
 }
 
+function Toast() {
+  if (!toast.value) return null;
+  const { text, tone, action } = toast.value;
+  return (
+    <div class={`toast${tone ? ` toast-${tone}` : ''}`} role="status">
+      {text}
+      {action && (
+        <button type="button" onClick={action.run}>
+          {action.label}
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function App() {
   useSidebarSwipe();
   if (loadError.value) {
@@ -184,17 +212,43 @@ export function App() {
     );
   }
   if (!data.value) return <div class="loading">載入中</div>;
+  if (needsSetup.value)
+    return (
+      <div class="app">
+        <VoiceSetup />
+        <ReviewSheet />
+        <Toast />
+      </div>
+    );
   return (
     <div class="app">
       <TopBar />
       {cookieWarning.value && <div class="banner">瀏覽器無法保存完整設定，請匯出私人JSON備份。</div>}
       <div class="main">
-        <FilterPanel onClose={closeSidebar} />
+        <Sidebar onClose={closeSidebar} />
         {sidebarOpen.value && <div class="scrim" onClick={closeSidebar} />}
-        <div class="chart" aria-label={`共 ${visible.value.length} 個系所`}>
-          <ScheduleView />
-        </div>
+        {page.value === 'schedule' ? (
+          <div class="chart" aria-label={`共 ${visible.value.length} 個系所`}>
+            <ScheduleView />
+          </div>
+        ) : page.value === 'todos' ? (
+          <TodoPage />
+        ) : (
+          <HelpPage />
+        )}
       </div>
+      {syncEnabled && (
+        <footer class="voice-bar">
+          {!account.value ? (
+            <SignInButton />
+          ) : page.value === 'help' ? (
+            <HelpInput />
+          ) : (
+            !entries.value && <VoiceInput hint="像聊天一樣，告訴我最近的情況" />
+          )}
+        </footer>
+      )}
+      <ReviewSheet />
       <Planner />{!plannerView.value&&<LinksModal />}
       {!plannerView.value&&<PortfolioModal />}
       {!plannerView.value&&<DetailDrawer />}
@@ -202,11 +256,8 @@ export function App() {
       {!plannerView.value && modal.value === 'settings' && <SettingsModal />}
       {!plannerView.value && modal.value === 'fees' && <FeeCalculator />}
       {!plannerView.value && modal.value === 'clash' && <ClashModal />}
-      {toast.value && (
-        <div class={`toast${toast.value.tone ? ` toast-${toast.value.tone}` : ''}`} role="status">
-          {toast.value.text}
-        </div>
-      )}
+      <ConflictModal />
+      <Toast />
     </div>
   );
 }

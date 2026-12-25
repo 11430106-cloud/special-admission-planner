@@ -23,9 +23,13 @@ import {
   modal,
   resetSettings,
   showToast,
+  undoPlan,
+  undoPoint,
 } from '../state/store';
 import { formatUtc8 } from '../lib/dates';
 import { Modal } from './Modal';
+import { downloadJson } from '../lib/download';
+import { account, restorePrevious, signOut, syncError } from '../state/sync';
 
 const SHEET_URL =
   'https://docs.google.com/spreadsheets/d/1PXb2RoX7flnx85wMASmkSIuaDM67hLGgQRcNvSv98W4/edit?gid=118750433#gid=118750433';
@@ -91,14 +95,8 @@ export function SettingsModal() {
   const pending = useSignal(false);
   const incoming = useSignal('');
   const summary = useSignal('');
-  const download = (raw: string, name = 'special-admission-planner-116') => {
-    const a = document.createElement('a'),
-      u = URL.createObjectURL(new Blob([raw], { type: 'application/json' }));
-    a.href = u;
-    a.download = `${name}-${new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(new Date())}.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(u), 1000);
-  };
+  const download = (raw: string, name = 'special-admission-planner-116') =>
+    downloadJson(raw, name);
   const m = meta.value;
   const url = `${location.origin}${import.meta.env.BASE_URL}`;
   const copy = async () => {
@@ -112,6 +110,23 @@ export function SettingsModal() {
   return (
     <Modal title="設定" onClose={() => (modal.value = null)}>
       <div class="settings">
+        {account.value && (
+          <div class="account-row">
+            <span>{account.value.name}</span>
+            <button
+              type="button"
+              class="btn"
+              onClick={() =>
+                void signOut().catch((e) =>
+                  showToast((e as Error).message, 'error'),
+                )
+              }
+            >
+              登出
+            </button>
+          </div>
+        )}
+        {syncError.value && <p role="alert">同步失敗：{syncError.value}</p>}
         <label class="f-opt f-toggle">
           <input
             type="checkbox"
@@ -128,6 +143,29 @@ export function SettingsModal() {
 
         <h3>分享與備份</h3>
         {error.value && <p role="alert">{error.value}</p>}
+        {(undoPoint.value || account.value) && (
+          <button
+            class="btn"
+            disabled={pending.value}
+            onClick={async () => {
+              pending.value = true;
+              try {
+                if (!(await withProfileLock(undoPlan))) {
+                  if (!account.peek()) throw Error('之後又改過內容，沒有復原');
+                  await restorePrevious();
+                }
+                showToast('已復原', 'ok');
+                modal.value = null;
+              } catch (e) {
+                error.value = (e as Error).message;
+              } finally {
+                pending.value = false;
+              }
+            }}
+          >
+            復原到前一版
+          </button>
+        )}
         <button class="btn" onClick={() => download(exportPlanner())}>
           匯出私人備份
         </button>
@@ -213,7 +251,7 @@ export function SettingsModal() {
           </section>
         )}
         <p class="small muted">
-          資料保存在此瀏覽器。私人備份含資料連結、備註及進度，請自行保管。
+          {!account.value && '資料保存在此瀏覽器。'}私人備份含資料連結、備註及進度，請自行保管。
         </p>
         <div class="copy-row">
           <input

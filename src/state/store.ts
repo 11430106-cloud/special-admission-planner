@@ -40,6 +40,7 @@ import {
   type Preparation,
 } from '../preparation/model';
 import { parseTransfer, serializeTransfer } from './transfer';
+import { contentDigest, deviceSettings } from './reconcile';
 
 const narrow = () => window.matchMedia('(max-width: 1023px)').matches;
 
@@ -129,19 +130,45 @@ export const today = signal(todayTaipei());
 export const sidebarPref = signal<boolean>(true);
 export const sidebarOpen = signal<boolean>(!narrow());
 
+/** 主畫面放哪一頁 */
+export const page = signal<'schedule' | 'todos' | 'help'>('schedule');
+/** 左側欄目前是選單還是篩選條件 */
+export const filtersOpen = signal(false);
+export function openPage(to: 'schedule' | 'todos' | 'help') {
+  page.value = to;
+  filtersOpen.value = false;
+  if (narrow()) sidebarOpen.value = false;
+}
+export function openFilters() {
+  page.value = 'schedule';
+  filtersOpen.value = true;
+  setSidebar(true);
+}
+
 export const detailId = signal<string | null>(null);
 export const linksId = signal<string | null>(null);
 export const modal = signal<null | 'calendar' | 'settings' | 'fees' | 'clash'>(
   null,
 );
-export const toast = signal<{ text: string; tone?: 'error' | 'ok' } | null>(
-  null,
-);
+interface ToastAction {
+  label: string;
+  run: () => void;
+}
+export const toast = signal<{
+  text: string;
+  tone?: 'error' | 'ok';
+  action?: ToastAction;
+} | null>(null);
 export const cookieWarning = signal(false);
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
-export function showToast(text: string, tone?: 'error' | 'ok', ms = 3500) {
-  toast.value = { text, tone };
+export function showToast(
+  text: string,
+  tone?: 'error' | 'ok',
+  ms = 3500,
+  action?: ToastAction,
+) {
+  toast.value = { text, tone, action };
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => (toast.value = null), ms);
 }
@@ -390,6 +417,10 @@ let profileRevision = 0;
 let hydrated = false;
 let applying = false;
 let lastCommitted: Profile | null = null;
+/** 最近一次保存或套用的內容，供 sync.ts 追蹤 */
+export const committed = signal<Profile | null>(null);
+/** 資料表單有未儲存的草稿 */
+export const editing = signal(false);
 let recoveryRaw = '';
 let pendingProfile: Profile | null = null;
 function snapshot(): Profile {
@@ -416,6 +447,7 @@ function applyProfile(p: Profile) {
     });
     profileRevision = p.revision;
     lastCommitted = structuredClone(p);
+    committed.value = lastCommitted;
   } finally {
     applying = false;
   }
@@ -493,6 +525,57 @@ export async function withProfileLock<T>(fn: () => T): Promise<T> {
 export function commitPreparation(next: Preparation) {
   commitProfile({ ...snapshot(), preparation: next });
 }
+/** 把還在等待保存的修改寫入，供同步前比對 */
+export const flushProfile = () => saveSettingsNow();
+/** 套用雲端內容，篩選與版面保留這台的 */
+export function applyRemote(p: Profile): Profile {
+  if (recovery.peek()) throw Error('請先恢復有效備份');
+  commitProfile(
+    {
+      ...p,
+      settings: { ...p.settings, ...deviceSettings(currentSettings()) },
+      legacyBaseline: lastCommitted?.legacyBaseline ?? null,
+    },
+    true,
+  );
+  return lastCommitted!;
+}
+/** 最近一次套用計畫前的內容 */
+export const undoPoint = signal<{ before: Profile; digest: string } | null>(
+  null,
+);
+/** 一次套用整批修改，留下前一版供復原 */
+export function applyPlan(build: (current: Profile) => Profile) {
+  commitProfile(snapshot());
+  const before = lastCommitted!;
+  commitProfile(build(before));
+  undoPoint.value = { before, digest: contentDigest(lastCommitted!) };
+  const added = watchlist
+    .peek()
+    .filter((id) => !before.settings.watchlist.includes(id));
+  if (added.length) notifyClash(added);
+}
+/** 套用後又改過內容就不復原，免得把後來的修改蓋掉 */
+export function undoPlan(): boolean {
+  const point = undoPoint.peek();
+  if (!point) return false;
+  commitProfile(snapshot());
+  const untouched = contentDigest(lastCommitted!) === point.digest;
+  if (untouched) applyRemote(point.before);
+  undoPoint.value = null;
+  return untouched;
+}
+/** 同一瀏覽器的其他分頁已保存，這頁沒有未存修改時直接跟上 */
+export function adoptStored() {
+  const raw = localStorage.getItem(PROFILE_KEY);
+  if (!raw || !lastCommitted || recovery.peek() || editing.peek()) return;
+  if (contentDigest(snapshot()) !== contentDigest(lastCommitted)) return;
+  const view = deviceSettings(currentSettings());
+  const p = canonical(validateProfile(parseJson(raw)));
+  applyProfile({ ...p, settings: { ...p.settings, ...view } });
+  externalUpdate.value = false;
+  storageError.value = '';
+}
 export function exportPlanner() {
   if (recovery.peek()) return recoveryRaw;
   return JSON.stringify({
@@ -545,7 +628,8 @@ export function applySettings(s: Settings, _m: Meta | null) {
   identity.value = s.identity;
   clashDaily.value = s.clashDaily;
   sidebarPref.value = s.sidebar ?? true;
-  sidebarOpen.value = !narrow() && sidebarPref.value;
+  // 每次存檔都會走到這裡，手機上正在用的側欄不能跟著關掉
+  if (!narrow()) sidebarOpen.value = sidebarPref.value;
 }
 
 export function hydrate(m: Meta | null) {

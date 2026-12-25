@@ -8,15 +8,19 @@ export function Modal({
   onClose,
   onShown,
   children,
+  footer,
   variant = 'center',
   wide = false,
+  backdropClose = true,
 }: {
   title: ComponentChildren;
   onClose: () => void;
   onShown?: () => void;
   children: ComponentChildren;
+  footer?: ComponentChildren;
   variant?: 'center' | 'drawer';
   wide?: boolean;
+  backdropClose?: boolean;
 }) {
   const titleId = useId();
   const ref = useRef<HTMLDialogElement>(null);
@@ -33,13 +37,15 @@ export function Modal({
     d.addEventListener('cancel', onCancel);
     return () => d.removeEventListener('cancel', onCancel);
   }, [onClose]);
+  // 關閉後焦點回到打開它的按鈕
+  useEffect(() => () => ref.current?.close(), []);
   return (
     <dialog
       ref={ref}
       aria-labelledby={titleId}
       class={`modal modal-${variant}${wide ? ' wide' : ''}`}
       onClick={(e) => {
-        if (e.target === ref.current) onClose();
+        if (backdropClose && e.target === ref.current) onClose();
       }}
     >
       <div class="modal-box">
@@ -55,6 +61,7 @@ export function Modal({
           </button>
         </header>
         <div class="modal-body">{children}</div>
+        {footer && <footer class="modal-foot">{footer}</footer>}
       </div>
     </dialog>
   );

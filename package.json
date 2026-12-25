@@ -8,16 +8,22 @@
     "build": "tsc --noEmit && tsx scripts/validate-requirements.ts && vite build && tsx scripts/seo.ts",
     "preview": "vite preview",
     "test": "vitest run",
+    "eval:voice": "tsx scripts/eval-voice.ts",
     "sync": "tsx scripts/sync.ts",
     "validate:requirements": "tsx scripts/validate-requirements.ts",
     "test:e2e": "playwright test",
+    "test:sync": "playwright test -c playwright.sync.config.ts",
+    "test:voice": "playwright test -c playwright.voice.config.ts",
     "build:recovery": "tsx scripts/build-recovery.ts"
   },
   "dependencies": {
     "@preact/signals": "^2.11.3",
+    "@supabase/supabase-js": "^2.120.1",
+    "pdfjs-dist": "^6.5.438",
     "preact": "^11.0.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@playwright/test": "^1.65.2",
     "@preact/preset-vite": "^2.10.6",
     "@types/node": "^26.6.4",
@@ -25,6 +31,7 @@
     "cheerio": "^1.2.0",
     "ical.js": "^2.2.1",
     "papaparse": "^5.7.0",
+    "supabase": "^3.7.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",

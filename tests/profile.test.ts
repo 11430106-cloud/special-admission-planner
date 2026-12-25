@@ -9,16 +9,19 @@ import {
 import { validateRequirements } from '../src/preparation/requirements';
 import {
   emptyPreparation,
-  initializeRequirements,
+  withRequirements,
   completion,
   taskRows,
   snapshot,
 } from '../src/preparation/model';
+import type { Preparation } from '../src/preparation/model';
 import { readFileSync } from 'node:fs';
 const file = validateRequirements(
   JSON.parse(readFileSync('public/data/requirements.json', 'utf8')),
 );
 const official = Object.values(file.programs)[0];
+const withOfficial = (prep: Preparation, o = official) =>
+  withRequirements(prep, [o.programId], file);
 describe('profile schema SEC-01', () => {
   it('白名單剝除額外屬性及私人token', () => {
     const p = validateProfile({
@@ -81,11 +84,11 @@ describe('要求來源、快照與派生任務 W05/W06', () => {
     }
   });
   it('重建模板穩定，不覆寫私人進度', () => {
-    let p = initializeRequirements(emptyPreparation(), official);
+    let p = withOfficial(emptyPreparation(), official);
     const item = Object.values(p.applications[`116:${official.programId}`])[0];
     item.status = 'submitted';
     item.note = 'private';
-    p = initializeRequirements(p, official);
+    p = withOfficial(p, official);
     expect(
       Object.values(p.applications[`116:${official.programId}`]),
     ).toHaveLength(official.requirements.length);
@@ -95,7 +98,7 @@ describe('要求來源、快照與派生任務 W05/W06', () => {
     });
   });
   it('刪私人項目不會減少現行必繳分母', () => {
-    const p = initializeRequirements(emptyPreparation(), official),
+    const p = withOfficial(emptyPreparation(), official),
       before = completion(p, official);
     delete p.applications[`116:${official.programId}`][
       'requirement:autobiography'
@@ -103,7 +106,7 @@ describe('要求來源、快照與派生任務 W05/W06', () => {
     expect(completion(p, official).total).toBe(before.total);
   });
   it('ready但要求異動回待處理；checkedAt異動不改快照', () => {
-    const p = initializeRequirements(emptyPreparation(), official),
+    const p = withOfficial(emptyPreparation(), official),
       i =
         p.applications[`116:${official.programId}`][
           'requirement:autobiography'
@@ -127,7 +130,7 @@ describe('要求來源、快照與派生任務 W05/W06', () => {
     expect(snapshot(r)).toEqual(i.acknowledgedRequirement);
   });
   it('conflict官方日期不當權威；個人日期可繼續排序', () => {
-    const p = initializeRequirements(emptyPreparation(), official),
+    const p = withOfficial(emptyPreparation(), official),
       f = structuredClone(file),
       r = f.programs[`116:${official.programId}`].requirements[0],
       i = p.applications[`116:${official.programId}`][`requirement:${r.id}`];
@@ -188,7 +191,7 @@ describe('S/M/D規格邊界', () => {
     expect(() => validateProfile(p)).toThrow();
   });
   it('M05/M07/M08/M09 模板補回穩定、初始快照正確、更新保留私人資料', () => {
-    let p = initializeRequirements(emptyPreparation(), official);
+    let p = withOfficial(emptyPreparation(), official);
     const key = `116:${official.programId}`,
       i = p.applications[key]['requirement:autobiography'];
     expect(i.acknowledgedRequirement).toEqual(
@@ -198,14 +201,14 @@ describe('S/M/D規格邊界', () => {
     i.note = 'my note';
     const copy = structuredClone(i);
     delete p.applications[key]['requirement:recommendation'];
-    p = initializeRequirements(initializeRequirements(p, official), official);
+    p = withOfficial(withOfficial(p, official), official);
     expect(p.applications[key][i.id]).toEqual(copy);
     expect(Object.keys(p.applications[key])).toHaveLength(
       official.requirements.length,
     );
   });
   it('M11 partial缺項待核對，明確取消才從近期排除', () => {
-    const p = initializeRequirements(emptyPreparation(), official),
+    const p = withOfficial(emptyPreparation(), official),
       f = structuredClone(file),
       current = f.programs[`116:${official.programId}`];
     current.requirements = [];
@@ -228,7 +231,7 @@ describe('S/M/D規格邊界', () => {
     ).toBeTruthy();
   });
   it('M12/M13 conditional排除轉required，舊排除失效並計入分母', () => {
-    const p = initializeRequirements(emptyPreparation(), official),
+    const p = withOfficial(emptyPreparation(), official),
       r = official.requirements.find((r) => r.applicability === 'conditional')!,
       i = p.applications[`116:${official.programId}`][`requirement:${r.id}`];
     i.applicabilityOverride = 'does-not-apply';
@@ -247,7 +250,7 @@ describe('S/M/D規格邊界', () => {
     });
   });
   it('D02/D03/D04 日期only當日及個人早晚官方的期限來源', () => {
-    const p = initializeRequirements(emptyPreparation(), official),
+    const p = withOfficial(emptyPreparation(), official),
       f = structuredClone(file),
       r = f.programs[`116:${official.programId}`].requirements[0],
       i = p.applications[`116:${official.programId}`][`requirement:${r.id}`];

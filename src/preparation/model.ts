@@ -8,7 +8,14 @@ import {
   type RequirementsFile,
   type Deadline,
 } from './types';
+import { readUploaded, type BrochureFile } from './brochure';
 export type Status = 'todo' | 'preparing' | 'ready' | 'submitted';
+export const statusLabel: Record<Status, string> = {
+  todo: '未開始',
+  preparing: '準備中',
+  ready: '已備妥',
+  submitted: '已送出',
+};
 export interface Material {
   id: string;
   title: string;
@@ -29,6 +36,8 @@ export interface Item {
   requirementId?: string | null;
   acknowledgedRequirement?: Snapshot | null;
   applicabilityOverride?: 'applies' | 'does-not-apply' | null;
+  /** 從待辦清單刪掉的校方要求 */
+  hidden?: true;
   updatedAt?: string;
 }
 export interface Preparation {
@@ -41,6 +50,8 @@ export interface Preparation {
     string,
     { school: string; deptDisplay: string; plan: string }
   >;
+  /** 自己上傳簡章整理出來的 */
+  brochure?: BrochureFile;
 }
 export const emptyPreparation = (): Preparation => ({
   version: 1,
@@ -164,6 +175,7 @@ export function readItemFields(i: unknown): Item {
     requirementId: i.requirementId ?? null,
     acknowledgedRequirement: ack,
     applicabilityOverride: i.applicabilityOverride ?? null,
+    ...(i.hidden === true && { hidden: true }),
     updatedAt: i.updatedAt ?? '1970-01-01T00:00:00.000Z',
   };
 }
@@ -253,6 +265,7 @@ export function validatePreparation(v: unknown): Preparation {
       };
     }
   }
+  if (v.brochure !== undefined) out.brochure = readUploaded(v.brochure);
   let total = 0;
   for (const [app, items] of Object.entries(v.applications)) {
     if (
@@ -280,30 +293,36 @@ export function requirementChanged(i: Item, r: Requirement) {
     JSON.stringify(i.acknowledgedRequirement) !== JSON.stringify(snapshot(r))
   );
 }
-export function initializeRequirements(
+export const requirementItem = (r: Requirement): Item => ({
+  id: `requirement:${r.id}`,
+  title: r.title,
+  category: r.category,
+  materialId: null,
+  status: 'todo',
+  plannedDate: '',
+  note: '',
+  requirementId: r.id,
+  acknowledgedRequirement: snapshot(r),
+  applicabilityOverride: null,
+  updatedAt: new Date().toISOString(),
+});
+/** 觀察中的校系直接帶出校方要求，使用者動過才存進個人資料 */
+export function withRequirements(
   prep: Preparation,
-  p: ProgramRequirements,
-) {
-  const out = structuredClone(prep);
-  const items = (out.applications[applicationKey(p.programId)] ??= {});
-  for (const r of p.requirements) {
-    const id = `requirement:${r.id}`;
-    if (!items[id])
-      items[id] = {
-        id,
-        title: r.title,
-        category: r.category,
-        materialId: null,
-        status: 'todo',
-        plannedDate: '',
-        note: '',
-        requirementId: r.id,
-        acknowledgedRequirement: snapshot(r),
-        applicabilityOverride: null,
-        updatedAt: new Date().toISOString(),
+  ids: string[],
+  file: RequirementsFile | null,
+): Preparation {
+  const applications = { ...prep.applications };
+  for (const id of ids) {
+    const key = applicationKey(id);
+    const official = file?.programs[key]?.requirements.map(requirementItem);
+    if (official)
+      applications[key] = {
+        ...Object.fromEntries(official.map((i) => [i.id, i])),
+        ...applications[key],
       };
   }
-  return out;
+  return { ...prep, applications };
 }
 export function completion(prep: Preparation, p: ProgramRequirements) {
   const items = Object.values(
@@ -389,6 +408,7 @@ export function taskRows(
           return {
             programId,
             item,
+            requirement: r,
             officialDeadline: official,
             effectiveDeadline: date,
             deadlineKind,
