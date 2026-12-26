@@ -73,7 +73,7 @@ const page = (o: { title: string; description: string; path: string; body: strin
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Noto+Serif+TC:wght@700&display=swap">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="zh_TW">
-<meta property="og:site_name" content="特殊選才時程">
+<meta property="og:site_name" content="特殊選才申請規劃助手">
 <meta property="og:title" content="${esc(o.title)}">
 <meta property="og:description" content="${esc(o.description)}">
 <meta property="og:url" content="${SITE}${o.path}">
@@ -149,7 +149,7 @@ writeFileSync(
     path: 'list.html',
     body: listBody,
     jsonld: crumbs([
-      ['特殊選才時程', SITE],
+      ['特殊選才申請規劃助手', SITE],
       ['全部校系時程一覽', `${SITE}list.html`],
     ]),
   }),
@@ -160,7 +160,7 @@ for (const [s, list] of schools) {
   const sorted = sortDepts(list);
   const sec = list.filter((p) => p.plan === '資安外加').length;
   const body = `
-<p class="muted"><a href="${SITE}">特殊選才時程</a> ／ <a href="${SITE}list.html">全部校系</a></p>
+<p class="muted"><a href="${SITE}">特殊選才申請規劃助手</a> ／ <a href="${SITE}list.html">全部校系</a></p>
 <h1>${esc(s)} 116 學年度特殊選才時程</h1>
 <p class="muted">${esc(list[0].region)}・${esc(list[0].ownership)}・${list.length} 個校系${sec ? `（資安外加 ${sec}）` : ''}・${regRange(list)}・資料更新 ${updated}（UTC+8）</p>
 <p><a class="cta" href="${SITE}">在甘特圖中查看與加入觀察清單</a></p>
@@ -174,7 +174,7 @@ ${table(sorted)}
       path: schoolPath(s),
       body,
       jsonld: crumbs([
-        ['特殊選才時程', SITE],
+        ['特殊選才申請規劃助手', SITE],
         ['全部校系時程一覽', `${SITE}list.html`],
         [s, `${SITE}${schoolPath(s)}`],
       ]),
@@ -186,11 +186,11 @@ ${table(sorted)}
 writeFileSync(
   resolve(DIST, 'privacy.html'),
   page({
-    title: '隱私權說明｜特殊選才時程',
-    description: '特殊選才時程會存哪些資料、傳到哪裡，以及怎麼刪除。',
+    title: '隱私權說明｜特殊選才申請規劃助手',
+    description: '特殊選才申請規劃助手會存哪些資料、傳到哪裡，以及怎麼刪除。',
     path: 'privacy.html',
     body: `
-<p class="muted"><a href="${SITE}">特殊選才時程</a></p>
+<p class="muted"><a href="${SITE}">特殊選才申請規劃助手</a></p>
 <h1>隱私權說明</h1>
 <h2>不登入</h2>
 <p>觀察清單、待辦清單和備註只存在這台裝置的瀏覽器。</p>

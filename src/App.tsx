@@ -110,7 +110,7 @@ function TopBar() {
       >
         <Icon name="sidebar" />
       </button>
-      <h1 class="title">特殊選才時程</h1>
+      <h1 class="title">特殊選才申請規劃助手</h1>
       <label class="search">
         <Icon name="search" size={16} />
         <input
