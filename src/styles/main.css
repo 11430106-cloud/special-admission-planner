@@ -2775,7 +2775,7 @@ button.todo-item:hover .todo-title {
 }
 .guide p,
 .guide ol {
-  margin: 0 0 8px;
+  margin-block: 0 8px;
   line-height: 1.75;
 }
 .guide ol {
