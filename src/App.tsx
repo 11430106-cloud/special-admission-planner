@@ -20,7 +20,7 @@ import { ReviewSheet } from './components/ReviewSheet';
 import { VoiceInput } from './components/VoiceInput';
 import { SignInButton } from './components/SignInButton';
 import { VoiceSetup } from './components/VoiceSetup';
-import { account, syncEnabled } from './state/sync';
+import { account, functionsOn, syncEnabled } from './state/sync';
 import { entries, needsSetup } from './voice/flow';
 import {
   todoOn,
@@ -237,7 +237,7 @@ export function App() {
           <HelpPage />
         )}
       </div>
-      {syncEnabled && (
+      {syncEnabled && (functionsOn || !account.value) && (
         <footer class="voice-bar">
           {!account.value ? (
             <SignInButton />

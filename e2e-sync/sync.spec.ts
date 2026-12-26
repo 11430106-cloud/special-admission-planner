@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
@@ -221,11 +222,41 @@ test('沒登入過就不連 Supabase', async ({ browser }) => {
   expect(hits).toEqual([]);
 });
 
-for (const [name, login] of [
-  ['Google', 'https://accounts.google.com/o/oauth2/v2/auth'],
-  ['GitHub', 'https://github.com/login/oauth/authorize'],
-])
-test(`登入按鈕導到 ${name}，回呼指向本機 Supabase`, async ({ browser }) => {
+test('Google 登入帶回憑證後交給 Supabase，網址不留憑證，state 不對就不理', async ({ browser }) => {
+  const { context, page } = await device(browser, false);
+  let asked!: URLSearchParams;
+  await context.route('https://accounts.google.com/**', (route) => {
+    asked = new URL(route.request().url()).searchParams;
+    return route.fulfill({ status: 302, headers: { location: `${asked.get('redirect_uri')}#state=${asked.get('state')}&id_token=from-google` } });
+  });
+  const sent: { id_token: string; nonce: string }[] = [];
+  await context.route(`${API}/auth/v1/token?grant_type=id_token`, (route) => {
+    sent.push(route.request().postDataJSON());
+    return route.fulfill({ json: JSON.parse(session) });
+  });
+  await page.goto('./#state=other&id_token=not-mine');
+  await page.waitForTimeout(500);
+  expect(sent).toEqual([]);
+  await page.getByRole('button', { name: '使用 Google 登入' }).click();
+  await expect.poll(() => sent.length).toBe(1);
+  expect(sent[0].id_token).toBe('from-google');
+  expect(asked.get('nonce')).toBe(createHash('sha256').update(sent[0].nonce).digest('hex'));
+  await expect(page.getByRole('button', { name: '使用 Google 登入' })).toHaveCount(0);
+  expect(page.url()).not.toContain('id_token');
+});
+
+test('Google 登入按取消，回來還能再登入', async ({ browser }) => {
+  const { context, page } = await device(browser, false);
+  await context.route('https://accounts.google.com/**', (route) => {
+    const q = new URL(route.request().url()).searchParams;
+    return route.fulfill({ status: 302, headers: { location: `${q.get('redirect_uri')}#state=${q.get('state')}&error=access_denied` } });
+  });
+  await page.getByRole('button', { name: '使用 Google 登入' }).click();
+  await expect(page.getByText('沒有登入')).toBeVisible();
+  await expect(page.getByRole('button', { name: '使用 Google 登入' })).toBeVisible();
+});
+
+test('GitHub 登入按鈕的回呼指向本機 Supabase', async ({ browser }) => {
   const { context, page } = await device(browser, false);
   let target = '';
   await context.route(`${API}/auth/v1/authorize**`, async (route) => {
@@ -233,8 +264,8 @@ test(`登入按鈕導到 ${name}，回呼指向本機 Supabase`, async ({ browse
     target = r.headers().location;
     await route.fulfill({ body: '' });
   });
-  await page.getByRole('button', { name: `使用 ${name} 登入` }).click();
-  await expect.poll(() => target).toContain(login);
+  await page.getByRole('button', { name: '使用 GitHub 登入' }).click();
+  await expect.poll(() => target).toContain('https://github.com/login/oauth/authorize');
   expect(new URL(target).searchParams.get('redirect_uri')).toBe(
     `${API}/auth/v1/callback`,
   );

@@ -12,7 +12,7 @@ import {
   unlink,
 } from '../calendar/link';
 import { filtered, modal, showToast, watched } from '../state/store';
-import { account, syncEnabled } from '../state/sync';
+import { account, functionsOn } from '../state/sync';
 import { Icon } from './Icon';
 import { Modal } from './Modal';
 import { SignInButton } from './SignInButton';
@@ -71,7 +71,7 @@ export function CalendarModal() {
         </p>
         {tooMany && <p class="notice">超過 {MAX_PROGRAMS} 個系所</p>}
 
-        {syncEnabled && googleClientId && (
+        {functionsOn && googleClientId && (
           <section class="cal-opt" aria-label="Google 日曆">
             <GoogleCalendar />
           </section>

@@ -12,7 +12,7 @@ import {
   undoPlan,
   WATCH_MAX,
 } from '../state/store';
-import { account, callFunction, RetryableError, synced } from '../state/sync';
+import { account, callFunction, functionsOn, RetryableError, synced } from '../state/sync';
 import { applyEntries, type Entry, type PlanContext } from './changes';
 import { listen, openMic, release, type Listening } from './listen';
 import { mergePlan, planRequest } from './plan';
@@ -24,6 +24,7 @@ const skipped = signal(localStorage.getItem(SKIP_KEY));
 /** 登入了但什麼都還沒有，先用講的建立計畫 */
 export const needsSetup = computed(
   () =>
+    functionsOn &&
     !!account.value &&
     synced.value &&
     skipped.value !== account.value.id &&

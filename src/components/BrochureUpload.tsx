@@ -2,7 +2,7 @@ import { useSignal } from '@preact/signals';
 import { useRef } from 'preact/hooks';
 import { reading, uploadBrochure } from '../preparation/upload';
 import { showToast } from '../state/store';
-import { account, syncEnabled } from '../state/sync';
+import { account, functionsOn } from '../state/sync';
 import { Modal } from './Modal';
 import { SignInButton } from './SignInButton';
 
@@ -10,7 +10,7 @@ import { SignInButton } from './SignInButton';
 export function BrochureUpload({ school, again }: { school: string; again: boolean }) {
   const input = useRef<HTMLInputElement>(null);
   const signingIn = useSignal(false);
-  if (!syncEnabled) return null;
+  if (!functionsOn) return null;
   const fail = (e: unknown) => showToast((e as Error).message, 'error');
   if (!account.value)
     return (

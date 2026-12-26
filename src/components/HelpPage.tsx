@@ -1,8 +1,8 @@
 import { signal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
-import { GUIDE } from '../../supabase/functions/help/guide';
+import { guide } from '../../supabase/functions/help/guide';
 import type { HelpRequest, Turn } from '../../supabase/functions/help/prompt';
-import { callFunction } from '../state/sync';
+import { callFunction, functionsOn } from '../state/sync';
 import { GrowingInput } from './GrowingInput';
 import { Icon } from './Icon';
 
@@ -58,17 +58,17 @@ export function HelpPage() {
       <div class="page-head">
         <h2>使用說明</h2>
       </div>
-      {GUIDE.map(({ title, steps, lines }) => (
+      {guide(functionsOn).map(({ title, steps, lines }) => (
         <section key={title}>
           <h3>{title}</h3>
-          {steps && (
+          {steps.length > 0 && (
             <ol>
               {steps.map((s) => (
                 <li key={s}>{s}</li>
               ))}
             </ol>
           )}
-          {lines?.map((l) => <p key={l}>{l}</p>)}
+          {lines.map((l) => <p key={l}>{l}</p>)}
         </section>
       ))}
       <p>

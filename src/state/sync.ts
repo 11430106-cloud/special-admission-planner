@@ -17,6 +17,7 @@ import {
   externalUpdate,
   flushProfile,
   recovery,
+  showToast,
   withProfileLock,
 } from './store';
 
@@ -24,8 +25,12 @@ const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 export const AUTH_KEY = 'sap_auth_116';
 export const SYNC_KEY = 'sap_sync_116';
+const LOGIN_KEY = 'sap_login_116';
 export const syncEnabled =
   !!url && !!key && import.meta.env.VITE_READ_ONLY !== '1';
+
+/** 要放金鑰的雲端函式：語音、整理簡章、說明問答、Google 日曆 */
+export const functionsOn = syncEnabled && import.meta.env.VITE_FUNCTIONS !== '0';
 
 export const account = signal<{ id: string; name: string; email?: string } | null>(null);
 export const syncError = signal('');
@@ -304,15 +309,54 @@ export async function readTable<T>(table: string, columns: string): Promise<T | 
   return data as T | null;
 }
 
-export async function signIn(provider: 'google' | 'github') {
+const siteRoot = () => new URL(import.meta.env.BASE_URL, location.origin).href;
+
+export async function signInGithub() {
   const c = await connect();
   const { error } = await c.auth.signInWithOAuth({
-    provider,
-    options: {
-      redirectTo: new URL(import.meta.env.BASE_URL, location.origin).href,
-    },
+    provider: 'github',
+    options: { redirectTo: siteRoot() },
   });
   if (error) throw Error(error.message);
+}
+
+/** 直接跟 Google 拿登入憑證再交給 Supabase 驗證，不用在雲端放用戶端密鑰 */
+export async function signInGoogle(clientId: string) {
+  const nonce = crypto.randomUUID();
+  const state = crypto.randomUUID();
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(nonce));
+  sessionStorage.setItem(LOGIN_KEY, JSON.stringify({ nonce, state }));
+  const q = new URLSearchParams({
+    client_id: clientId,
+    redirect_uri: siteRoot(),
+    response_type: 'id_token',
+    scope: 'openid email profile',
+    prompt: 'select_account',
+    nonce: [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join(''),
+    state,
+  });
+  location.assign(`https://accounts.google.com/o/oauth2/v2/auth?${q}`);
+}
+
+/** Google 把登入憑證放在網址 # 後面帶回來 */
+async function finishGoogle() {
+  const back = new URLSearchParams(location.hash.slice(1));
+  const pending = JSON.parse(sessionStorage.getItem(LOGIN_KEY) ?? 'null');
+  if (!pending || back.get('state') !== pending.state) return;
+  sessionStorage.removeItem(LOGIN_KEY);
+  history.replaceState(null, '', location.pathname);
+  const token = back.get('id_token');
+  if (!token) return showToast('沒有登入', 'error');
+  try {
+    const { error } = await (await connect()).auth.signInWithIdToken({
+      provider: 'google',
+      token,
+      nonce: pending.nonce,
+    });
+    if (error) throw error;
+  } catch {
+    showToast('登入失敗，請再試一次', 'error');
+  }
 }
 export async function signOut() {
   const { error } = await (await connect()).auth.signOut({ scope: 'local' });
@@ -342,6 +386,7 @@ export function startSync() {
     if (account.peek() && e.key === 'sap_profile_v3_116')
       void withProfileLock(adoptStored).catch(() => {});
   });
+  void finishGoogle();
   // 沒登入過就不載入 Supabase
   if (
     localStorage.getItem(AUTH_KEY) ||

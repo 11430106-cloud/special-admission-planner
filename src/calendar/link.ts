@@ -11,7 +11,7 @@ import {
   watched,
   withProfileLock,
 } from '../state/store';
-import { account, callFunction, conflict, readTable, synced } from '../state/sync';
+import { account, callFunction, conflict, functionsOn, readTable, synced } from '../state/sync';
 import { siteUrl, toEvents } from './events';
 import { forgetToken, syncToGoogle } from './gcal';
 
@@ -115,7 +115,7 @@ async function findLink(user: string) {
 
 /** 連結之後，觀察清單或日期一改就更新日曆 */
 export function startCalendar() {
-  if (!googleClientId) return;
+  if (!functionsOn || !googleClientId) return;
   const back = takeReturn();
   effect(() => {
     const user = account.value?.id;

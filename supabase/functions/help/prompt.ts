@@ -1,4 +1,4 @@
-import { GUIDE } from './guide.ts';
+import { guide } from './guide.ts';
 
 export interface Turn {
   question: string;
@@ -20,14 +20,14 @@ const RULES = `你在特殊選才時程網站的「使用說明」頁，只回�
 - 你不能替使用者操作或修改任何東西，只能說明怎麼做，不要說「我幫你」「已經」。
 - 使用臺灣的繁體中文，直接說怎麼做，最多四句，不用 Markdown。`;
 
-const guide = GUIDE.map(({ title, steps = [], lines = [] }) =>
+const text = guide(true).map(({ title, steps, lines }) =>
   [`【${title}】`, ...steps.map((s, i) => `${i + 1}. ${s}`), ...lines].join('\n'),
 ).join('\n\n');
 
 export const helpBody = ({ question, turns }: HelpRequest) => ({
   model: 'deepseek/deepseek-v4.1-flash',
   messages: [
-    { role: 'system', content: `${RULES}\n\n使用說明：\n${guide}` },
+    { role: 'system', content: `${RULES}\n\n使用說明：\n${text}` },
     ...turns.flatMap((t) => [
       { role: 'user', content: t.question },
       { role: 'assistant', content: JSON.stringify({ about_site: true, answer: t.answer }) },

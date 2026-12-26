@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { GUIDE } from '../supabase/functions/help/guide';
+import { guide } from '../supabase/functions/help/guide';
 import { helpBody, OUTSIDE, readHelp } from '../supabase/functions/help/prompt';
 import { validatePreparation } from '../src/preparation/model';
 import { checkTodo, listTodos, removeTodo, saveTodo, type TodoContext } from '../src/preparation/todos';
@@ -166,7 +166,7 @@ describe('使用說明的問答', () => {
   });
   it('整份說明都給模型，不給個人資料', () => {
     const body = helpBody({ question: '怎麼刪除', turns: [] });
-    for (const s of GUIDE) expect(body.messages[0].content).toContain(s.title);
+    for (const s of guide(true)) expect(body.messages[0].content).toContain(s.title);
     expect(Object.keys(body)).not.toContain('tools');
   });
 });
